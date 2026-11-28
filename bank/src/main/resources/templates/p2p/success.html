@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Payment Sent')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/p2p.css}">
+
+				<div class="p2p-steps" id="p2p-steps">
+					<span class="p2p-step done" id="p2p-step-details"><b>1</b> Details</span>
+					<span class="p2p-step done" id="p2p-step-review"><b>2</b> Review</span>
+					<span class="p2p-step active" id="p2p-step-done"><b>3</b> Done</span>
+				</div>
+
+				<div class="row">
+					<div class="col-lg-7">
+						<div class="card" id="p2p-success-card">
+							<div class="card-body text-center p2p-success">
+								<div class="p2p-success-icon"><i class="fa fa-check"></i></div>
+								<h3 id="p2p-success-title">Money sent!</h3>
+								<p class="text-muted" id="p2p-success-message">
+									<span th:text="${@money.fmt(payment.amount)}">$25.00</span> is on its way to
+									<strong th:text="${payment.recipientDisplay}">Nancy S.</strong>.
+								</p>
+								<dl class="p2p-summary text-left">
+									<dt>Reference</dt><dd><code id="p2p-reference" th:text="${payment.reference}">P2P-...</code></dd>
+									<dt>Amount</dt><dd id="p2p-success-amount" th:text="${@money.fmt(payment.amount)}">$25.00</dd>
+									<dt>To</dt><dd id="p2p-success-recipient" th:text="${payment.recipientDisplay}">Nancy S.</dd>
+									<dt>From</dt><dd id="p2p-success-from" th:text="${fromAccountName}">Checking</dd>
+									<dt>Memo</dt><dd id="p2p-success-memo" th:text="${payment.memo != null ? payment.memo : '-'}">-</dd>
+									<dt>Date</dt><dd id="p2p-success-date" th:text="${#dates.format(payment.createdAt, 'MMM d, yyyy h:mm a')}">Nov 28, 2026</dd>
+									<dt>Status</dt><dd><span class="db-pill success" id="p2p-success-status">Completed</span></dd>
+								</dl>
+							</div>
+							<div class="card-footer text-center">
+								<a class="btn btn-primary" id="p2p-send-another" th:href="@{/payments/send}"><i class="fa fa-paper-plane mr-1"></i> Send another</a>
+								<a class="btn btn-outline-primary" id="p2p-view-history" th:href="@{/payments/history}"><i class="fa fa-history mr-1"></i> Payment history</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

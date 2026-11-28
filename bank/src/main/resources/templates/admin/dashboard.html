@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Admin Dashboard')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="admin-hero">
+					<div>
+						<h2>Bank Operations</h2>
+						<p>Live view of customers, balances and activity across Digital Bank.</p>
+					</div>
+					<div class="admin-actions">
+						<a id="hero-customers-link" class="btn btn-sm" th:href="@{/admin/customers}"><i class="fa fa-users"></i> Customers</a>
+						<a id="hero-flagged-link" class="btn btn-sm" th:href="@{/admin/transactions(flagged=true)}"><i class="fa fa-flag"></i> Review flagged</a>
+						<a id="hero-audit-link" class="btn btn-sm" th:href="@{/admin/audit}"><i class="fa fa-shield"></i> Audit log</a>
+					</div>
+				</div>
+
+				<div class="db-grid">
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa fa-users"></i></div>
+						<div><div class="db-stat-label">Customers</div>
+							<div class="db-stat-value" id="stat-customers" th:text="${customerCount}">0</div>
+							<div class="db-stat-sub"><span id="stat-restricted" th:text="${restrictedCount}">0</span> locked or disabled</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon success"><i class="fa fa-bank"></i></div>
+						<div><div class="db-stat-label">Total deposits</div>
+							<div class="db-stat-value" id="stat-deposits" th:text="${@money.fmt(depositTotal)}">$0</div>
+							<div class="db-stat-sub"><span th:text="${accountCount}">0</span> accounts</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon warning"><i class="fa fa-university"></i></div>
+						<div><div class="db-stat-label">Loan balances</div>
+							<div class="db-stat-value" id="stat-loans" th:text="${@money.fmt(loanTotal)}">$0</div>
+							<div class="db-stat-sub">Outstanding principal</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa fa-exchange"></i></div>
+						<div><div class="db-stat-label">Transactions (24h)</div>
+							<div class="db-stat-value" id="stat-txn-24h" th:text="${txnCount24h}">0</div>
+							<div class="db-stat-sub" th:text="${@money.fmt(txnVolume24h)} + ' volume'">volume</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon danger"><i class="fa fa-flag"></i></div>
+						<div><div class="db-stat-label">Flagged (7 days)</div>
+							<div class="db-stat-value" id="stat-flagged" th:text="${flaggedCount7d}">0</div>
+							<div class="db-stat-sub">Large or overdraft activity</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon" th:classappend="${failedLogins24h > 0} ? 'danger' : 'success'"><i class="fa fa-sign-in"></i></div>
+						<div><div class="db-stat-label">Sign-ins (24h)</div>
+							<div class="db-stat-value" id="stat-logins" th:text="${logins24h}">0</div>
+							<div class="db-stat-sub"><span id="stat-failed-logins" th:text="${failedLogins24h}">0</span> failed attempts</div></div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header"><strong class="card-title">Transaction volume, last 14 days</strong></div>
+					<div class="card-body"><div class="admin-chart"><canvas id="volumeChart"></canvas></div></div>
+				</div>
+
+				<div class="row">
+					<div class="col-lg-7">
+						<div class="card">
+							<div class="card-header d-flex justify-content-between align-items-center">
+								<strong class="card-title">Flagged transactions</strong>
+								<a th:href="@{/admin/transactions(flagged=true)}" class="btn btn-sm btn-outline-primary">View all</a>
+							</div>
+							<div class="table-responsive">
+								<table class="table" id="flagged-table">
+									<thead><tr><th>Date</th><th>Customer</th><th>Description</th><th class="text-right">Amount</th></tr></thead>
+									<tbody>
+										<tr th:each="t : ${flaggedRecent}">
+											<td th:text="${#dates.format(t.transactionDate, 'MMM d, HH:mm')}"></td>
+											<td><a th:if="${t.account?.owner != null}" th:href="@{/admin/customers/{id}(id=${t.account.owner.id})}"
+												   th:text="${t.account.owner.userProfile?.firstName + ' ' + t.account.owner.userProfile?.lastName}"></a></td>
+											<td th:text="${t.description}"></td>
+											<td class="text-right" th:classappend="${t.amount < 0} ? 'db-amount-neg' : 'db-amount-pos'"
+												th:text="${@money.fmt(t.amount)}"></td>
+										</tr>
+										<tr th:if="${#lists.isEmpty(flaggedRecent)}"><td colspan="4"><div class="db-empty"><i class="fa fa-check-circle"></i>Nothing flagged in the last 7 days.</div></td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-5">
+						<div class="card">
+							<div class="card-header d-flex justify-content-between align-items-center">
+								<strong class="card-title">Recent activity</strong>
+								<a th:href="@{/admin/audit}" class="btn btn-sm btn-outline-primary">Audit log</a>
+							</div>
+							<div class="card-body">
+								<ul class="admin-feed" id="recent-activity">
+									<li th:each="e : ${recentAudit}">
+										<div>
+											<span class="db-pill" th:classappend="${e.success} ? 'info' : 'danger'" th:text="${e.action}"></span>
+											<div class="meta" th:text="${e.actor} + (${e.target} != null ? ' → ' + ${e.target} : '')"></div>
+										</div>
+										<span class="meta" th:text="${#dates.format(e.timestamp, 'MMM d, HH:mm')}"></span>
+									</li>
+									<li th:if="${#lists.isEmpty(recentAudit)}" class="text-muted">No activity yet.</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:inline="javascript">
+	/*<![CDATA[*/
+	(function () {
+		var labels = /*[[${chartLabels}]]*/ [];
+		var fx = window.dbMoney || { symbol: '$', convert: function (v) { return Number(v); } };
+		var credits = (/*[[${chartCredits}]]*/ []).map(function (v) { return fx.convert(v); });
+		var debits = (/*[[${chartDebits}]]*/ []).map(function (v) { return fx.convert(v); });
+		new Chart(document.getElementById('volumeChart'), {
+			type: 'bar',
+			data: {
+				labels: labels,
+				datasets: [
+					{ label: 'Credits', data: credits, backgroundColor: 'rgba(18,181,166,.75)' },
+					{ label: 'Debits', data: debits, backgroundColor: 'rgba(20,99,255,.75)' }
+				]
+			},
+			options: {
+				maintainAspectRatio: false,
+				legend: { position: 'bottom' },
+				scales: { yAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return fx.symbol + v.toLocaleString(); } } }],
+				          xAxes: [{ gridLines: { display: false } }] }
+			}
+		});
+	})();
+	/*]]>*/
+	</script>
+</body>
+</html>

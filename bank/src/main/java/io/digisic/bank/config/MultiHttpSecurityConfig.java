@@ -102,17 +102,17 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
         
         // 1. Calculate the value first
-        int tempMaxSessions = 1;
+        int tempMaxSessions = -1;
         try { 
             tempMaxSessions = Integer.parseInt(propMaxSessions); 
         } catch (Exception e) {
-            LOG.warn("Invalid max sessions property, defaulting to 1");
+            LOG.warn("Invalid max sessions property, defaulting to unlimited");
         }
         
         // 2. Assign to a FINAL variable so the lambda can use it
         final int finalMaxSessions = tempMaxSessions;
         
-        LOG.info("Max Sessions: " + finalMaxSessions);
+        LOG.info("Max Sessions per user: " + (finalMaxSessions > 0 ? finalMaxSessions : "unlimited"));
 
         http
             .csrf(csrf -> csrf.disable())
@@ -120,6 +120,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC).permitAll()
+                .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )
             .formLogin(form -> form
@@ -138,11 +139,13 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
                 .key(Constants.COO_REMEBER_ME)
                 .tokenValiditySeconds(86400)
             )
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.ALWAYS)
-                .maximumSessions(finalMaxSessions) // Use the final variable here
-                .maxSessionsPreventsLogin(true)
-            );
+            .sessionManagement(session -> {
+                session.sessionCreationPolicy(SessionCreationPolicy.ALWAYS);
+                // 0 or less = unlimited concurrent logins per username (needed for load tests sharing one account)
+                if (finalMaxSessions > 0) {
+                    session.maximumSessions(finalMaxSessions).maxSessionsPreventsLogin(true);
+                }
+            });
 
         return http.build();
     }

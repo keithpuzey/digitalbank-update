@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<!-- Left Panel -->
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<!-- Right Panel -->
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Savings Goals')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" id="goals-page">
+				<link rel="stylesheet" th:href="@{/css/goals.css}">
+
+				<div class="goals-header">
+					<div>
+						<p class="db-subtitle mt-0 mb-0">Set aside money for the things that matter. Contributions move real money from checking into your linked savings account.</p>
+					</div>
+					<button type="button" id="new-goal-button" class="btn btn-primary no-print"
+							th:if="${!#lists.isEmpty(goals)}"><i class="fa fa-plus"></i> New goal</button>
+				</div>
+
+				<!-- Alerts -->
+				<div id="goals-error-alert" class="alert alert-danger goals-alert" role="alert" th:if="${errorMsg}">
+					<i class="fa fa-exclamation-circle"></i> <span id="goals-error-message" th:text="${errorMsg}"></span>
+				</div>
+				<div id="goals-celebrate-alert" class="goals-celebrate" role="alert" th:if="${celebrate}">
+					<div class="goals-celebrate-icon"><i class="fa fa-trophy"></i></div>
+					<div>
+						<div class="goals-celebrate-title">Goal reached!</div>
+						<div id="goals-success-message" th:text="${successMsg}"></div>
+					</div>
+				</div>
+				<div id="goals-success-alert" class="alert alert-success goals-alert" role="alert" th:if="${successMsg != null and celebrate == null}">
+					<i class="fa fa-check-circle"></i> <span id="goals-success-message" th:text="${successMsg}"></span>
+				</div>
+
+				<!-- KPI tiles -->
+				<div class="db-grid">
+					<div class="db-stat" id="goals-kpi-total-saved">
+						<div class="db-stat-icon"><i class="fa fa-bank"></i></div>
+						<div>
+							<div class="db-stat-label">Saved toward goals</div>
+							<div class="db-stat-value" id="goals-total-saved" th:text="${@money.fmt(totalSaved)}">$0.00</div>
+							<div class="db-stat-sub" th:text="${#lists.size(goals) + ' goal' + (#lists.size(goals) == 1 ? '' : 's') + ' in total'}"></div>
+						</div>
+					</div>
+					<div class="db-stat" id="goals-kpi-active">
+						<div class="db-stat-icon warning"><i class="fa fa-bullseye"></i></div>
+						<div>
+							<div class="db-stat-label">Active goals</div>
+							<div class="db-stat-value" id="goals-active-count" th:text="${activeCount}">0</div>
+							<div class="db-stat-sub">Still in progress</div>
+						</div>
+					</div>
+					<div class="db-stat" id="goals-kpi-completed">
+						<div class="db-stat-icon success"><i class="fa fa-trophy"></i></div>
+						<div>
+							<div class="db-stat-label">Completed goals</div>
+							<div class="db-stat-value" id="goals-completed-count" th:text="${completedCount}">0</div>
+							<div class="db-stat-sub">Targets reached</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Create goal -->
+				<div class="card goals-create-card" id="create-goal-card"
+					 th:classappend="${showCreateForm == null and !#lists.isEmpty(goals)} ? 'd-none' : ''">
+					<div class="card-header"><strong class="card-title"><i class="fa fa-plus-circle"></i> Create a savings goal</strong></div>
+					<div class="card-body">
+						<div th:if="${#lists.isEmpty(savingsAccounts)}" class="db-empty" id="goals-no-savings">
+							<i class="fa fa-university"></i>
+							<h5>You need a savings account first</h5>
+							<p>Savings goals are tracked against one of your savings accounts, so the money you set aside earns interest and stays separate from day-to-day spending.</p>
+							<a id="goals-open-savings-link" class="btn btn-primary" th:href="@{/account/savings-add}"><i class="fa fa-plus"></i> Open a savings account</a>
+						</div>
+
+						<form th:unless="${#lists.isEmpty(savingsAccounts)}" id="create-goal-form" th:action="@{/goals}" method="post" novalidate>
+							<div class="form-group">
+								<label class="form-control-label">Category</label>
+								<div class="goal-icon-picker" id="goal-icon-picker">
+									<label th:each="ic, st : ${goalIcons}" class="goal-icon-option" th:id="|goal-icon-option-${ic.key}|">
+										<input type="radio" name="icon" th:value="${ic.key}" th:id="|goal-icon-${ic.key}|"
+											   th:checked="${formIcon != null ? formIcon == ic.key : st.first}">
+										<span class="goal-icon-tile"><i th:class="|fa fa-${ic.key}|"></i><span th:text="${ic.value}"></span></span>
+									</label>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-4 form-group">
+									<label for="goal-name" class="form-control-label">Goal name</label>
+									<input type="text" class="form-control" id="goal-name" name="name" maxlength="40" required
+										   placeholder="e.g. Holiday" th:value="${formName}">
+									<small class="form-text text-muted">1–40 characters</small>
+									<div class="invalid-feedback" id="goal-name-error">Please enter a name (1–40 characters).</div>
+								</div>
+								<div class="col-md-3 form-group">
+									<label for="goal-target-amount" class="form-control-label">Target amount ($)</label>
+									<input type="text" inputmode="decimal" class="form-control" id="goal-target-amount" name="targetAmount" required
+										   placeholder="2500.00" th:value="${formTargetAmount}">
+									<small class="form-text text-muted">Up to $1,000,000.00</small>
+									<div class="invalid-feedback" id="goal-target-amount-error">Enter an amount between $0.01 and $1,000,000.00.</div>
+								</div>
+								<div class="col-md-2 form-group">
+									<label for="goal-target-date" class="form-control-label">Target date <span class="text-muted">(optional)</span></label>
+									<input type="date" class="form-control" id="goal-target-date" name="targetDate"
+										   th:min="${minTargetDate}" th:value="${formTargetDate}">
+									<div class="invalid-feedback" id="goal-target-date-error">Choose a date in the future.</div>
+								</div>
+								<div class="col-md-3 form-group">
+									<label for="goal-savings-account" class="form-control-label">Linked savings account</label>
+									<select class="form-control" id="goal-savings-account" name="savingsAccountId" required>
+										<option th:each="acct : ${savingsAccounts}" th:value="${acct.id}"
+												th:selected="${formSavingsAccountId != null and formSavingsAccountId == '' + acct.id}"
+												th:text="|${acct.name} (…${#numbers.formatInteger(acct.accountNumber % 10000, 4)}) – ${@money.fmt(acct.currentBalance)}|"></option>
+									</select>
+								</div>
+							</div>
+							<div class="goals-form-actions">
+								<button type="submit" class="btn btn-primary" id="create-goal-submit"><i class="fa fa-check"></i> Create goal</button>
+								<button type="button" class="btn btn-link" id="create-goal-cancel" th:if="${!#lists.isEmpty(goals)}">Cancel</button>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<!-- Empty state -->
+				<div class="card" th:if="${#lists.isEmpty(goals) and !#lists.isEmpty(savingsAccounts)}" id="goals-empty-state">
+					<div class="card-body db-empty">
+						<i class="fa fa-bullseye"></i>
+						<h5>No savings goals yet</h5>
+						<p>Whether it's a holiday, a new car or a rainy-day fund, create your first goal above and watch your progress grow.</p>
+					</div>
+				</div>
+
+				<!-- Goal cards -->
+				<div class="goals-grid" id="goals-list" th:unless="${#lists.isEmpty(goals)}">
+					<div th:each="gv : ${goals}" th:with="g=${gv.goal}" class="card goal-card"
+						 th:id="|goal-${g.id}|"
+						 th:classappend="${(g.completed ? 'goal-completed' : '') + (highlightGoalId != null and highlightGoalId == g.id ? ' goal-highlight' : '')}">
+						<div class="card-body">
+							<div class="goal-card-top">
+								<div class="goal-icon" th:id="|goal-${g.id}-icon|"><i th:class="|fa fa-${g.icon}|"></i></div>
+								<div class="goal-heading">
+									<div class="goal-name" th:id="|goal-${g.id}-name|" th:text="${g.name}">Holiday</div>
+									<div class="goal-category text-muted" th:text="${gv.iconLabel}">Travel</div>
+								</div>
+								<span th:id="|goal-${g.id}-status|" class="db-pill"
+									  th:classappend="${g.completed ? 'success' : (gv.overdue ? 'danger' : 'info')}"
+									  th:text="${g.completed ? 'Completed' : (gv.overdue ? 'Past target date' : 'Active')}">Active</span>
+							</div>
+
+							<div class="goal-amounts">
+								<span class="goal-saved" th:id="|goal-${g.id}-saved|" th:text="${@money.fmt(g.savedAmount)}">$0.00</span>
+								<span class="text-muted">of <span th:id="|goal-${g.id}-target|" th:text="${@money.fmt(g.targetAmount)}">$0.00</span></span>
+								<span class="goal-percent" th:id="|goal-${g.id}-percent|" th:text="${gv.percent + '%'}">0%</span>
+							</div>
+							<div class="db-progress" th:id="|goal-${g.id}-progress|">
+								<div class="db-progress-bar" th:classappend="${gv.progressClass}" th:style="|width:${gv.percent}%|"></div>
+							</div>
+
+							<ul class="goal-facts">
+								<li th:unless="${g.completed}"><i class="fa fa-flag-checkered"></i>
+									<span th:id="|goal-${g.id}-remaining|" th:text="${@money.fmt(gv.remaining) + ' to go'}"></span></li>
+								<li th:if="${g.completed}" class="text-success"><i class="fa fa-check-circle"></i> Target reached</li>
+								<li th:if="${g.targetDate != null}"><i class="fa fa-calendar"></i>
+									<span th:id="|goal-${g.id}-target-date|" th:text="${'By ' + #temporals.format(g.targetDate, 'MMM d, yyyy')}"></span>
+									<span th:if="${gv.daysRemaining != null}" class="text-muted" th:id="|goal-${g.id}-days-remaining|"
+										  th:text="${gv.daysRemaining > 0 ? '· ' + gv.daysRemaining + (gv.daysRemaining == 1 ? ' day' : ' days') + ' left' : (gv.daysRemaining == 0 ? '· due today' : '· ' + (-gv.daysRemaining) + ' days overdue')}"></span></li>
+								<li th:if="${g.targetDate == null and !g.completed}" class="text-muted"><i class="fa fa-calendar-o"></i> No target date</li>
+								<li th:if="${gv.monthlyNeeded != null and gv.remaining.signum() > 0}"><i class="fa fa-line-chart"></i>
+									<span th:id="|goal-${g.id}-monthly-needed|" th:text="${@money.fmt(gv.monthlyNeeded) + (gv.daysRemaining > 0 ? '/month needed' : ' needed now')}"></span></li>
+								<li><i class="fa fa-university"></i>
+									<span th:id="|goal-${g.id}-account|" th:text="${gv.accountAvailable ? gv.account.name + ' (…' + #numbers.formatInteger(gv.account.accountNumber % 10000, 4) + ')' : 'Linked account unavailable'}"
+										  th:classappend="${gv.accountAvailable ? '' : 'text-danger'}"></span></li>
+							</ul>
+
+							<div class="goal-actions no-print" th:if="${gv.accountAvailable}">
+								<button type="button" class="btn btn-primary btn-sm goal-toggle" th:id="|goal-${g.id}-contribute-toggle|"
+										th:attr="data-target=|#goal-${g.id}-contribute-panel|"><i class="fa fa-plus"></i> Add money</button>
+								<button type="button" class="btn btn-outline-primary btn-sm goal-toggle" th:id="|goal-${g.id}-withdraw-toggle|"
+										th:if="${g.savedAmount.signum() > 0}"
+										th:attr="data-target=|#goal-${g.id}-withdraw-panel|"><i class="fa fa-minus"></i> Withdraw</button>
+								<form th:action="@{|/goals/${g.id}/delete|}" method="post" class="goal-delete-form" th:id="|goal-${g.id}-delete-form|"
+									  th:attr="data-goal-name=${g.name},data-saved=${#numbers.formatDecimal(g.savedAmount, 1, 'COMMA', 2, 'POINT')}">
+									<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|goal-${g.id}-delete|"><i class="fa fa-trash-o"></i> Delete</button>
+								</form>
+							</div>
+							<div class="goal-actions no-print" th:unless="${gv.accountAvailable}">
+								<form th:action="@{|/goals/${g.id}/delete|}" method="post" class="goal-delete-form" th:id="|goal-${g.id}-delete-form|"
+									  th:attr="data-goal-name=${g.name},data-saved=${#numbers.formatDecimal(g.savedAmount, 1, 'COMMA', 2, 'POINT')}">
+									<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|goal-${g.id}-delete|"><i class="fa fa-trash-o"></i> Delete</button>
+								</form>
+							</div>
+
+							<!-- Contribute panel -->
+							<form th:if="${gv.accountAvailable}" th:action="@{|/goals/${g.id}/contribute|}" method="post"
+								  class="goal-panel d-none no-print goal-money-form" th:id="|goal-${g.id}-contribute-panel|" novalidate>
+								<div class="goal-panel-title">Add money to this goal</div>
+								<div th:if="${#lists.isEmpty(checkingAccounts)}" class="text-muted small">
+									You need a checking account to fund goals. <a th:href="@{/account/checking-add}" th:id="|goal-${g.id}-open-checking-link|">Open one</a>.
+								</div>
+								<div th:unless="${#lists.isEmpty(checkingAccounts)}">
+									<div class="form-group">
+										<label class="form-control-label" th:for="|goal-${g.id}-contribute-from|">From checking account</label>
+										<select class="form-control form-control-sm" name="checkingAccountId" th:id="|goal-${g.id}-contribute-from|" required>
+											<option th:each="acct : ${checkingAccounts}" th:value="${acct.id}" th:attr="data-balance=${acct.currentBalance}"
+													th:text="|${acct.name} – ${@money.fmt(acct.currentBalance)} available|"></option>
+										</select>
+									</div>
+									<div class="form-group">
+										<label class="form-control-label" th:for="|goal-${g.id}-contribute-amount|">Amount ($)</label>
+										<input type="text" inputmode="decimal" class="form-control form-control-sm money-input" name="amount"
+											   th:id="|goal-${g.id}-contribute-amount|" placeholder="100.00" required
+											   th:attr="data-max-source=|#goal-${g.id}-contribute-from|">
+										<div class="invalid-feedback" th:id="|goal-${g.id}-contribute-amount-error|">Enter a valid amount.</div>
+									</div>
+									<button type="submit" class="btn btn-primary btn-sm" th:id="|goal-${g.id}-contribute-submit|">Transfer to goal</button>
+								</div>
+							</form>
+
+							<!-- Withdraw panel -->
+							<form th:if="${gv.accountAvailable and g.savedAmount.signum() > 0}" th:action="@{|/goals/${g.id}/withdraw|}" method="post"
+								  class="goal-panel d-none no-print goal-money-form" th:id="|goal-${g.id}-withdraw-panel|" novalidate
+								  th:attr="data-max=${g.savedAmount.min(gv.account.currentBalance)}">
+								<div class="goal-panel-title">Withdraw from this goal</div>
+								<div th:if="${#lists.isEmpty(checkingAccounts)}" class="text-muted small">You need a checking account to withdraw to.</div>
+								<div th:unless="${#lists.isEmpty(checkingAccounts)}">
+									<div class="form-group">
+										<label class="form-control-label" th:for="|goal-${g.id}-withdraw-to|">To checking account</label>
+										<select class="form-control form-control-sm" name="checkingAccountId" th:id="|goal-${g.id}-withdraw-to|" required>
+											<option th:each="acct : ${checkingAccounts}" th:value="${acct.id}" th:text="${acct.name}"></option>
+										</select>
+									</div>
+									<div class="form-group">
+										<label class="form-control-label" th:for="|goal-${g.id}-withdraw-amount|">Amount ($)</label>
+										<input type="text" inputmode="decimal" class="form-control form-control-sm money-input" name="amount"
+											   th:id="|goal-${g.id}-withdraw-amount|" required
+											   th:placeholder="${'Up to ' + #numbers.formatDecimal(g.savedAmount.min(gv.account.currentBalance), 1, 'COMMA', 2, 'POINT')}">
+										<div class="invalid-feedback" th:id="|goal-${g.id}-withdraw-amount-error|">Enter a valid amount.</div>
+									</div>
+									<button type="submit" class="btn btn-outline-primary btn-sm" th:id="|goal-${g.id}-withdraw-submit|">Move to checking</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+
+			</div><!-- .animated -->
+		</div><!-- .content -->
+
+	</div> <!-- End right panel -->
+
+	<!-- Footer -->
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+	(function ($) {
+		var AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
+
+		function amountError(raw, max) {
+			var v = $.trim(raw || '').replace(/[,$]/g, '');
+			if (!v) return 'Amount is required.';
+			if (!AMOUNT_RE.test(v)) return 'Enter a valid amount with up to 2 decimal places (e.g. 25.00).';
+			var n = parseFloat(v);
+			if (n <= 0) return 'Amount must be greater than $0.00.';
+			if (max != null && n > max) return 'Amount cannot exceed $' + max.toFixed(2) + '.';
+			return null;
+		}
+
+		function showError($input, $err, msg) {
+			if (msg) { $err.text(msg); $input.addClass('is-invalid'); }
+			else { $input.removeClass('is-invalid'); }
+			return !msg;
+		}
+
+		$(document).on('input change', '.is-invalid', function () { $(this).removeClass('is-invalid'); });
+
+		$('#new-goal-button').on('click', function () {
+			$('#create-goal-card').removeClass('d-none');
+			$('#goal-name').focus();
+		});
+		$('#create-goal-cancel').on('click', function () { $('#create-goal-card').addClass('d-none'); });
+
+		$('.goal-toggle').on('click', function () {
+			var target = $($(this).data('target'));
+			var card = $(this).closest('.goal-card');
+			card.find('.goal-panel').not(target).addClass('d-none');
+			target.toggleClass('d-none');
+			target.find('.money-input').focus();
+		});
+
+		$('#create-goal-form').on('submit', function (e) {
+			var ok = true;
+			var name = $.trim($('#goal-name').val());
+			ok = showError($('#goal-name'), $('#goal-name-error'),
+					name.length < 1 || name.length > 40 ? 'Please enter a name (1–40 characters).' : null) && ok;
+			ok = showError($('#goal-target-amount'), $('#goal-target-amount-error'),
+					amountError($('#goal-target-amount').val(), 1000000)) && ok;
+			var d = $('#goal-target-date').val();
+			var min = $('#goal-target-date').attr('min');
+			ok = showError($('#goal-target-date'), $('#goal-target-date-error'),
+					d && d < min ? 'Choose a date in the future.' : null) && ok;
+			if (!ok) e.preventDefault();
+		});
+
+		$('.goal-money-form').on('submit', function (e) {
+			var $form = $(this);
+			var $input = $form.find('.money-input');
+			if (!$input.length) { e.preventDefault(); return; }
+			var max = null;
+			if ($form.data('max') != null) {
+				max = parseFloat($form.data('max'));
+			} else if ($input.data('max-source')) {
+				max = parseFloat($($input.data('max-source')).find('option:selected').data('balance'));
+				if (isNaN(max)) max = null;
+			}
+			var msg = amountError($input.val(), max);
+			if (msg && max != null && $form.data('max') == null && /exceed/.test(msg)) {
+				msg = 'Insufficient funds in the selected checking account.';
+			}
+			if (!showError($input, $form.find('.invalid-feedback'), msg)) e.preventDefault();
+		});
+
+		$('.goal-delete-form').on('submit', function (e) {
+			var name = $(this).data('goal-name');
+			var saved = $(this).data('saved');
+			var msg = 'Delete the goal "' + name + '"?\n\nThis only removes the goal. The $' + saved +
+				' you saved stays in your savings account - no money will be moved.';
+			if (!window.confirm(msg)) e.preventDefault();
+		});
+	})(jQuery);
+	</script>
+
+</body>
+</html>

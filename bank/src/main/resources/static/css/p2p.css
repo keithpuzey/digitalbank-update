@@ -1,0 +1,35 @@
+/* Send Money (P2P) pages */
+.p2p-steps { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.p2p-step { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 99px;
+    background: #fff; border: 1px solid var(--db-border); color: var(--db-muted); font-weight: 600; font-size: 13px; }
+.p2p-step b { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: #eef2f7; color: var(--db-muted); font-size: 12px; }
+.p2p-step.active { border-color: var(--db-primary); color: var(--db-primary); }
+.p2p-step.active b { background: var(--db-primary); color: #fff; }
+.p2p-step.done { color: var(--db-success); }
+.p2p-step.done b { background: var(--db-success-soft); color: var(--db-success); }
+
+.p2p-alert { border-radius: 10px; }
+.p2p-inline-error { color: var(--db-danger); min-height: 18px; }
+.p2p-tips ul { padding-left: 18px; margin: 0; color: var(--db-muted); }
+.p2p-tips li { margin-bottom: 6px; }
+
+.p2p-amount-hero { text-align: center; padding: 10px 0 20px; border-bottom: 1px dashed var(--db-border); margin-bottom: 18px; }
+.p2p-amount-label { color: var(--db-muted); }
+.p2p-amount-big { font-size: 40px; font-weight: 700; color: var(--db-navy); letter-spacing: -.02em; }
+
+.p2p-summary { display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; margin: 0 0 16px; }
+.p2p-summary dt { color: var(--db-muted); font-weight: 600; font-size: 13px; }
+.p2p-summary dd { margin: 0; font-weight: 500; word-break: break-word; }
+
+.p2p-success { padding-top: 32px; }
+.p2p-success-icon { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center;
+    justify-content: center; background: var(--db-success-soft); color: var(--db-success); font-size: 28px; }
+.p2p-success .p2p-summary { max-width: 420px; margin: 20px auto 0; }
+
+.p2p-counterparty { white-space: nowrap; }
+.p2p-avatar { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center;
+    background: var(--db-primary-soft); color: var(--db-primary); font-weight: 700; font-size: 12px; margin-right: 8px; }
+.p2p-memo { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--db-muted); }
+.p2p-direction .fa { font-size: 10px; }
+.p2p-header-actions { gap: 4px; }

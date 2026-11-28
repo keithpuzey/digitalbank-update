@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Feature Flags')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+				<p class="db-subtitle">Feature flags are stored per customer. Customers can also switch them in their own profile menu.</p>
+
+				<div class="db-grid">
+					<div class="db-stat" th:each="f : ${features}">
+						<div class="db-stat-icon"><i class="fa" th:classappend="${f.icon}"></i></div>
+						<div style="flex:1;">
+							<div class="db-stat-label" th:text="${f.key}"></div>
+							<div class="db-stat-value" style="font-size:16px;" th:text="${f.label}"></div>
+							<div class="db-stat-sub"><span th:id="'enabled-count-' + ${f.key}" th:text="${#sets.size(enabled[f.key])}"></span>
+								of <span th:text="${#lists.size(users)}"></span> users enabled</div>
+							<div class="admin-actions mt-2">
+								<form th:action="@{/admin/features/{k}/all(k=${f.key})}" method="post">
+									<input type="hidden" name="enabled" value="true">
+									<button th:id="'enable-all-' + ${f.key}" class="btn btn-sm btn-primary">Enable for all</button></form>
+								<form th:action="@{/admin/features/{k}/all(k=${f.key})}" method="post">
+									<input type="hidden" name="enabled" value="false">
+									<button th:id="'disable-all-' + ${f.key}" class="btn btn-sm btn-light">Disable for all</button></form>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header"><strong class="card-title">Per-user settings</strong></div>
+					<div class="table-responsive">
+						<table class="table" id="feature-table">
+							<thead><tr><th>Customer</th><th>Email</th><th th:each="f : ${features}" th:text="${f.label}"></th></tr></thead>
+							<tbody>
+								<tr th:each="u : ${users}">
+									<td><a th:href="@{/admin/customers/{id}(id=${u.id})}" th:text="${u.userProfile?.firstName + ' ' + u.userProfile?.lastName}"></a></td>
+									<td th:text="${u.username}"></td>
+									<td th:each="f : ${features}" th:with="on=${enabled[f.key].contains(u.username)}">
+										<form th:action="@{/admin/features/{k}/user/{id}(k=${f.key}, id=${u.id})}" method="post" class="m-0">
+											<input type="hidden" name="enabled" th:value="${!on}">
+											<button th:id="'flag-' + ${f.key} + '-' + ${u.id}" class="btn btn-sm toggle-btn"
+													th:classappend="${on} ? 'btn-success' : 'btn-light'" th:text="${on} ? 'On' : 'Off'"></button>
+										</form>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

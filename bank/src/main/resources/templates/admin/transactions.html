@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Transaction Monitor')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+				<div class="card">
+					<div class="card-body">
+						<form class="db-toolbar" th:action="@{/admin/transactions}" method="get" id="txn-filter-form">
+							<div class="form-group" style="flex:1; min-width:200px;">
+								<label for="txn-q">Search</label>
+								<input class="form-control" id="txn-q" name="q" th:value="${q}" placeholder="Customer, email or description">
+							</div>
+							<div class="form-group">
+								<label for="txn-type">Type</label>
+								<select class="form-control" id="txn-type" name="type">
+									<option value="">All types</option>
+									<option th:each="tt : ${types}" th:value="${tt.code}" th:text="${tt.name}" th:selected="${tt.code == type}"></option>
+								</select>
+							</div>
+							<div class="form-group" style="width:110px;">
+								<label for="txn-min">Min $</label>
+								<input class="form-control" id="txn-min" name="min" th:value="${min}" inputmode="decimal">
+							</div>
+							<div class="form-group" style="width:110px;">
+								<label for="txn-max">Max $</label>
+								<input class="form-control" id="txn-max" name="max" th:value="${max}" inputmode="decimal">
+							</div>
+							<div class="form-group">
+								<label for="txn-from">From</label>
+								<input class="form-control" type="date" id="txn-from" name="from" th:value="${from}">
+							</div>
+							<div class="form-group">
+								<label for="txn-to">To</label>
+								<input class="form-control" type="date" id="txn-to" name="to" th:value="${to}">
+							</div>
+							<div class="form-group form-check" style="padding-bottom:10px;">
+								<input class="form-check-input" type="checkbox" id="txn-flagged" name="flagged" value="true" th:checked="${flagged}">
+								<label class="form-check-label" for="txn-flagged">Flagged only</label>
+							</div>
+							<button type="submit" id="txn-filter-submit" class="btn btn-primary"><i class="fa fa-filter"></i> Apply</button>
+							<a id="txn-filter-reset" class="btn btn-light" th:href="@{/admin/transactions}">Reset</a>
+						</form>
+						<small class="text-muted d-block mt-2">Flags: <span class="db-pill danger">Large</span> amounts of
+							<span th:text="${@money.fmt(largeThreshold)}"></span> or more,
+							<span class="db-pill warning">Overdraft</span> overdraft and overdraft fee activity.</small>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<strong class="card-title">Transactions</strong>
+						<span class="text-muted" id="txn-count" th:text="${result.totalElements} + ' results'"></span>
+					</div>
+					<div class="table-responsive">
+						<table class="table" id="transactions-table">
+							<thead><tr><th>Date</th><th>Customer</th><th>Account</th><th>Type</th><th>Description</th><th class="text-right">Amount</th><th>Flags</th></tr></thead>
+							<tbody>
+								<tr th:each="t : ${result.content}">
+									<td th:text="${#dates.format(t.transactionDate, 'yyyy-MM-dd HH:mm')}"></td>
+									<td><a th:if="${t.account?.owner != null}" th:href="@{/admin/customers/{id}(id=${t.account.owner.id})}"
+										   th:text="${t.account.owner.userProfile?.firstName + ' ' + t.account.owner.userProfile?.lastName}"></a></td>
+									<td th:text="${@adminService.maskAccount(t.account?.accountNumber)}"></td>
+									<td th:text="${t.transactionType?.name}"></td>
+									<td th:text="${t.description}"></td>
+									<td class="text-right" th:classappend="${t.amount < 0} ? 'db-amount-neg' : 'db-amount-pos'"
+										th:text="${@money.fmt(t.amount)}"></td>
+									<td>
+										<span class="db-pill danger" th:if="${@adminService.isLarge(t)}">Large</span>
+										<span class="db-pill warning" th:if="${@adminService.isOverdraft(t)}">Overdraft</span>
+									</td>
+								</tr>
+								<tr th:if="${result.totalElements == 0}"><td colspan="7"><div class="db-empty"><i class="fa fa-search"></i>No transactions match these filters.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="admin-pagination" th:if="${result.totalPages > 1}">
+						<span th:text="'Page ' + ${result.number + 1} + ' of ' + ${result.totalPages}"></span>
+						<div>
+							<a id="txn-prev" class="btn btn-sm btn-light" th:classappend="${result.first} ? 'disabled'"
+							   th:href="@{/admin/transactions(q=${q}, type=${type}, min=${min}, max=${max}, from=${from}, to=${to}, flagged=${flagged}, page=${result.number - 1})}">Previous</a>
+							<a id="txn-next" class="btn btn-sm btn-light" th:classappend="${result.last} ? 'disabled'"
+							   th:href="@{/admin/transactions(q=${q}, type=${type}, min=${min}, max=${max}, from=${from}, to=${to}, flagged=${flagged}, page=${result.number + 1})}">Next</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

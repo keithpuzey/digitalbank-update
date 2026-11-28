@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Statements')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/statements.css}">
+
+				<div class="row">
+					<div class="col-lg-8">
+						<div class="card" id="statement-request-card">
+							<div class="card-header">
+								<strong class="card-title"><i class="fa fa-file-text-o mr-2"></i>View or download a statement</strong>
+							</div>
+							<form id="statement-form" th:action="@{/statements/view}" method="get">
+								<div class="card-body">
+									<div id="statement-error" class="alert alert-danger" role="alert" th:if="${errorMsg}">
+										<i class="fa fa-exclamation-circle mr-2"></i><span id="statement-error-text" th:text="${errorMsg}">Error</span>
+									</div>
+
+									<div class="db-empty" id="statement-no-accounts" th:if="${#lists.isEmpty(accountList)}">
+										<i class="fa fa-university"></i>
+										<p>You don't have any accounts yet, so there are no statements to show.</p>
+									</div>
+
+									<div th:unless="${#lists.isEmpty(accountList)}">
+										<div class="form-group">
+											<label for="accountId">Account</label>
+											<select class="form-control" id="accountId" name="accountId" required>
+												<option th:each="acct : ${accountList}" th:value="${acct.id}" th:selected="${acct.id == selectedAccountId}"
+													th:text="|${acct.name} (${acct.accountType.name}) ...${#strings.substring(acct.accountNumber + '', #strings.length(acct.accountNumber + '') - 4)}|">Checking</option>
+											</select>
+										</div>
+
+										<label class="d-block">Statement period</label>
+										<div class="stmt-period-toggle mb-3" id="statement-period-toggle">
+											<label class="stmt-radio" for="period-month">
+												<input type="radio" id="period-month" name="period" value="month" th:checked="${period == 'month'}"> Monthly statement
+											</label>
+											<label class="stmt-radio" for="period-custom">
+												<input type="radio" id="period-custom" name="period" value="custom" th:checked="${period == 'custom'}"> Custom date range
+											</label>
+										</div>
+
+										<div class="form-group stmt-month-group" id="statement-month-group">
+											<label for="month">Month</label>
+											<select class="form-control" id="month" name="month">
+												<option th:each="m : ${months}" th:value="${m.key}" th:text="${m.value}" th:selected="${m.key == month}">November 2026</option>
+											</select>
+										</div>
+
+										<div class="form-row stmt-custom-group" id="statement-custom-group">
+											<div class="form-group col-sm-6">
+												<label for="from">From</label>
+												<input type="date" class="form-control" id="from" name="from" th:value="${from}">
+											</div>
+											<div class="form-group col-sm-6">
+												<label for="to">To</label>
+												<input type="date" class="form-control" id="to" name="to" th:value="${to}">
+											</div>
+											<small class="form-text text-muted col-12">Custom ranges can cover up to <span th:text="${maxDays}">366</span> days.</small>
+										</div>
+									</div>
+								</div>
+								<div class="card-footer" th:unless="${#lists.isEmpty(accountList)}">
+									<button type="submit" class="btn btn-primary" id="statement-view-button"><i class="fa fa-eye mr-1"></i> View statement</button>
+									<button type="submit" class="btn btn-outline-primary" id="statement-csv-button" th:formaction="@{/statements/csv}"><i class="fa fa-download mr-1"></i> Download CSV</button>
+								</div>
+							</form>
+						</div>
+					</div>
+					<div class="col-lg-4">
+						<div class="card" id="statement-help">
+							<div class="card-body">
+								<div class="db-section-title"><i class="fa fa-info-circle mr-1"></i> About statements</div>
+								<p class="text-muted mb-2">Statements are available for the last 12 months, or any custom range up to a year.</p>
+								<p class="text-muted mb-0">Use <strong>Print / Save as PDF</strong> on the statement page to keep a copy for your records.</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script>
+		$(function () {
+			function sync() {
+				var custom = $('#period-custom').is(':checked');
+				$('#statement-month-group').toggle(!custom);
+				$('#statement-custom-group').toggle(custom);
+				$('#month').prop('disabled', custom);
+				$('#from, #to').prop('disabled', !custom);
+			}
+			$('input[name=period]').on('change', sync);
+			sync();
+		});
+	</script>
+</body>
+</html>

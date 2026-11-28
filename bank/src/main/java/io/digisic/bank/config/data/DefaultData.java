@@ -132,6 +132,13 @@ public class DefaultData implements CommandLineRunner, Ordered {
 			 
 		
 		}
+
+		// The admin also needs ROLE_USER to sign in to the web back office
+		Users adminUser = userService.findByUsername(ADMIN_API_USER_EMAIL);
+		if (adminUser != null && !userService.hasRole(adminUser, Role.ROLE_USER)) {
+			LOG.info("** Granting web access to Default Admin User ...");
+			userService.addRole(adminUser, Role.ROLE_USER);
+		}
 		
 		// Load Account Types if they do not exist
 		if (accountTypeRepository.findByCode("SCK") == null) {

@@ -2,84 +2,96 @@
 
 <html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"> 
 
-<head th:replace="~{common/sections :: header-css}"/>
+<head>
+    <div th:replace="~{common/sections :: header-css}"/>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
 
-<body class="bg-dark">
+<body class="auth-page">
 
+    <div class="auth">
+        <aside th:replace="~{common/auth :: brand (step=2)}"></aside>
 
-    <div class="sufee-login d-flex align-content-center flex-wrap">
-        <div class="container">
-            <div class="login-content">
-                <div class="login-logo">
-                    <a th:href="@{/home}">
-                        <img class="align-content" th:src="@{/images/logo.png}" alt="">
-                    </a>
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="head">
+                    <div class="step-label">Step 2 of 2</div>
+                    <h1>How can we reach you?</h1>
+                    <div class="sub" th:if="${userProfile.firstName}" th:text="'Almost done, ' + ${userProfile.firstName} + '. Add your address and phone numbers to finish opening your account.'">Almost done.</div>
+                    <div class="auth-progress"><i style="width:100%"></i></div>
                 </div>
-                <div class="login-form">
-                    <form th:action="@{/register}" method="post">
-                        
+
+                <form th:action="@{/register}" method="post" id="register-form">
+                    <section class="auth-section">
+                        <h3><i class="fa fa-home"></i> Home address</h3>
                         <div class="form-group">
-                            <label><strong>Address</strong></label>
-                            <input type="text" class="form-control" id="address" th:field="${userProfile.address}" required>
-                        	<small class="form-text text-muted">ex. 123 Digital Lane</small>
+                            <label for="address">Address</label>
+                            <input type="text" class="form-control" id="address" th:field="${userProfile.address}" required placeholder="123 Digital Lane" autocomplete="street-address">
                         </div>
-                        <div class="form-group">
-                            <label><strong>Locality</strong></label>
-                            <input type="text" class="form-control" id="locality" th:field="${userProfile.locality}" required>
-                        	<small class="form-text text-muted">ex. Internet City</small>
+                        <div class="form-row">
+                            <div class="form-group col-sm-5">
+                                <label for="locality">Locality</label>
+                                <input type="text" class="form-control" id="locality" th:field="${userProfile.locality}" required placeholder="Internet City" autocomplete="address-level2">
+                            </div>
+                            <div class="form-group col-sm-2">
+                                <label for="region">Region</label>
+                                <input type="text" class="form-control" id="region" th:field="${userProfile.region}" required placeholder="CA" autocomplete="address-level1">
+                            </div>
+                            <div class="form-group col-sm-3">
+                                <label for="postalCode">Postal Code</label>
+                                <input type="text" class="form-control" id="postalCode" th:field="${userProfile.postalCode}" required placeholder="94302" autocomplete="postal-code">
+                            </div>
+                            <div class="form-group col-sm-2">
+                                <label for="country">Country</label>
+                                <input type="text" class="form-control" id="country" th:field="${userProfile.country}" required placeholder="US" autocomplete="country">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label><strong>Region</strong></label>
-                            <input type="text" class="form-control" id="region" th:field="${userProfile.region}" required>
-                        	<small class="form-text text-muted">ex. CA</small>
+                    </section>
+
+                    <section class="auth-section">
+                        <h3><i class="fa fa-phone"></i> Phone numbers</h3>
+                        <div class="form-row">
+                            <div class="form-group col-sm-4">
+                                <label for="homePhone">Home Phone</label>
+                                <input type="text" class="form-control" id="homePhone" th:field="${userProfile.homePhone}" required th:pattern="${patternPhone}" th:title="${patternPhoneMSG}" placeholder="(547) 392-5436" autocomplete="tel">
+                            </div>
+                            <div class="form-group col-sm-4">
+                                <label for="mobilePhone">Mobile Phone <span class="optional">(optional)</span></label>
+                                <input type="text" class="form-control" id="mobilePhone" th:field="${userProfile.mobilePhone}" th:pattern="${patternPhone}" th:title="${patternPhoneMSG}" placeholder="(547) 392-5436">
+                            </div>
+                            <div class="form-group col-sm-4">
+                                <label for="workPhone">Work Phone <span class="optional">(optional)</span></label>
+                                <input type="text" class="form-control" id="workPhone" th:field="${userProfile.workPhone}" th:pattern="${patternPhone}" th:title="${patternPhoneMSG}" placeholder="(547) 392-5436">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label><strong>Postal Code</strong></label>
-                            <input type="text" class="form-control" id="postalCode" th:field="${userProfile.postalCode}" required>
-                        	<small class="form-text text-muted">ex. 94302</small>
-                        </div>
-                        <div class="form-group">
-                            <label><strong>Country</strong></label>
-                            <input type="text" class="form-control" id="country" th:field="${userProfile.country}" required>
-                        	<small class="form-text text-muted">ex. US</small>
-                        </div>
-                        <div class="form-group">
-                            <label><strong>Home Phone</strong></label>
-                            <input type="text" class="form-control" id="homePhone" th:field="${userProfile.homePhone}" required th:pattern="${patternPhone}" th:title="${patternPhoneMSG}">
-                        	<small class="form-text text-muted">ex. (547) 392-5436</small>
-                        </div>
-                        <div class="form-group">
-                            <label><strong>Mobile Phone</strong></label>
-                            <input type="text" class="form-control" id="mobilePhone" th:field="${userProfile.mobilePhone}" th:pattern="${patternPhone}" th:title="${patternPhoneMSG}">
-                        	<small class="form-text text-muted">ex. (547) 392-5436</small>
-                        </div>
-                        <div class="form-group">
-                            <label><strong>Work Phone</strong></label>
-                            <input type="text" class="form-control" id="workPhone" th:field="${userProfile.workPhone}" th:pattern="${patternPhone}" th:title="${patternPhoneMSG}">
-                        	<small class="form-text text-muted">ex. (547) 392-5436</small>
-                        </div>
-                        <div class="checkbox">
-                            <label>
-                                <input type="checkbox" name="agree-terms" id="agree-terms" required="required"><strong> Agree the terms and policy</strong>
-                            </label>
-                        </div>
-                        
-                        <input type="hidden" id="title" name="title" th:field="${userProfile.title}">
-                        <input type="hidden" id="firstName" name="firstName" th:field="${userProfile.firstName}">
-                        <input type="hidden" id="lastName" name="lastName" th:field="${userProfile.lastName}">
-                        <input type="hidden" id="gender" name="gender" th:field="${userProfile.gender}">
-                        <input type="hidden" id="ssn" name="ssn" th:field="${userProfile.ssn}">
-                        <input type="hidden" id="dob" name="dob" th:field="${userProfile.dob}">
-                        <input type="hidden" id="emailAddress" name="emailAddress" th:field="${userProfile.emailAddress}">
-                        <input type="hidden" id="username" name="username" th:field="${user.username}">
-                        <input type="hidden" id="password" name="password" th:field="${user.password}">
-                            
-                        <button type="submit" class="btn btn-primary btn-flat m-b-30 m-t-30">Register</button>
-                    </form>
-                </div> <!-- End Login Form -->
-            </div> <!-- End Content -->
-        </div> <!-- End Container -->
-    </div> <!-- End Sufee -->
+                        <small class="form-text mt-0">ex. (547) 392-5436</small>
+                    </section>
+
+                    <section class="auth-section">
+                        <label class="terms mb-0" for="agree-terms">
+                            <input type="checkbox" name="agree-terms" id="agree-terms" required="required">
+                            <span><strong>Agree the terms and policy</strong><br>I confirm the details above are correct and agree to the Digital Bank account terms and privacy policy.</span>
+                        </label>
+                    </section>
+
+                    <input type="hidden" id="title" name="title" th:field="${userProfile.title}">
+                    <input type="hidden" id="firstName" name="firstName" th:field="${userProfile.firstName}">
+                    <input type="hidden" id="lastName" name="lastName" th:field="${userProfile.lastName}">
+                    <input type="hidden" id="gender" name="gender" th:field="${userProfile.gender}">
+                    <input type="hidden" id="ssn" name="ssn" th:field="${userProfile.ssn}">
+                    <input type="hidden" id="dob" name="dob" th:field="${userProfile.dob}">
+                    <input type="hidden" id="emailAddress" name="emailAddress" th:field="${userProfile.emailAddress}">
+                    <input type="hidden" id="username" name="username" th:field="${user.username}">
+                    <input type="hidden" id="password" name="password" th:field="${user.password}">
+
+                    <div class="auth-actions">
+                        <a class="auth-link" id="register-start-over" th:href="@{/signup}"><i class="fa fa-arrow-left mr-1"></i> Start over</a>
+                        <button type="submit" id="register-submit" class="btn-auth">Register <i class="fa fa-check ml-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
 
 	<div th:replace="~{common/sections :: footer-scripts}"></div>
 

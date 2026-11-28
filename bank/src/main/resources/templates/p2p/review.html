@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Review Payment')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/p2p.css}">
+
+				<div class="p2p-steps" id="p2p-steps">
+					<span class="p2p-step done" id="p2p-step-details"><b>1</b> Details</span>
+					<span class="p2p-step active" id="p2p-step-review"><b>2</b> Review</span>
+					<span class="p2p-step" id="p2p-step-done"><b>3</b> Done</span>
+				</div>
+
+				<div class="row">
+					<div class="col-lg-7">
+						<div class="card" id="p2p-review-card">
+							<div class="card-header">
+								<strong class="card-title"><i class="fa fa-check-square-o mr-2"></i>Review and confirm</strong>
+							</div>
+							<div class="card-body">
+								<div class="p2p-amount-hero">
+									<div class="p2p-amount-label">You're sending</div>
+									<div class="p2p-amount-big" id="review-amount" th:text="${@money.fmt(draft.amount)}">$25.00</div>
+									<div class="p2p-amount-label">to <strong id="review-recipient-name" th:text="${draft.recipientDisplay}">Nancy S.</strong></div>
+								</div>
+								<dl class="p2p-summary">
+									<dt>Recipient</dt>
+									<dd><span id="review-recipient" th:text="${draft.recipientDisplay}">Nancy S.</span>
+										<small class="text-muted d-block" id="review-recipient-email" th:text="${recipientInput}">nsmith@demo.io</small></dd>
+									<dt>From account</dt>
+									<dd id="review-from-account" th:text="${fromAccountLabel}">Checking (...1234)</dd>
+									<dt>Memo</dt>
+									<dd id="review-memo" th:text="${draft.memo != null ? draft.memo : '-'}">Dinner</dd>
+									<dt>Delivery</dt>
+									<dd id="review-delivery">Instant</dd>
+								</dl>
+								<p class="text-muted small mb-0"><i class="fa fa-lock mr-1"></i>Please make sure you know the recipient. Payments can't be cancelled once sent.</p>
+							</div>
+							<div class="card-footer">
+								<form id="p2p-confirm-form" th:action="@{/payments/send/confirm}" method="post" class="d-inline">
+									<input type="hidden" name="token" id="p2p-token" th:value="${token}">
+									<button type="submit" class="btn btn-primary" id="p2p-confirm-button"><i class="fa fa-paper-plane mr-1"></i> Send now</button>
+								</form>
+								<a class="btn btn-outline-primary" id="p2p-edit-button" th:href="@{/payments/send(edit=true)}"><i class="fa fa-pencil mr-1"></i> Edit</a>
+								<a class="btn btn-link text-danger" id="p2p-cancel-button" th:href="@{/payments/send}">Cancel</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script>
+		$('#p2p-confirm-form').on('submit', function () {
+			$('#p2p-confirm-button').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> Sending...');
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Payment History')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/p2p.css}">
+
+				<div class="db-grid" id="p2p-kpis">
+					<div class="db-stat" id="kpi-sent-month">
+						<div class="db-stat-icon danger"><i class="fa fa-arrow-up"></i></div>
+						<div>
+							<div class="db-stat-label">Sent this month</div>
+							<div class="db-stat-value" id="kpi-sent-month-value" th:text="${@money.fmt(sentThisMonth)}">$0.00</div>
+							<div class="db-stat-sub"><span id="kpi-sent-count" th:text="${sentCount}">0</span> sent in total</div>
+						</div>
+					</div>
+					<div class="db-stat" id="kpi-received-month">
+						<div class="db-stat-icon success"><i class="fa fa-arrow-down"></i></div>
+						<div>
+							<div class="db-stat-label">Received this month</div>
+							<div class="db-stat-value" id="kpi-received-month-value" th:text="${@money.fmt(receivedThisMonth)}">$0.00</div>
+							<div class="db-stat-sub"><span id="kpi-received-count" th:text="${receivedCount}">0</span> received in total</div>
+						</div>
+					</div>
+					<div class="db-stat" id="kpi-payment-count">
+						<div class="db-stat-icon"><i class="fa fa-exchange"></i></div>
+						<div>
+							<div class="db-stat-label">Payments</div>
+							<div class="db-stat-value" id="kpi-payment-count-value" th:text="${paymentCount}">0</div>
+							<div class="db-stat-sub">All time</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card" id="p2p-history-card">
+					<div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+						<strong class="card-title mb-0"><i class="fa fa-history mr-2"></i>Sent &amp; received</strong>
+						<div class="d-flex align-items-center p2p-header-actions">
+							<div class="btn-group btn-group-sm p2p-filter" role="group" id="p2p-filter">
+								<a id="filter-all" th:href="@{/payments/history(filter='all')}" class="btn" th:classappend="${filter == 'all'} ? 'btn-primary' : 'btn-outline-primary'">All</a>
+								<a id="filter-sent" th:href="@{/payments/history(filter='sent')}" class="btn" th:classappend="${filter == 'sent'} ? 'btn-primary' : 'btn-outline-primary'">Sent</a>
+								<a id="filter-received" th:href="@{/payments/history(filter='received')}" class="btn" th:classappend="${filter == 'received'} ? 'btn-primary' : 'btn-outline-primary'">Received</a>
+							</div>
+							<a class="btn btn-primary btn-sm ml-2" id="p2p-history-send" th:href="@{/payments/send}"><i class="fa fa-paper-plane mr-1"></i> Send money</a>
+						</div>
+					</div>
+					<div class="card-body p-0">
+						<div class="db-empty" id="p2p-history-empty" th:if="${#lists.isEmpty(payments)}">
+							<i class="fa fa-paper-plane-o"></i>
+							<p th:if="${filter == 'all'}">No payments yet. Send money to friends and family in seconds.</p>
+							<p th:if="${filter == 'sent'}">You haven't sent any payments yet.</p>
+							<p th:if="${filter == 'received'}">You haven't received any payments yet.</p>
+							<a class="btn btn-primary btn-sm" id="p2p-empty-send" th:href="@{/payments/send}">Send money</a>
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(payments)}">
+							<table class="table" id="p2p-history-table">
+								<thead>
+									<tr>
+										<th>Date</th>
+										<th>Direction</th>
+										<th>Counterparty</th>
+										<th>Memo</th>
+										<th>Reference</th>
+										<th class="text-right">Amount</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="p : ${payments}" th:with="sent=${p.senderUsername == username}"
+										th:id="|payment-row-${p.reference}|" th:attr="data-direction=${sent ? 'sent' : 'received'}">
+										<td class="text-nowrap" th:text="${#dates.format(p.createdAt, 'MMM d, yyyy h:mm a')}">Nov 28, 2026</td>
+										<td>
+											<span th:if="${sent}" class="db-pill danger p2p-direction"><i class="fa fa-arrow-up"></i> Sent</span>
+											<span th:unless="${sent}" class="db-pill success p2p-direction"><i class="fa fa-arrow-down"></i> Received</span>
+										</td>
+										<td class="p2p-counterparty">
+											<span class="p2p-avatar" th:text="${#strings.substring(sent ? p.recipientDisplay : p.senderDisplay, 0, 1)}">N</span>
+											<span th:text="${sent ? p.recipientDisplay : p.senderDisplay}">Nancy S.</span>
+										</td>
+										<td class="p2p-memo" th:text="${p.memo != null ? p.memo : ''}">Dinner</td>
+										<td><code th:text="${p.reference}">P2P-...</code></td>
+										<td class="text-right text-nowrap" th:classappend="${sent} ? 'db-amount-neg' : 'db-amount-pos'"
+											th:text="|${sent ? '-' : '+'}${@money.fmt(p.amount)}|">+$25.00</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

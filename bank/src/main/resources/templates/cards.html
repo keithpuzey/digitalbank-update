@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Card Controls')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/cards.css}">
+
+				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="cards-error-alert" th:if="${errorMsg}">
+					<span class="badge badge-pill badge-danger">Error</span>
+					<span id="cards-error-msg" th:text="${errorMsg}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+				<div class="sufee-alert alert with-close alert-success alert-dismissible fade show" id="cards-success-alert" th:if="${successMsg}">
+					<span class="badge badge-pill badge-success">Success</span>
+					<span id="cards-success-msg" th:text="${successMsg}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+
+				<div class="db-section-title">Your debit cards</div>
+				<p class="db-subtitle">Freeze a misplaced card instantly, choose where it works and set daily limits. Changes take effect immediately.</p>
+
+				<div class="card" th:if="${#lists.isEmpty(cards)}" id="cards-empty">
+					<div class="card-body db-empty">
+						<i class="fa fa-credit-card"></i>
+						<p>You don't have a checking account yet, so there is no debit card to manage.</p>
+						<a class="btn btn-primary" id="open-checking-link" th:href="@{/account/checking-add}">Open a checking account</a>
+					</div>
+				</div>
+
+				<th:block th:each="card : ${cards}" th:if="${card.live}">
+					<div class="card dbc-panel" th:id="|card-panel-${card.id}|"
+						 th:classappend="${param.focus != null and param.focus[0] == card.id.toString()} ? 'dbc-focus'">
+						<div class="card-body">
+							<div class="row">
+								<!-- Card visual -->
+								<div class="col-lg-5 mb-4 mb-lg-0">
+									<div class="dbc-card" th:id="|card-visual-${card.id}|" th:classappend="${card.frozen} ? 'dbc-frozen'">
+										<div class="dbc-card-top">
+											<span class="dbc-bank"><i class="fa fa-university"></i> Digital Bank</span>
+											<span class="dbc-type">Debit</span>
+										</div>
+										<div class="dbc-chip-row">
+											<div class="dbc-chip"></div>
+											<i class="fa fa-wifi dbc-contactless-icon" th:if="${card.contactless}" title="Contactless enabled"></i>
+										</div>
+										<div class="dbc-number" th:id="|card-number-${card.id}|" th:text="|&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; ${card.lastFour}|">•••• •••• •••• 1234</div>
+										<div class="dbc-bottom">
+											<div class="dbc-holder">
+												<small>Card holder</small>
+												<div th:id="|card-holder-${card.id}|" th:text="${card.cardholderName}">NAME</div>
+											</div>
+											<div class="dbc-expiry">
+												<small>Expires</small>
+												<div th:id="|card-expiry-${card.id}|" th:text="${card.expiryDisplay}">01/29</div>
+											</div>
+											<i class="fa fa-cc-visa dbc-network" aria-label="Visa"></i>
+										</div>
+										<div class="dbc-frozen-overlay" th:if="${card.frozen}" th:id="|card-frozen-overlay-${card.id}|">
+											<i class="fa fa-snowflake-o"></i>
+											<span>Card frozen</span>
+										</div>
+									</div>
+									<div class="dbc-card-meta">
+										<div>
+											<span class="db-pill" th:id="|card-status-${card.id}|"
+												  th:classappend="${card.frozen} ? 'info' : 'success'"
+												  th:text="${card.frozen} ? 'Frozen' : 'Active'">Active</span>
+										</div>
+										<div class="text-muted small" th:with="acct=${accountsById[card.accountId]}" th:id="|card-account-${card.id}|">
+											Linked to <strong th:text="${acct.name}">Checking</strong>
+											<span th:text="|(&bull;&bull;${#strings.substring(acct.accountNumber.toString(), acct.accountNumber.toString().length() - 4)})|"></span>
+										</div>
+									</div>
+
+									<!-- Freeze / unfreeze -->
+									<form th:if="${card.active}" th:action="@{/cards/{id}/freeze(id=${card.id})}" method="post" class="mt-3">
+										<button type="submit" class="btn btn-outline-primary btn-block dbc-freeze-btn" th:id="|freeze-card-${card.id}|">
+											<i class="fa fa-snowflake-o"></i> Freeze card
+										</button>
+									</form>
+									<form th:if="${card.frozen}" th:action="@{/cards/{id}/unfreeze(id=${card.id})}" method="post" class="mt-3">
+										<button type="submit" class="btn btn-primary btn-block" th:id="|unfreeze-card-${card.id}|">
+											<i class="fa fa-sun-o"></i> Unfreeze card
+										</button>
+									</form>
+								</div>
+
+								<!-- Controls -->
+								<div class="col-lg-7">
+									<h5 class="dbc-heading">Where your card works</h5>
+									<form th:action="@{/cards/{id}/controls(id=${card.id})}" method="post" class="dbc-controls-form" th:id="|controls-form-${card.id}|">
+										<div class="dbc-toggle-row">
+											<div><i class="fa fa-shopping-cart"></i> <strong>Online purchases</strong><div class="text-muted small">Shopping on websites and in apps</div></div>
+											<label class="dbc-switch"><input type="checkbox" name="onlinePurchases" value="true" th:id="|toggle-online-${card.id}|" th:checked="${card.onlinePurchases}"><span class="dbc-slider"></span></label>
+										</div>
+										<div class="dbc-toggle-row">
+											<div><i class="fa fa-globe"></i> <strong>International use</strong><div class="text-muted small">Purchases and withdrawals outside the US</div></div>
+											<label class="dbc-switch"><input type="checkbox" name="internationalUse" value="true" th:id="|toggle-international-${card.id}|" th:checked="${card.internationalUse}"><span class="dbc-slider"></span></label>
+										</div>
+										<div class="dbc-toggle-row">
+											<div><i class="fa fa-money"></i> <strong>ATM withdrawals</strong><div class="text-muted small">Cash withdrawals at any ATM</div></div>
+											<label class="dbc-switch"><input type="checkbox" name="atmWithdrawals" value="true" th:id="|toggle-atm-${card.id}|" th:checked="${card.atmWithdrawals}"><span class="dbc-slider"></span></label>
+										</div>
+										<div class="dbc-toggle-row">
+											<div><i class="fa fa-wifi"></i> <strong>Contactless payments</strong><div class="text-muted small">Tap to pay at terminals</div></div>
+											<label class="dbc-switch"><input type="checkbox" name="contactless" value="true" th:id="|toggle-contactless-${card.id}|" th:checked="${card.contactless}"><span class="dbc-slider"></span></label>
+										</div>
+										<div class="text-right mt-2">
+											<button type="submit" class="btn btn-primary btn-sm dbc-save-controls" th:id="|save-controls-${card.id}|"><i class="fa fa-check"></i> Save controls</button>
+										</div>
+									</form>
+
+									<h5 class="dbc-heading mt-4">Daily limits</h5>
+									<form th:action="@{/cards/{id}/limits(id=${card.id})}" method="post" th:id="|limits-form-${card.id}|" class="dbc-limits-form">
+										<div class="form-row">
+											<div class="form-group col-sm-6">
+												<label th:for="|spend-limit-${card.id}|"><strong>Daily spend limit</strong></label>
+												<div class="input-group">
+													<div class="input-group-prepend input-group-addon"><span class="input-group-text">$</span></div>
+													<input type="number" class="form-control" name="dailySpendLimit" th:id="|spend-limit-${card.id}|"
+														   min="0" max="10000" step="0.01" required th:value="${card.dailySpendLimit}">
+												</div>
+												<small class="form-text text-muted">Between $0 and $10,000</small>
+											</div>
+											<div class="form-group col-sm-6">
+												<label th:for="|atm-limit-${card.id}|"><strong>Daily ATM limit</strong></label>
+												<div class="input-group">
+													<div class="input-group-prepend input-group-addon"><span class="input-group-text">$</span></div>
+													<input type="number" class="form-control" name="dailyAtmLimit" th:id="|atm-limit-${card.id}|"
+														   min="0" max="2000" step="0.01" required th:value="${card.dailyAtmLimit}">
+												</div>
+												<small class="form-text text-muted">Between $0 and $2,000</small>
+											</div>
+										</div>
+										<div class="text-right">
+											<button type="submit" class="btn btn-primary btn-sm" th:id="|save-limits-${card.id}|"><i class="fa fa-sliders"></i> Update limits</button>
+										</div>
+									</form>
+
+									<div class="dbc-danger-zone mt-4">
+										<div>
+											<strong>Lost or stolen card?</strong>
+											<div class="text-muted small">We'll block this card immediately and issue a new card number with the same settings.</div>
+										</div>
+										<form th:action="@{/cards/{id}/replace(id=${card.id})}" method="post" class="dbc-replace-form"
+											  onsubmit="return confirm('Report this card as lost or stolen? It will be blocked permanently and a new card number will be issued.');">
+											<button type="submit" class="btn btn-outline-danger btn-sm" th:id="|report-lost-${card.id}|"><i class="fa fa-exclamation-triangle"></i> Report lost or stolen</button>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</th:block>
+
+				<th:block th:with="old=${cards.?[!live]}">
+				<div class="card" id="previous-cards" th:if="${!#lists.isEmpty(old)}">
+					<div class="card-header"><strong>Previous cards</strong></div>
+					<div class="card-body p-0">
+						<table class="table mb-0" id="previous-cards-table">
+							<thead><tr><th>Card</th><th>Status</th><th>Expiry</th><th>Blocked on</th></tr></thead>
+							<tbody>
+								<tr th:each="c : ${old}" th:id="|previous-card-${c.id}|">
+									<td><i class="fa fa-cc-visa"></i> <span th:text="${c.maskedNumber}"></span></td>
+									<td><span class="db-pill danger" th:text="${#strings.capitalize(#strings.toLowerCase(c.status))}"></span></td>
+									<td th:text="${c.expiryDisplay}"></td>
+									<td th:text="${c.statusChangedDate != null} ? ${#dates.format(c.statusChangedDate, 'MMM d, yyyy')} : ''"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				</th:block>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+		// Progressive enhancement: toggles save immediately; the Save button still works without JavaScript.
+		$(function () {
+			$('.dbc-controls-form input[type=checkbox]').on('change', function () {
+				$(this).closest('form').trigger('submit');
+			});
+			var focus = $('.dbc-focus');
+			if (focus.length) $('html, body').scrollTop(focus.offset().top - 90);
+		});
+	</script>
+
+</body>
+</html>

@@ -66,32 +66,38 @@
                     <li><a id="transfer-menu-item" th:href="@{/account/xfer-between}"><i class="menu-icon fa fa-random"></i>Transfer Between Accounts</a></li>
                     <li><a id="visa-transfer-menu-item" th:href="@{/external/xfer-visa}"><i class="menu-icon fa fa-credit-card"></i>VISA Direct Transfer</a></li>
 
-					<h3 class="menu-title">INSIGHTS</h3>
-					<hr />
+                    <li><a id="send-money-menu-item" th:href="@{/payments/send}"><i class="menu-icon fa fa-paper-plane"></i>Send Money</a></li>
+                    <li><a id="payment-history-menu-item" th:href="@{/payments/history}"><i class="menu-icon fa fa-history"></i>Payment History</a></li>
 
-					<li>
-					  <a th:href="@{/admin/registered-users}">
-					    <i class="menu-icon fa fa-users"></i>User Reports
-					  </a>
-					</li>
+                    <h3 class="menu-title">Plan &amp; Save</h3>
+                    <li><a id="savings-goals-menu-item" th:href="@{/goals}"><i class="menu-icon fa fa-bullseye"></i>Savings Goals</a></li>
+                    <li><a id="budgets-menu-item" th:href="@{/budgets}"><i class="menu-icon fa fa-pie-chart"></i>Budgets &amp; Insights</a></li>
+                    <li><a id="statements-menu-item" th:href="@{/statements}"><i class="menu-icon fa fa-file-text-o"></i>Statements</a></li>
 
-					<li>
-					  <a th:href="@{/admin/account-statement}">
-					    <i class="menu-icon fa fa-tasks"></i>Account Statement
-					  </a>
-					</li>
+                    <h3 class="menu-title">Cards &amp; Loans</h3>
+                    <li><a id="card-controls-menu-item" th:href="@{/cards}"><i class="menu-icon fa fa-credit-card-alt"></i>Card Controls</a></li>
+                    <li><a id="my-loans-menu-item" th:href="@{/loans}"><i class="menu-icon fa fa-university"></i>My Loans</a></li>
+                    <li><a id="apply-loan-menu-item" th:href="@{/loans/apply}"><i class="menu-icon fa fa-file-text"></i>Apply for a Loan</a></li>
 
-					<li>
-					  <a th:href="@{/admin/portfolio-dashboard}">
-					    <i class="menu-icon fa fa-money"></i>PortFolio DashBoard
-					  </a>
-					</li>
-
-					<li>
-					  <a th:href="@{/admin/financial-dashboard}">
-					    <i class="menu-icon fa fa-money"></i>Financial Dashboard
-					  </a>
-					</li>                
+                    <th:block th:if="${isAdmin}">
+                    <h3 class="menu-title">Administration</h3>
+                    <li><a id="admin-dashboard-menu-item" th:href="@{/admin}"><i class="menu-icon fa fa-tachometer"></i>Admin Dashboard</a></li>
+                    <li><a id="admin-customers-menu-item" th:href="@{/admin/customers}"><i class="menu-icon fa fa-users"></i>Customers</a></li>
+                    <li><a id="admin-transactions-menu-item" th:href="@{/admin/transactions}"><i class="menu-icon fa fa-exchange"></i>Transaction Monitor</a></li>
+                    <li><a id="admin-loans-menu-item" th:href="@{/admin/loans}"><i class="menu-icon fa fa-gavel"></i>Loan Reviews</a></li>
+                    <li><a id="admin-audit-menu-item" th:href="@{/admin/audit}"><i class="menu-icon fa fa-shield"></i>Audit Log</a></li>
+                    <li><a id="admin-features-menu-item" th:href="@{/admin/features}"><i class="menu-icon fa fa-toggle-on"></i>Feature Flags</a></li>
+                    <li><a id="admin-currencies-menu-item" th:href="@{/admin/currencies}"><i class="menu-icon fa fa-globe"></i>Exchange Rates</a></li>
+                    <li class="menu-item-has-children dropdown">
+                        <a href="#" id="admin-reports-menu" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="menu-icon fa fa-bar-chart"></i>Demo Reports</a>
+                        <ul class="sub-menu children dropdown-menu">
+                            <li><i class="fa fa-users"></i><a th:href="@{/admin/registered-users}">User Reports</a></li>
+                            <li><i class="fa fa-tasks"></i><a th:href="@{/admin/account-statement}">Account Statement</a></li>
+                            <li><i class="fa fa-money"></i><a th:href="@{/admin/portfolio-dashboard}">Portfolio Dashboard</a></li>
+                            <li><i class="fa fa-line-chart"></i><a th:href="@{/admin/financial-dashboard}">Financial Dashboard</a></li>
+                        </ul>
+                    </li>
+                    </th:block>
                 </ul>
             </div><!-- /.navbar-collapse -->
         </nav>
@@ -187,10 +193,26 @@
                                 <a class="nav-link" th:href="@{/logout}"><i class="fa fa-power-off"></i>&nbsp;Logout</a> 
                         </div>
                     </div>
-                    <div class="language-select dropdown" id="language-select">
-                        <a class="dropdown-toggle" href="#" data-toggle="dropdown"  id="language" aria-haspopup="true" aria-expanded="true">
-                            <i class="flag-icon flag-icon-us"></i>
+                    <div class="language-select dropdown currency-select" id="language-select">
+                        <a class="dropdown-toggle currency-toggle" href="#" data-toggle="dropdown" id="currency-toggle" aria-haspopup="true" aria-expanded="false"
+                           th:title="'Display currency: ' + ${@money.code()} + (${@money.converted} ? ' (' + ${@money.rateLabel()} + ')' : '')">
+                            <i class="flag-icon" th:classappend="'flag-icon-' + ${@money.flag()}"></i>
+                            <span class="currency-code" id="current-currency" th:text="${@money.code()}">USD</span>
                         </a>
+                        <div class="dropdown-menu dropdown-menu-right currency-menu" aria-labelledby="currency-toggle">
+                            <div class="currency-menu-head">Display currency</div>
+                            <form th:action="@{/user/currency}" method="post" class="m-0" th:each="c : ${@money.options}">
+                                <input type="hidden" name="code" th:value="${c.code}">
+                                <button type="submit" class="dropdown-item currency-option" th:id="'currency-' + ${c.code}"
+                                        th:classappend="${c.code == @money.code()} ? 'active'">
+                                    <i class="flag-icon mr-2" th:classappend="'flag-icon-' + ${c.flag}"></i>
+                                    <strong th:text="${c.code}"></strong>
+                                    <span class="text-muted ml-1" th:text="${c.label}"></span>
+                                    <i class="fa fa-check float-right mt-1" th:if="${c.code == @money.code()}"></i>
+                                </button>
+                            </form>
+                            <div class="currency-menu-foot">Balances are held in USD and converted at demo rates.</div>
+                        </div>
                     </div>
                     
                     <div class="user-area dropdown">
@@ -221,6 +243,21 @@
 		    	<!--  About Modal End -->
             </div>
             <script th:src="@{/js/features.js}"></script>
+            <script th:inline="javascript">
+                /* Display-currency helper for page scripts: amounts in the page are USD; format converts them. */
+                window.dbMoney = {
+                    code: /*[[${@money.code()}]]*/ 'USD',
+                    symbol: /*[[${@money.symbol()}]]*/ '$',
+                    rate: Number(/*[[${@money.rate().toPlainString()}]]*/ '1'),
+                    decimals: /*[[${@money.decimals()}]]*/ 2,
+                    convert: function (usd) { return Number(usd) * this.rate; },
+                    format: function (usd) {
+                        var v = this.convert(usd), neg = v < 0;
+                        var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals });
+                        return (neg ? '-' : '') + this.symbol + s;
+                    }
+                };
+            </script>
         </header><!-- /header -->
         <!-- Header-->
 

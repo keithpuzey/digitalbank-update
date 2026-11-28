@@ -1,0 +1,90 @@
+/* Loans (/loans, /loans/apply, /admin/loans) */
+
+/* Stepper */
+.dbl-stepper { display: flex; list-style: none; padding: 0; margin: 0 0 18px; gap: 8px; flex-wrap: wrap; }
+.dbl-stepper li {
+	flex: 1; min-width: 160px;
+	padding: 10px 14px; border-radius: 10px;
+	background: #fff; border: 1px solid var(--db-border); color: var(--db-muted);
+	font-weight: 600; font-size: 13px;
+}
+.dbl-stepper li span {
+	display: inline-flex; width: 24px; height: 24px; border-radius: 50%;
+	align-items: center; justify-content: center; margin-right: 6px;
+	background: #edf1f7; color: var(--db-muted); font-size: 12px;
+}
+.dbl-stepper li.active { border-color: var(--db-primary); color: var(--db-text); }
+.dbl-stepper li.active span { background: var(--db-primary); color: #fff; }
+
+/* Product cards */
+.dbl-products { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.dbl-product {
+	position: relative; cursor: pointer; margin: 0;
+	border: 2px solid var(--db-border); border-radius: var(--db-radius);
+	padding: 18px; background: #fff; transition: border-color .15s, box-shadow .15s;
+	font-weight: 400;
+}
+.dbl-product:hover { border-color: #b9cbf5; }
+.dbl-product.selected { border-color: var(--db-primary); box-shadow: 0 0 0 3px var(--db-primary-soft); }
+.dbl-product-radio { position: absolute; top: 16px; right: 16px; }
+.dbl-product-icon {
+	width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+	background: var(--db-primary-soft); color: var(--db-primary); font-size: 20px; margin-bottom: 10px;
+}
+.dbl-product-name { font-size: 16px; font-weight: 700; color: var(--db-text); }
+.dbl-product-tag { font-size: 12.5px; min-height: 36px; }
+.dbl-product-rate { font-size: 26px; font-weight: 700; color: var(--db-navy); margin: 8px 0; }
+.dbl-product-rate small { font-size: 12px; color: var(--db-muted); font-weight: 600; }
+.dbl-product-facts { list-style: none; padding: 0; margin: 0; font-size: 12.5px; color: var(--db-muted); }
+.dbl-product-facts i { width: 16px; color: var(--db-teal); }
+
+/* Calculator */
+.dbl-range { width: 100%; margin-top: 10px; accent-color: var(--db-primary); }
+.dbl-calc {
+	border-radius: var(--db-radius); padding: 22px; color: #fff;
+	background: linear-gradient(135deg, var(--db-navy) 0%, #143d7a 60%, var(--db-primary) 100%);
+}
+.dbl-calc-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+.dbl-calc-payment { font-size: 36px; font-weight: 700; margin: 4px 0 14px; }
+.dbl-calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dbl-calc-grid small { display: block; opacity: .75; font-size: 11.5px; }
+.dbl-calc-grid strong { font-size: 16px; color: #fff; }
+.dbl-calc-note { margin-top: 14px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.12); font-size: 12.5px; }
+.dbl-calc-note.success { background: rgba(22, 163, 74, .35); }
+.dbl-calc-note.warning { background: rgba(217, 119, 6, .45); }
+.dbl-calc-note.danger { background: rgba(220, 38, 38, .5); }
+
+.is-invalid { border-color: var(--db-danger) !important; }
+
+/* Result */
+.dbl-result { border-top: 4px solid var(--db-primary) !important; }
+.dbl-result-success { border-top-color: var(--db-success) !important; }
+.dbl-result-warning { border-top-color: var(--db-warning) !important; }
+.dbl-result-danger { border-top-color: var(--db-danger) !important; }
+.dbl-result-icon { font-size: 56px; line-height: 1; margin: 8px 0 12px; color: var(--db-primary); }
+.dbl-result-success .dbl-result-icon { color: var(--db-success); }
+.dbl-result-warning .dbl-result-icon { color: var(--db-warning); }
+.dbl-result-danger .dbl-result-icon { color: var(--db-danger); }
+.dbl-result .db-subtitle { margin-top: 8px; max-width: 640px; margin-left: auto; margin-right: auto; }
+
+/* Loan list */
+.dbl-loan h5 .fa { color: var(--db-primary); margin-right: 4px; }
+.dbl-loan-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.dbl-loan-figures small { display: block; color: var(--db-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.dbl-loan-figures strong { font-size: 18px; color: var(--db-text); }
+
+/* Detail */
+.dbl-paidoff-banner {
+	display: flex; gap: 14px; align-items: center;
+	padding: 14px 18px; margin-bottom: 18px; border-radius: var(--db-radius);
+	background: var(--db-success-soft); color: var(--db-success);
+}
+.dbl-paidoff-banner .fa { font-size: 28px; }
+.dbl-pay-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+.dbl-scroll { max-height: 360px; overflow-y: auto; }
+.dbl-scroll-tall { max-height: 480px; }
+.dbl-scroll thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.dbl-row-paid td { color: var(--db-muted); background: #f8fbf9; }
+
+/* Admin */
+.dbl-admin-decision .btn { margin-right: 4px; }

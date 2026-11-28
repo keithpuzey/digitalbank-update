@@ -2,130 +2,157 @@
 
 <html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"> 
 
-<head th:replace="~{common/sections :: header-css}"/>
+<head>
+    <div th:replace="~{common/sections :: header-css}"/>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
 
-<body class="bg-dark">
-	
+<body class="auth-page">
 
+    <div class="auth">
+        <aside th:replace="~{common/auth :: brand (step=1)}"></aside>
 
-    <div class="sufee-login d-flex align-content-center flex-wrap">
-        <div class="container">
-            <div class="login-content">
-                <div class="login-logo">
-                    <a th:href="@{/home}">
-                        <img class="align-content" th:src="@{images/logo.png}" alt="">
-                    </a>
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="head">
+                    <div class="step-label">Step 1 of 2</div>
+                    <h1>Tell us about yourself</h1>
+                    <div class="sub">Already have an account? <span class="auth-link"><a th:href="@{/login}" id="signin-link">Sign in</a></span></div>
+                    <div class="auth-progress"><i style="width:50%"></i></div>
                 </div>
-                <div class="login-form">
-                	<div class="form-group text-left">
-	              		<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" th:if="${errorMsg}">
-	                       <span class="badge badge-pill badge-danger">Error</span>
-	                         <span th:text="${errorMsg}"></span>
-	                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-	                           <span aria-hidden="true">&times;</span>
-	                       </button>
-	                   </div>
-	              	</div>
-                    <form th:action="@{/signup}" method="post">
-                        <div class="form-group">
-                            <label for="title" class=" form-control-label"><strong>Title</strong></label>
-                              <select name="title" id="title" class="form-control" th:field="${userProfile.title}" required>
-                                <option value="">Please select</option>
-                                <option value="Mr.">Mr.</option>
-                                <option value="Ms.">Ms.</option>
-                                <option value="Mrs.">Mrs.</option>
-                              </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>First Name</strong></label>
-                            <input type="text" class="form-control" id="firstName" th:field="${userProfile.firstName}" required>
-                        	<small class="form-text text-muted">ex. James</small>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>Last Name</strong></label>
-                            <input type="text" class="form-control" id="lastName" th:field="${userProfile.lastName}" required>
-                        	<small class="form-text text-muted">ex. Smith</small>
-                        </div>
-                        <div>
-                        	<label for="gender" class="form-control-label"><strong>Gender</strong></label>
-                       </div>
-                        <div class="form-check-inline form-check">
-                        	<label for="male" class="form-check-label">
-                             	<input type="radio" id="gender" th:field="${userProfile.gender}" name="gender" value="M" class="form-check-input" required>M &nbsp;&nbsp;&nbsp;
-                             </label>
-                             <label for="female" class="form-check-label">
-                             	<input type="radio" id="gender" th:field="${userProfile.gender}" name="gender" value="F" class="form-check-input" required>F &nbsp;&nbsp;&nbsp;
-                            </label>
-                        </div>
-                        <br><br>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>Date of Birth</strong></label>
-                            <input type="text" class="form-control" id="dob" th:field="${userProfile.dob}" required th:pattern="${patternDOB}">
-                            <small class="form-text text-muted">ex. MM/DD/YYYY</small>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>Social Security Number</strong></label>
-                            <input type="text" class="form-control" id="ssn" th:field="${userProfile.ssn}" required autocomplete="off" th:pattern="${patternSSN}" th:title="${patternSSNMSG}">
-                        	<small class="form-text text-muted">ex. 123-45-6789</small>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>Email Address</strong></label>
-                            <input type="email" class="form-control" id="emailAddress" th:field="${userProfile.emailAddress}" required th:pattern="${patternEmail}">
-                        	<small class="form-text text-muted">ex. user@gmail.com</small>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>Password</strong></label>
-                            <input type="password" class="form-control" id="password" th:field="${user.password}" required th:pattern="${patternPassword}" th:title="${patternPasswordMSG}">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-control-label"><strong>Confirm Password</strong></label>
-                            <input type="password" class="form-control" id="confirmPassword" required>
-                        </div>
-                        
-                        <input type="hidden" id="address" name="address" th:field="${userProfile.address}">
-                        <input type="hidden" id="locality" name="locality" th:field="${userProfile.locality}">
-                        <input type="hidden" id="region" name="region" th:field="${userProfile.region}">
-                        <input type="hidden" id="postalCode" name="postalCode" th:field="${userProfile.postalCode}">
-                        <input type="hidden" id="country" name="country" th:field="${userProfile.country}">
-                        <input type="hidden" id="homePhone" name="homePhone" th:field="${userProfile.homePhone}">
-                        <input type="hidden" id="mobilePhone" name="mobilePhone" th:field="${userProfile.mobilePhone}">
-                        <input type="hidden" id="workPhone" name="workPhone" th:field="${userProfile.workPhone}">
-                        <input type="hidden" id="username" name="username" th:field="${user.username}">
-                        <button type="submit" class="btn btn-primary btn-flat m-b-30 m-t-30">Next</button>
 
-                        <div class="register-link m-t-15 text-center">
-                            <p>Already have account ? <a th:href="@{/login}"> Sign in</a></p>
-                        </div>
-                    </form>
+                <div class="alert auth-alert alert-dismissible fade show" id="signup-error" th:if="${errorMsg}">
+                    <i class="fa fa-exclamation-circle mr-1"></i>
+                    <span th:text="${errorMsg}"></span>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 </div>
+
+                <form th:action="@{/signup}" method="post" id="signup-form">
+                    <section class="auth-section">
+                        <h3><i class="fa fa-user"></i> Personal details</h3>
+                        <div class="form-row">
+                            <div class="form-group col-sm-3">
+                                <label for="title">Title</label>
+                                <select name="title" id="title" class="form-control" th:field="${userProfile.title}" required>
+                                    <option value="">Select</option>
+                                    <option value="Mr.">Mr.</option>
+                                    <option value="Ms.">Ms.</option>
+                                    <option value="Mrs.">Mrs.</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-sm-4">
+                                <label for="firstName">First Name</label>
+                                <input type="text" class="form-control" id="firstName" th:field="${userProfile.firstName}" placeholder="James" autocomplete="given-name" required>
+                            </div>
+                            <div class="form-group col-sm-5">
+                                <label for="lastName">Last Name</label>
+                                <input type="text" class="form-control" id="lastName" th:field="${userProfile.lastName}" placeholder="Smith" autocomplete="family-name" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-sm-5">
+                                <label>Gender</label>
+                                <div class="auth-choice" id="gender-options">
+                                    <label for="male"><input type="radio" id="gender" th:field="${userProfile.gender}" name="gender" value="M" required><span><i class="fa fa-mars"></i> M</span></label>
+                                    <label for="female"><input type="radio" id="gender" th:field="${userProfile.gender}" name="gender" value="F" required><span><i class="fa fa-venus"></i> F</span></label>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-7">
+                                <label for="dob">Date of Birth</label>
+                                <input type="text" class="form-control" id="dob" th:field="${userProfile.dob}" required th:pattern="${patternDOB}" placeholder="MM/DD/YYYY" autocomplete="bday">
+                                <small class="form-text">ex. MM/DD/YYYY</small>
+                            </div>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label for="ssn">Social Security Number</label>
+                            <input type="text" class="form-control" id="ssn" th:field="${userProfile.ssn}" required autocomplete="off" th:pattern="${patternSSN}" th:title="${patternSSNMSG}" placeholder="123-45-6789">
+                            <small class="form-text"><i class="fa fa-lock"></i> Encrypted in transit and only shown masked to bank staff. ex. 123-45-6789</small>
+                        </div>
+                    </section>
+
+                    <section class="auth-section">
+                        <h3><i class="fa fa-key"></i> Sign-in details</h3>
+                        <div class="form-group">
+                            <label for="emailAddress">Email Address</label>
+                            <input type="email" class="form-control" id="emailAddress" th:field="${userProfile.emailAddress}" required th:pattern="${patternEmail}" placeholder="user@gmail.com" autocomplete="email">
+                            <small class="form-text">This will be your user name.</small>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-sm-6">
+                                <label for="password">Password</label>
+                                <input type="password" class="form-control" id="password" th:field="${user.password}" required th:pattern="${patternPassword}" th:title="${patternPasswordMSG}" autocomplete="new-password">
+                                <div class="pw-meter" aria-hidden="true"><i id="pw-meter-bar"></i></div>
+                                <ul class="pw-rules" id="pw-rules">
+                                    <li data-rule="len"><i class="fa fa-circle-o"></i> 8+ characters</li>
+                                    <li data-rule="upper"><i class="fa fa-circle-o"></i> Uppercase</li>
+                                    <li data-rule="lower"><i class="fa fa-circle-o"></i> Lowercase</li>
+                                    <li data-rule="digit"><i class="fa fa-circle-o"></i> Number</li>
+                                </ul>
+                            </div>
+                            <div class="form-group col-sm-6">
+                                <label for="confirmPassword">Confirm Password</label>
+                                <input type="password" class="form-control" id="confirmPassword" required autocomplete="new-password">
+                                <span class="field-error" id="confirm-error"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <input type="hidden" id="address" name="address" th:field="${userProfile.address}">
+                    <input type="hidden" id="locality" name="locality" th:field="${userProfile.locality}">
+                    <input type="hidden" id="region" name="region" th:field="${userProfile.region}">
+                    <input type="hidden" id="postalCode" name="postalCode" th:field="${userProfile.postalCode}">
+                    <input type="hidden" id="country" name="country" th:field="${userProfile.country}">
+                    <input type="hidden" id="homePhone" name="homePhone" th:field="${userProfile.homePhone}">
+                    <input type="hidden" id="mobilePhone" name="mobilePhone" th:field="${userProfile.mobilePhone}">
+                    <input type="hidden" id="workPhone" name="workPhone" th:field="${userProfile.workPhone}">
+                    <input type="hidden" id="username" name="username" th:field="${user.username}">
+
+                    <div class="auth-actions">
+                        <span class="secure-note"><i class="fa fa-lock"></i> Your details are protected with 256-bit TLS encryption</span>
+                        <button type="submit" id="signup-next" class="btn-auth">Next <i class="fa fa-arrow-right ml-1"></i></button>
+                    </div>
+                </form>
             </div>
-        </div>
+        </main>
     </div>
 
 	<div th:replace="~{common/sections :: footer-scripts}"></div>
 	
 	<script>
-  			$( function() {
-    			$( "#dob" ).datepicker();
-  			} );
-  	</script>
+		// plugins.js bundles its own jQuery as $, so use the global jQuery that jQuery UI is attached to
+		jQuery(function () {
+			jQuery("#dob").datepicker({ changeMonth: true, changeYear: true, yearRange: "-100:+0", maxDate: 0 });
+		});
+	</script>
 	
 	<script type="text/javascript">
-	
 		var password = document.getElementById("password"), confirm_password = document.getElementById("confirmPassword");
 
-		function validatePassword(){
-	  		if(password.value != confirm_password.value) {
-	    		confirm_password.setCustomValidity("Passwords Do Not Match");
-	  		} else {
-	    		confirm_password.setCustomValidity('');
-	 		 }	
+		function validatePassword() {
+			var mismatch = confirm_password.value !== '' && password.value != confirm_password.value;
+			confirm_password.setCustomValidity(password.value != confirm_password.value ? "Passwords Do Not Match" : '');
+			document.getElementById('confirm-error').textContent = mismatch ? 'Passwords do not match.' : '';
+		}
+
+		function passwordStrength() {
+			var v = password.value, rules = { len: v.length >= 8, upper: /[A-Z]/.test(v), lower: /[a-z]/.test(v), digit: /\d/.test(v) };
+			var met = 0;
+			document.querySelectorAll('#pw-rules li').forEach(function (li) {
+				var ok = rules[li.dataset.rule];
+				if (ok) met++;
+				li.classList.toggle('ok', ok);
+				li.querySelector('.fa').className = 'fa ' + (ok ? 'fa-check-circle' : 'fa-circle-o');
+			});
+			var bar = document.getElementById('pw-meter-bar');
+			bar.style.width = (met * 25) + '%';
+			bar.style.background = met <= 1 ? '#dc2626' : met < 4 ? '#d97706' : '#16a34a';
 		}
 
 		password.onchange = validatePassword;
+		password.oninput = function () { passwordStrength(); validatePassword(); };
 		confirm_password.onkeyup = validatePassword;
+		passwordStrength();
 	</script>
-	
 
 </body>
 </html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<!-- Left Panel -->
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<!-- Right Panel -->
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Budgets & Insights')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" id="budgets-page" th:with="in=${insights}">
+				<link rel="stylesheet" th:href="@{/css/budgets.css}">
+
+				<div class="budgets-header">
+					<div>
+						<p class="db-subtitle mt-0 mb-0">Spending and income across your checking and savings accounts for
+							<strong id="budgets-month-label" th:text="${in.monthLabel}">this month</strong>. Transfers between your own accounts are excluded.</p>
+					</div>
+					<form class="db-toolbar no-print" id="budgets-month-form" th:action="@{/budgets}" method="get">
+						<div class="form-group">
+							<label for="budgets-month-select" class="form-control-label">Month</label>
+							<select class="form-control" id="budgets-month-select" name="month" onchange="this.form.submit()">
+								<option th:each="opt : ${monthOptions}" th:value="${opt.key}" th:text="${opt.value}"
+										th:selected="${opt.key == selectedMonth}"></option>
+							</select>
+						</div>
+						<noscript><button type="submit" class="btn btn-primary">Go</button></noscript>
+					</form>
+				</div>
+
+				<!-- Alerts -->
+				<div id="budgets-error-alert" class="alert alert-danger budgets-alert" role="alert" th:if="${errorMsg}">
+					<i class="fa fa-exclamation-circle"></i> <span id="budgets-error-message" th:text="${errorMsg}"></span>
+				</div>
+				<div id="budgets-success-alert" class="alert alert-success budgets-alert" role="alert" th:if="${successMsg}">
+					<i class="fa fa-check-circle"></i> <span id="budgets-success-message" th:text="${successMsg}"></span>
+				</div>
+
+				<!-- KPI tiles -->
+				<div class="db-grid">
+					<div class="db-stat" id="budgets-kpi-spent">
+						<div class="db-stat-icon danger"><i class="fa fa-credit-card"></i></div>
+						<div>
+							<div class="db-stat-label">Total spent</div>
+							<div class="db-stat-value" id="budgets-total-spent" th:text="${@money.fmt(in.totalSpent)}">$0.00</div>
+							<div class="db-stat-sub" th:text="${in.monthLabel}"></div>
+						</div>
+					</div>
+					<div class="db-stat" id="budgets-kpi-income">
+						<div class="db-stat-icon success"><i class="fa fa-money"></i></div>
+						<div>
+							<div class="db-stat-label">Total income</div>
+							<div class="db-stat-value" id="budgets-total-income" th:text="${@money.fmt(in.totalIncome)}">$0.00</div>
+							<div class="db-stat-sub" th:text="${in.monthLabel}"></div>
+						</div>
+					</div>
+					<div class="db-stat" id="budgets-kpi-net">
+						<div class="db-stat-icon" th:classappend="${in.netCashFlow.signum() < 0 ? 'danger' : 'success'}"><i class="fa fa-exchange"></i></div>
+						<div>
+							<div class="db-stat-label">Net cash flow</div>
+							<div class="db-stat-value" id="budgets-net-cash-flow"
+								 th:classappend="${in.netCashFlow.signum() < 0 ? 'db-amount-neg' : 'db-amount-pos'}"
+								 th:text="${@money.signed(in.netCashFlow)}">$0.00</div>
+							<div class="db-stat-sub">Income minus spending</div>
+						</div>
+					</div>
+					<div class="db-stat" id="budgets-kpi-status">
+						<div class="db-stat-icon" th:classappend="${in.budgetsOver > 0 ? 'warning' : 'success'}"><i class="fa fa-pie-chart"></i></div>
+						<div>
+							<div class="db-stat-label">Budgets on track</div>
+							<div class="db-stat-value"><span id="budgets-on-track-count" th:text="${in.budgetsOnTrack}">0</span>
+								<span class="budgets-kpi-of" th:text="${'/ ' + #lists.size(in.budgets)}"></span></div>
+							<div class="db-stat-sub" id="budgets-over-count"
+								 th:text="${in.budgetsOver == 0 ? 'None over budget' : in.budgetsOver + ' over budget'}"></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<!-- Budgets -->
+					<div class="col-lg-7">
+						<div class="card" id="budgets-card">
+							<div class="card-header"><strong class="card-title">Monthly budgets</strong></div>
+							<div class="card-body">
+								<form id="budget-form" class="budget-form no-print" th:action="@{/budgets}" method="post" novalidate>
+									<input type="hidden" name="month" th:value="${selectedMonth}">
+									<div class="form-group budget-form-category">
+										<label for="budget-category" class="form-control-label">Category</label>
+										<select class="form-control" id="budget-category" name="categoryCode" required>
+											<option value="">Choose a category…</option>
+											<option th:each="c : ${categories}" th:value="${c.code}" th:text="${c.name}"
+													th:selected="${formCategoryCode == c.code}"></option>
+										</select>
+										<div class="invalid-feedback" id="budget-category-error">Please choose a category.</div>
+									</div>
+									<div class="form-group budget-form-limit">
+										<label for="budget-limit" class="form-control-label">Monthly limit ($)</label>
+										<input type="text" inputmode="decimal" class="form-control" id="budget-limit" name="monthlyLimit"
+											   placeholder="500.00" required th:value="${formMonthlyLimit}">
+										<div class="invalid-feedback" id="budget-limit-error">Enter an amount between $0.01 and $100,000.00.</div>
+									</div>
+									<div class="form-group">
+										<button type="submit" class="btn btn-primary" id="budget-submit"><i class="fa fa-check"></i> <span id="budget-submit-label">Save budget</span></button>
+									</div>
+								</form>
+								<small class="text-muted no-print" id="budget-form-help">Choosing a category that already has a budget updates its limit.</small>
+
+								<div class="db-empty" th:if="${#lists.isEmpty(in.budgets)}" id="budgets-empty-state">
+									<i class="fa fa-pie-chart"></i>
+									<h5>No budgets yet</h5>
+									<p>Set a monthly limit for a category such as Food &amp; Dining or Shopping to see how your spending tracks.</p>
+								</div>
+
+								<ul class="budget-list" id="budget-list" th:unless="${#lists.isEmpty(in.budgets)}">
+									<li th:each="b : ${in.budgets}" class="budget-item" th:id="|budget-${b.budget.categoryCode}|">
+										<div class="budget-item-top">
+											<span class="budget-name" th:id="|budget-${b.budget.categoryCode}-name|" th:text="${b.categoryName}">Shopping</span>
+											<span class="budget-figures">
+												<strong th:id="|budget-${b.budget.categoryCode}-spent|" th:text="${@money.fmt(b.spent)}">$0.00</strong>
+												<span class="text-muted">of <span th:id="|budget-${b.budget.categoryCode}-limit|" th:text="${@money.fmt(b.limit)}">$0.00</span></span>
+											</span>
+										</div>
+										<div class="db-progress" th:id="|budget-${b.budget.categoryCode}-progress|">
+											<div class="db-progress-bar" th:classappend="${b.statusClass}" th:style="|width:${b.barWidth}%|"></div>
+										</div>
+										<div class="budget-item-bottom">
+											<span th:id="|budget-${b.budget.categoryCode}-status|"
+												  th:class="${b.over ? 'db-amount-neg' : (b.statusClass == 'warning' ? 'budget-warning' : 'text-muted')}"
+												  th:text="${b.over ? 'Over by ' + @money.fmt(b.overBy) : @money.fmt(b.remaining) + ' left'}"></span>
+											<span class="text-muted budget-percent" th:id="|budget-${b.budget.categoryCode}-percent|" th:text="${b.percent + '%'}"></span>
+											<span class="budget-item-actions no-print">
+												<button type="button" class="btn btn-link btn-sm budget-edit" th:id="|budget-${b.budget.categoryCode}-edit|"
+														th:attr="data-code=${b.budget.categoryCode},data-limit=${b.limit}"><i class="fa fa-pencil"></i> Edit</button>
+												<form th:action="@{|/budgets/${b.budget.id}/delete|}" method="post" class="budget-delete-form"
+													  th:id="|budget-${b.budget.categoryCode}-delete-form|" th:attr="data-name=${b.categoryName}">
+													<input type="hidden" name="month" th:value="${selectedMonth}">
+													<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|budget-${b.budget.categoryCode}-delete|"><i class="fa fa-trash-o"></i> Delete</button>
+												</form>
+											</span>
+										</div>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+
+					<!-- Spending by category -->
+					<div class="col-lg-5">
+						<div class="card" id="spending-category-card">
+							<div class="card-header"><strong class="card-title">Spending by category</strong></div>
+							<div class="card-body">
+								<div class="db-empty" th:if="${#lists.isEmpty(in.spendingByCategory)}" id="spending-category-empty">
+									<i class="fa fa-pie-chart"></i>
+									<p>No spending recorded in <span th:text="${in.monthLabel}"></span>.</p>
+								</div>
+								<div th:unless="${#lists.isEmpty(in.spendingByCategory)}">
+									<div class="budgets-chart-wrap budgets-chart-doughnut"><canvas id="spending-category-chart"></canvas></div>
+									<table class="table table-sm budgets-category-table" id="spending-category-table">
+										<tbody>
+											<tr th:each="c, st : ${in.spendingByCategory}" th:id="|spending-category-${c.code}|">
+												<td><span class="budgets-swatch" th:attr="data-index=${st.index}"></span><span th:text="${c.name}"></span></td>
+												<td class="text-muted" th:text="${c.count + (c.count == 1 ? ' txn' : ' txns')}"></td>
+												<td class="text-right" th:id="|spending-category-${c.code}-amount|" th:text="${@money.fmt(c.amount)}"></td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<!-- Trend -->
+					<div class="col-lg-7">
+						<div class="card" id="spending-trend-card">
+							<div class="card-header"><strong class="card-title">Spending vs income – last 6 months</strong></div>
+							<div class="card-body">
+								<div class="budgets-chart-wrap"><canvas id="spending-trend-chart"></canvas></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Top descriptions -->
+					<div class="col-lg-5">
+						<div class="card" id="top-merchants-card">
+							<div class="card-header"><strong class="card-title">Top merchants</strong></div>
+							<div class="card-body">
+								<div class="db-empty" th:if="${#lists.isEmpty(in.topDescriptions)}" id="top-merchants-empty">
+									<i class="fa fa-shopping-bag"></i>
+									<p>No purchases recorded in <span th:text="${in.monthLabel}"></span>.</p>
+								</div>
+								<ol class="top-merchants" id="top-merchants-list" th:unless="${#lists.isEmpty(in.topDescriptions)}">
+									<li th:each="d, st : ${in.topDescriptions}" th:id="|top-merchant-${st.count}|">
+										<span class="top-merchant-rank" th:text="${st.count}">1</span>
+										<span class="top-merchant-name">
+											<span th:id="|top-merchant-${st.count}-name|" th:text="${d.name}"></span>
+											<small class="text-muted" th:text="${d.count + (d.count == 1 ? ' transaction' : ' transactions')}"></small>
+										</span>
+										<span class="top-merchant-amount" th:id="|top-merchant-${st.count}-amount|" th:text="${@money.fmt(d.amount)}"></span>
+									</li>
+								</ol>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div><!-- .animated -->
+		</div><!-- .content -->
+
+	</div> <!-- End right panel -->
+
+	<!-- Footer -->
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script th:inline="javascript">
+	/*<![CDATA[*/
+	(function ($) {
+		var categoryLabels = /*[[${insights.categoryChartLabels}]]*/ [];
+		var categoryValues = /*[[${insights.categoryChartValues}]]*/ [];
+		var trendLabels = /*[[${insights.trendLabels}]]*/ [];
+		var trendSpending = /*[[${insights.trendSpending}]]*/ [];
+		var trendIncome = /*[[${insights.trendIncome}]]*/ [];
+		var PALETTE = ['#1463ff', '#12b5a6', '#f59e0b', '#ef4444', '#8b5cf6', '#0ea5e9', '#22c55e',
+			'#ec4899', '#64748b', '#f97316', '#14b8a6', '#a855f7', '#84cc16', '#0b1f3a', '#eab308', '#06b6d4'];
+		var AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
+
+		// Chart data arrives in USD; convert once to the display currency, then format without re-converting
+		var fx = window.dbMoney || { rate: 1, symbol: '$', decimals: 2, convert: function (v) { return Number(v); } };
+		categoryValues = categoryValues.map(function (v) { return fx.convert(v); });
+		trendSpending = trendSpending.map(function (v) { return fx.convert(v); });
+		trendIncome = trendIncome.map(function (v) { return fx.convert(v); });
+		function money(v) {
+			var n = Number(v), neg = n < 0;
+			return (neg ? '-' : '') + fx.symbol + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: fx.decimals, maximumFractionDigits: fx.decimals });
+		}
+
+		$('.budgets-swatch').each(function () {
+			$(this).css('background', PALETTE[$(this).data('index') % PALETTE.length]);
+		});
+
+		if (window.Chart) {
+			Chart.defaults.global.defaultFontFamily = "'Open Sans', sans-serif";
+			var doughnut = document.getElementById('spending-category-chart');
+			if (doughnut && categoryValues.length) {
+				new Chart(doughnut.getContext('2d'), {
+					type: 'doughnut',
+					data: {
+						labels: categoryLabels,
+						datasets: [{
+							data: categoryValues.map(Number),
+							backgroundColor: categoryValues.map(function (v, i) { return PALETTE[i % PALETTE.length]; }),
+							borderWidth: 2
+						}]
+					},
+					options: {
+						responsive: true, maintainAspectRatio: false, cutoutPercentage: 62,
+						legend: { display: false },
+						tooltips: { callbacks: { label: function (item, data) {
+							return data.labels[item.index] + ': ' + money(data.datasets[0].data[item.index]);
+						} } }
+					}
+				});
+			}
+			var bar = document.getElementById('spending-trend-chart');
+			if (bar) {
+				new Chart(bar.getContext('2d'), {
+					type: 'bar',
+					data: {
+						labels: trendLabels,
+						datasets: [
+							{ label: 'Spending', data: trendSpending.map(Number), backgroundColor: '#ef4444' },
+							{ label: 'Income', data: trendIncome.map(Number), backgroundColor: '#12b5a6' }
+						]
+					},
+					options: {
+						responsive: true, maintainAspectRatio: false,
+						legend: { position: 'bottom' },
+						scales: { yAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return money(v); } } }] },
+						tooltips: { callbacks: { label: function (item, data) {
+							return data.datasets[item.datasetIndex].label + ': ' + money(item.yLabel);
+						} } }
+					}
+				});
+			}
+		}
+
+		$(document).on('input change', '.is-invalid', function () { $(this).removeClass('is-invalid'); });
+
+		$('.budget-edit').on('click', function () {
+			$('#budget-category').val($(this).data('code'));
+			$('#budget-limit').val(Number($(this).data('limit')).toFixed(2)).focus();
+			$('#budget-submit-label').text('Update budget');
+		});
+		$('#budget-category').on('change', function () {
+			var exists = $('#budget-' + $(this).val()).length > 0;
+			$('#budget-submit-label').text(exists ? 'Update budget' : 'Save budget');
+		});
+
+		$('#budget-form').on('submit', function (e) {
+			var ok = true;
+			var cat = $('#budget-category').val();
+			$('#budget-category').toggleClass('is-invalid', !cat);
+			ok = !!cat && ok;
+			var raw = $.trim($('#budget-limit').val()).replace(/[,$]/g, '');
+			var msg = null;
+			if (!raw) msg = 'Monthly limit is required.';
+			else if (!AMOUNT_RE.test(raw)) msg = 'Enter a valid amount with up to 2 decimal places.';
+			else if (parseFloat(raw) <= 0) msg = 'Monthly limit must be greater than $0.00.';
+			else if (parseFloat(raw) > 100000) msg = 'Monthly limit cannot exceed $100,000.00.';
+			if (msg) $('#budget-limit-error').text(msg);
+			$('#budget-limit').toggleClass('is-invalid', !!msg);
+			ok = !msg && ok;
+			if (!ok) e.preventDefault();
+		});
+
+		$('.budget-delete-form').on('submit', function (e) {
+			if (!window.confirm('Delete the ' + $(this).data('name') + ' budget? Your transactions are not affected.')) {
+				e.preventDefault();
+			}
+		});
+	})(jQuery);
+	/*]]>*/
+	</script>
+
+</body>
+</html>

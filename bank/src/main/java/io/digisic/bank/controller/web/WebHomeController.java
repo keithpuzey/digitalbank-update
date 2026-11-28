@@ -3,6 +3,11 @@ package io.digisic.bank.controller.web;
 import java.security.Principal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.math.BigDecimal;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,10 +15,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import io.digisic.bank.model.Account;
 import io.digisic.bank.model.UserProfile;
 import io.digisic.bank.model.security.Role;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.service.AccountService;
+import io.digisic.bank.service.AdminService;
 import io.digisic.bank.service.UserService;
 import io.digisic.bank.util.Constants;
 import io.digisic.bank.util.Messages;
@@ -31,6 +38,9 @@ public class WebHomeController extends WebCommonController {
 	
 	@Autowired
 	private AccountService accountService;
+
+	@Autowired
+	private AdminService adminService;
 	
 	/*
 	 * Root of application. Redirects to home.
@@ -181,6 +191,19 @@ public class WebHomeController extends WebCommonController {
 		model.addAttribute(MODEL_ATT_CHART_ACCT_BAL, accountService.getChartDataAccountBalanceSummary(user));
 		model.addAttribute(MODEL_ATT_CHART_CRED_VS_DEB, accountService.getChartDataCreditVsDebit(user));
 		model.addAttribute(MODEL_ATT_CHART_TRANS_BY_CAT, accountService.getChartDataTransactionByCategory(user));
+
+		// Summary hero, account tiles and recent activity
+		List<Account> depositAccounts = new ArrayList<>(accountService.getCheckingAccounts(user));
+		depositAccounts.addAll(accountService.getSavingsAccounts(user));
+		model.addAttribute("homeAccounts", depositAccounts);
+		model.addAttribute("homeTotalBalance", depositAccounts.stream()
+				.map(a -> a.getCurrentBalance() == null ? BigDecimal.ZERO : a.getCurrentBalance())
+				.reduce(BigDecimal.ZERO, BigDecimal::add));
+		AdminService.TransactionFilter recent = new AdminService.TransactionFilter();
+		recent.userId = user.getId();
+		model.addAttribute("homeRecentTransactions", adminService.recentTransactions(recent, 6));
+		int hour = LocalTime.now().getHour();
+		model.addAttribute("greeting", hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
     
 		return Constants.VIEW_HOME;
 	}

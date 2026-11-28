@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Customer Details')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" th:with="p=${customer.userProfile}">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<p><a id="back-to-customers" th:href="@{/admin/customers}"><i class="fa fa-arrow-left"></i> All customers</a></p>
+
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}">
+					<span th:text="${successMsg}"></span>
+					<div th:if="${tempPassword}" class="mt-2">Temporary password: <span id="temp-password" class="admin-temp-pass" th:text="${tempPassword}"></span></div>
+				</div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+				<div class="card">
+					<div class="card-body d-flex justify-content-between align-items-center flex-wrap" style="gap:16px;">
+						<div class="admin-profile">
+							<div class="admin-avatar" th:text="${(p?.firstName != null and !#strings.isEmpty(p.firstName) ? #strings.substring(p.firstName,0,1) : '?') + (p?.lastName != null and !#strings.isEmpty(p.lastName) ? #strings.substring(p.lastName,0,1) : '')}">?</div>
+							<div>
+								<h3 id="customer-name" th:text="${p?.title + ' ' + p?.firstName + ' ' + p?.lastName}"></h3>
+								<div class="text-muted" id="customer-email" th:text="${customer.username}"></div>
+								<div class="mt-1">
+									<span id="customer-status" class="db-pill" th:classappend="${customerStatus == 'ACTIVE'} ? 'success' : (${customerStatus == 'LOCKED'} ? 'warning' : 'danger')" th:text="${customerStatus}"></span>
+									<span id="customer-admin-pill" class="db-pill info" th:if="${customerIsAdmin}">ADMIN</span>
+								</div>
+							</div>
+						</div>
+						<div class="admin-actions" th:unless="${isSelf}">
+							<form th:if="${customer.accountNonLocked}" th:action="@{/admin/customers/{id}/lock(id=${customer.id})}" method="post"
+								  onsubmit="return confirm('Lock this account? The customer will not be able to sign in.');">
+								<button id="lock-btn" class="btn btn-sm btn-outline-warning"><i class="fa fa-lock"></i> Lock</button></form>
+							<form th:unless="${customer.accountNonLocked}" th:action="@{/admin/customers/{id}/unlock(id=${customer.id})}" method="post">
+								<button id="unlock-btn" class="btn btn-sm btn-outline-success"><i class="fa fa-unlock"></i> Unlock</button></form>
+							<form th:if="${customer.enabled}" th:action="@{/admin/customers/{id}/disable(id=${customer.id})}" method="post"
+								  onsubmit="return confirm('Disable this account?');">
+								<button id="disable-btn" class="btn btn-sm btn-outline-danger"><i class="fa fa-ban"></i> Disable</button></form>
+							<form th:unless="${customer.enabled}" th:action="@{/admin/customers/{id}/enable(id=${customer.id})}" method="post">
+								<button id="enable-btn" class="btn btn-sm btn-outline-success"><i class="fa fa-check"></i> Enable</button></form>
+							<form th:action="@{/admin/customers/{id}/reset-password(id=${customer.id})}" method="post"
+								  onsubmit="return confirm('Generate a new temporary password for this customer?');">
+								<button id="reset-password-btn" class="btn btn-sm btn-outline-primary"><i class="fa fa-key"></i> Reset password</button></form>
+							<form th:unless="${customerIsAdmin}" th:action="@{/admin/customers/{id}/grant-admin(id=${customer.id})}" method="post"
+								  onsubmit="return confirm('Grant administrator access?');">
+								<button id="grant-admin-btn" class="btn btn-sm btn-outline-secondary"><i class="fa fa-user-plus"></i> Make admin</button></form>
+							<form th:if="${customerIsAdmin}" th:action="@{/admin/customers/{id}/revoke-admin(id=${customer.id})}" method="post"
+								  onsubmit="return confirm('Revoke administrator access?');">
+								<button id="revoke-admin-btn" class="btn btn-sm btn-outline-secondary"><i class="fa fa-user-times"></i> Remove admin</button></form>
+						</div>
+						<div th:if="${isSelf}" class="text-muted"><i class="fa fa-info-circle"></i> This is your own account.</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-lg-5">
+						<div class="card">
+							<div class="card-header"><strong class="card-title">Profile</strong></div>
+							<div class="card-body">
+								<dl class="admin-dl" id="customer-profile">
+									<dt>Mobile</dt><dd th:text="${p?.mobilePhone} ?: '—'"></dd>
+									<dt>Home phone</dt><dd th:text="${p?.homePhone} ?: '—'"></dd>
+									<dt>Address</dt><dd th:text="${p?.address + ', ' + p?.locality + ', ' + p?.region + ' ' + p?.postalCode}"></dd>
+									<dt>Date of birth</dt><dd th:text="${p?.dob != null} ? ${#dates.format(p.dob, 'MMM d, yyyy')} : '—'"></dd>
+									<dt>SSN</dt><dd id="customer-ssn" th:text="${maskedSsn}"></dd>
+								</dl>
+							</div>
+						</div>
+						<div class="card">
+							<div class="card-header"><strong class="card-title">Feature flags</strong></div>
+							<div class="card-body">
+								<div th:each="f : ${features}" class="d-flex justify-content-between align-items-center">
+									<span><i class="fa" th:classappend="${f.icon}"></i>&nbsp;<span th:text="${f.label}"></span></span>
+									<form th:action="@{/admin/features/{k}/user/{id}(k=${f.key}, id=${customer.id})}" method="post" class="m-0">
+										<input type="hidden" name="returnTo" value="customer">
+										<input type="hidden" name="enabled" th:value="${!flags[f.key]}">
+										<button th:id="'flag-' + ${f.key}" class="btn btn-sm toggle-btn" th:classappend="${flags[f.key]} ? 'btn-success' : 'btn-light'"
+												th:text="${flags[f.key]} ? 'On' : 'Off'"></button>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-7">
+						<div class="card">
+							<div class="card-header"><strong class="card-title">Accounts</strong></div>
+							<div class="table-responsive">
+								<table class="table" id="customer-accounts">
+									<thead><tr><th>Account</th><th>Type</th><th>Number</th><th>Opened</th><th class="text-right">Balance</th></tr></thead>
+									<tbody>
+										<tr th:each="a : ${accounts}">
+											<td th:text="${a.name}"></td>
+											<td th:text="${a.accountType?.name}"></td>
+											<td th:text="${@adminService.maskAccount(a.accountNumber)}"></td>
+											<td th:text="${a.dateOpened != null} ? ${#dates.format(a.dateOpened, 'MMM d, yyyy')} : ''"></td>
+											<td class="text-right" th:classappend="${a.currentBalance < 0} ? 'db-amount-neg'"
+												th:text="${@money.fmt(a.currentBalance)}"></td>
+										</tr>
+										<tr th:if="${#lists.isEmpty(accounts)}"><td colspan="5"><div class="db-empty"><i class="fa fa-folder-open-o"></i>No accounts.</div></td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<strong class="card-title">Recent transactions</strong>
+						<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/transactions(q=${customer.username})}">Open in monitor</a>
+					</div>
+					<div class="table-responsive">
+						<table class="table" id="customer-transactions">
+							<thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Description</th><th class="text-right">Amount</th></tr></thead>
+							<tbody>
+								<tr th:each="t : ${transactions}">
+									<td th:text="${#dates.format(t.transactionDate, 'yyyy-MM-dd HH:mm')}"></td>
+									<td th:text="${@adminService.maskAccount(t.account?.accountNumber)}"></td>
+									<td th:text="${t.transactionType?.name}"></td>
+									<td th:text="${t.description}"></td>
+									<td class="text-right" th:classappend="${t.amount < 0} ? 'db-amount-neg' : 'db-amount-pos'"
+										th:text="${@money.fmt(t.amount)}"></td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(transactions)}"><td colspan="5"><div class="db-empty"><i class="fa fa-exchange"></i>No transactions.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header"><strong class="card-title">Audit trail</strong></div>
+					<div class="table-responsive">
+						<table class="table" id="customer-audit">
+							<thead><tr><th>Time</th><th>By</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+							<tbody>
+								<tr th:each="e : ${auditEvents}">
+									<td th:text="${#dates.format(e.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></td>
+									<td th:text="${e.actor}"></td>
+									<td><span class="db-pill" th:classappend="${e.success} ? 'info' : 'danger'" th:text="${e.action}"></span></td>
+									<td th:text="${e.target}"></td>
+									<td th:text="${e.details}"></td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(auditEvents)}"><td colspan="5"><div class="db-empty"><i class="fa fa-shield"></i>No audit events for this customer.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>
