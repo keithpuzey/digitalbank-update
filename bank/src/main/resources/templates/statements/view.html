@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body class="stmt-page">
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Statement')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/statements.css}">
+
+				<div class="stmt-actions no-print" id="statement-actions">
+					<a class="btn btn-outline-primary" id="statement-back" th:href="@{/statements(accountId=${statement.account.id})}"><i class="fa fa-arrow-left mr-1"></i> Back</a>
+					<span class="db-fx-note ml-2" id="statement-usd-note" th:if="${@money.converted}">Statements are always shown in USD, the account currency</span>
+					<span class="stmt-spacer"></span>
+					<a class="btn btn-outline-primary" id="statement-download-csv"
+						th:href="@{/statements/csv(accountId=${statement.account.id},from=${statement.fromText},to=${statement.toText})}"><i class="fa fa-download mr-1"></i> Download CSV</a>
+					<button type="button" class="btn btn-primary" id="statement-print" onclick="window.print()"><i class="fa fa-print mr-1"></i> Print / Save as PDF</button>
+				</div>
+
+				<article class="stmt-paper" id="statement-document">
+					<header class="stmt-header">
+						<div class="stmt-brand">
+							<div class="stmt-logo"><i class="fa fa-university"></i></div>
+							<div>
+								<div class="stmt-bank-name">Digital Bank</div>
+								<div class="stmt-bank-sub">Member FDIC &middot; digitalbank.example &middot; 1-800-555-0100</div>
+							</div>
+						</div>
+						<div class="stmt-title-block">
+							<div class="stmt-title">Account Statement</div>
+							<div class="stmt-period" id="statement-period" th:text="${statement.periodLabel}">November 2026</div>
+						</div>
+					</header>
+
+					<section class="stmt-parties">
+						<div class="stmt-customer" id="statement-customer">
+							<div class="stmt-label">Statement for</div>
+							<div class="stmt-customer-name" id="statement-customer-name"
+								th:text="${#strings.trim((customer.title != null ? customer.title + ' ' : '') + customer.firstName + ' ' + customer.lastName)}">Mr. John Smith</div>
+							<div id="statement-customer-address">
+								<div th:if="${customer.address}" th:text="${customer.address}">123 Main St</div>
+								<div th:text="${#strings.trim((customer.locality != null ? customer.locality + ', ' : '') + (customer.region != null ? customer.region + ' ' : '') + (customer.postalCode != null ? customer.postalCode : ''))}">City, ST 00000</div>
+								<div th:if="${customer.country}" th:text="${customer.country}">US</div>
+							</div>
+						</div>
+						<table class="stmt-account-info" id="statement-account-info">
+							<tr><th>Account</th><td id="statement-account-name" th:text="${statement.account.name}">Checking</td></tr>
+							<tr><th>Account type</th><td id="statement-account-type" th:text="${statement.account.accountType.name}">Standard Checking</td></tr>
+							<tr><th>Account number</th><td id="statement-account-number" th:text="${statement.maskedAccountNumber}">XXXX1234</td></tr>
+							<tr><th>Statement period</th><td id="statement-dates" th:text="|${#dates.format(statement.fromDate, 'MM/dd/yyyy')} - ${#dates.format(statement.toDate, 'MM/dd/yyyy')}|">11/01/2026 - 11/30/2026</td></tr>
+							<tr><th>Statement date</th><td id="statement-generated" th:text="${#dates.format(generatedOn, 'MM/dd/yyyy')}">11/28/2026</td></tr>
+						</table>
+					</section>
+
+					<section class="stmt-summary" id="statement-summary">
+						<div class="stmt-summary-item">
+							<div class="stmt-label">Opening balance</div>
+							<div class="stmt-summary-value" id="statement-opening-balance" th:text="${@money.usd(statement.openingBalance)}">$0.00</div>
+						</div>
+						<div class="stmt-summary-op">+</div>
+						<div class="stmt-summary-item">
+							<div class="stmt-label">Total credits (<span id="statement-credit-count" th:text="${statement.creditCount}">0</span>)</div>
+							<div class="stmt-summary-value stmt-credit" id="statement-total-credits" th:text="${@money.usd(statement.totalCredits)}">$0.00</div>
+						</div>
+						<div class="stmt-summary-op">&minus;</div>
+						<div class="stmt-summary-item">
+							<div class="stmt-label">Total debits (<span id="statement-debit-count" th:text="${statement.debitCount}">0</span>)</div>
+							<div class="stmt-summary-value stmt-debit" id="statement-total-debits" th:text="${@money.usd(statement.totalDebits)}">$0.00</div>
+						</div>
+						<div class="stmt-summary-op">=</div>
+						<div class="stmt-summary-item stmt-summary-closing">
+							<div class="stmt-label">Closing balance</div>
+							<div class="stmt-summary-value" id="statement-closing-balance" th:text="|${statement.closingBalance.signum() < 0 ? '-' : ''}${@money.usd(statement.closingBalance.abs())}|">$0.00</div>
+						</div>
+					</section>
+
+					<section class="stmt-activity">
+						<h2 class="stmt-section-title">Account activity</h2>
+						<table class="stmt-table" id="statement-transactions">
+							<thead>
+								<tr>
+									<th class="stmt-col-date">Date</th>
+									<th>Description</th>
+									<th class="stmt-col-ref">Ref #</th>
+									<th class="text-right">Debits</th>
+									<th class="text-right">Credits</th>
+									<th class="text-right">Balance</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr class="stmt-row-balance" id="statement-row-opening">
+									<td th:text="${#dates.format(statement.fromDate, 'MM/dd')}">11/01</td>
+									<td colspan="4"><strong>Opening balance</strong></td>
+									<td class="text-right" th:text="${#numbers.formatDecimal(statement.openingBalance, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(statement.lines)}" id="statement-no-activity">
+									<td colspan="6" class="stmt-empty">No transactions during this period.</td>
+								</tr>
+								<tr th:each="line, it : ${statement.lines}" th:id="|statement-line-${it.index}|">
+									<td th:text="${#dates.format(line.date, 'MM/dd')}">11/02</td>
+									<td>
+										<span class="stmt-desc" th:text="${line.description}">Description</span>
+										<small class="stmt-desc-type" th:text="${line.type}">Type</small>
+									</td>
+									<td class="stmt-col-ref" th:text="${line.transactionNumber}">5000001</td>
+									<td class="text-right stmt-debit" th:text="${line.amount.signum() < 0} ? ${#numbers.formatDecimal(line.amount.abs(), 1, 'COMMA', 2, 'POINT')} : ''"></td>
+									<td class="text-right stmt-credit" th:text="${line.amount.signum() >= 0} ? ${#numbers.formatDecimal(line.amount, 1, 'COMMA', 2, 'POINT')} : ''"></td>
+									<td class="text-right" th:text="|${line.balance.signum() < 0 ? '-' : ''}${#numbers.formatDecimal(line.balance.abs(), 1, 'COMMA', 2, 'POINT')}|">0.00</td>
+								</tr>
+								<tr class="stmt-row-balance" id="statement-row-closing">
+									<td th:text="${#dates.format(statement.toDate, 'MM/dd')}">11/30</td>
+									<td colspan="2"><strong>Closing balance</strong></td>
+									<td class="text-right" th:text="${#numbers.formatDecimal(statement.totalDebits, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+									<td class="text-right" th:text="${#numbers.formatDecimal(statement.totalCredits, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+									<td class="text-right" th:text="|${statement.closingBalance.signum() < 0 ? '-' : ''}${#numbers.formatDecimal(statement.closingBalance.abs(), 1, 'COMMA', 2, 'POINT')}|">0.00</td>
+								</tr>
+							</tbody>
+						</table>
+					</section>
+
+					<footer class="stmt-footer">
+						<p>Please examine this statement carefully and report any discrepancies within 60 days. For questions about your
+							account, call 1-800-555-0100 or visit digitalbank.example. Digital Bank is a demonstration application; this
+							statement has no legal standing.</p>
+						<p class="stmt-footer-meta"><span th:text="${statement.maskedAccountNumber}">XXXX1234</span> &middot;
+							<span th:text="${statement.periodLabel}">November 2026</span></p>
+					</footer>
+				</article>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

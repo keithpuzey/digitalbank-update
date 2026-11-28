@@ -1,0 +1,32 @@
+.home-hero {
+    background: linear-gradient(120deg, #0b1f3a 0%, #12305a 55%, #1463ff 140%);
+    color: #fff; border-radius: var(--db-radius); padding: 26px 28px; margin-bottom: 1.5rem;
+    display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 18px;
+    box-shadow: var(--db-shadow-lg);
+}
+.home-hero h2 { color: #fff; font-size: 22px; margin: 0 0 14px; font-weight: 600; }
+.home-hero .label { color: rgba(255,255,255,.7); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.home-hero .total { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-action {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 84px; padding: 12px 10px;
+    border-radius: 12px; background: rgba(255,255,255,.1); color: #fff !important; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.15); transition: background .15s, transform .15s;
+}
+.home-action .fa { font-size: 18px; }
+.home-action:hover { background: rgba(255,255,255,.2); transform: translateY(-2px); }
+.home-account {
+    display: block; background: #fff; border: 1px solid var(--db-border); border-radius: var(--db-radius);
+    box-shadow: var(--db-shadow); padding: 18px 20px; color: var(--db-text) !important; transition: box-shadow .15s, transform .15s;
+}
+.home-account:hover { box-shadow: var(--db-shadow-lg); transform: translateY(-2px); }
+.home-account .type { color: var(--db-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.home-account .name { font-weight: 600; margin: 2px 0 10px; }
+.home-account .bal { font-size: 22px; font-weight: 700; }
+.home-account .num { color: var(--db-muted); font-size: 12px; }
+.home-account .fa { color: var(--db-primary); }
+.home-recent li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--db-border); }
+.home-recent li:last-child { border-bottom: none; }
+.home-recent { list-style: none; margin: 0; padding: 0; }
+.home-recent .desc { font-weight: 500; }
+.home-recent .meta { color: var(--db-muted); font-size: 12px; }

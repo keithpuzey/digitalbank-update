@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Audit Log')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="card">
+					<div class="card-body">
+						<form class="db-toolbar" th:action="@{/admin/audit}" method="get" id="audit-filter-form">
+							<div class="form-group" style="flex:1; min-width:220px;">
+								<label for="audit-actor">User</label>
+								<input class="form-control" id="audit-actor" name="actor" th:value="${actor}" placeholder="Email contains...">
+							</div>
+							<div class="form-group">
+								<label for="audit-action">Event</label>
+								<select class="form-control" id="audit-action" name="action">
+									<option value="">All events</option>
+									<option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${a == action}"></option>
+								</select>
+							</div>
+							<div class="form-group">
+								<label for="audit-days">Period</label>
+								<select class="form-control" id="audit-days" name="days">
+									<option value="1" th:selected="${days == 1}">Last 24 hours</option>
+									<option value="7" th:selected="${days == 7}">Last 7 days</option>
+									<option value="30" th:selected="${days == 30}">Last 30 days</option>
+									<option value="0" th:selected="${days == 0}">All time</option>
+								</select>
+							</div>
+							<button type="submit" id="audit-filter-submit" class="btn btn-primary"><i class="fa fa-filter"></i> Apply</button>
+							<a id="audit-filter-reset" class="btn btn-light" th:href="@{/admin/audit}">Reset</a>
+						</form>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<strong class="card-title">Events</strong>
+						<span class="text-muted" id="audit-count" th:text="${result.totalElements} + ' events'"></span>
+					</div>
+					<div class="table-responsive">
+						<table class="table" id="audit-table">
+							<thead><tr><th>Time</th><th>User</th><th>Event</th><th>Target</th><th>Details</th><th>Result</th></tr></thead>
+							<tbody>
+								<tr th:each="e : ${result.content}">
+									<td th:text="${#dates.format(e.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></td>
+									<td th:text="${e.actor}"></td>
+									<td><span class="db-pill info" th:text="${e.action}"></span></td>
+									<td th:text="${e.target}"></td>
+									<td th:text="${e.details}"></td>
+									<td><span class="db-pill" th:classappend="${e.success} ? 'success' : 'danger'" th:text="${e.success} ? 'Success' : 'Failed'"></span></td>
+								</tr>
+								<tr th:if="${result.totalElements == 0}"><td colspan="6"><div class="db-empty"><i class="fa fa-shield"></i>No events for these filters.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="admin-pagination" th:if="${result.totalPages > 1}">
+						<span th:text="'Page ' + ${result.number + 1} + ' of ' + ${result.totalPages}"></span>
+						<div>
+							<a id="audit-prev" class="btn btn-sm btn-light" th:classappend="${result.first} ? 'disabled'"
+							   th:href="@{/admin/audit(actor=${actor}, action=${action}, days=${days}, page=${result.number - 1})}">Previous</a>
+							<a id="audit-next" class="btn btn-sm btn-light" th:classappend="${result.last} ? 'disabled'"
+							   th:href="@{/admin/audit(actor=${actor}, action=${action}, days=${days}, page=${result.number + 1})}">Next</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

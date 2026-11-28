@@ -6,116 +6,160 @@
 
 <body>
 
-
-	<!-- Left Panel -->
 	<aside th:replace="~{common/menus :: left-panel}"></aside>
 
-    <!-- Right Panel -->
 	<div id="right-panel" class="right-panel">
 	
 		<header th:replace="~{common/menus :: rp-header}"/>
 		
-		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Internal Transfer')}"/>
-    
-    	<!-- Page Content Begin -->
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Transfer Between Accounts')}"/>
     
 	    	<div class="content mt-3">
 	            <div class="animated fadeIn">
-	                
-	                <div class="row">				
-		    			<div class="col-lg-12">
-	                    	<div class="card">
-                      			<div class="card-header bg-flat-color-1">
-                        			<strong class="card-title text-white">Transfer Between Accounts</strong>
-                      			</div>
-	                      		<form th:action="@{/account/xfer-between}" method="post">
-		                     		<div class="card-body card-block">
-	                   					<div class="form-group text-left">
-	                   						<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" th:if="${errorMsg}">
-						                       <span class="badge badge-pill badge-danger">Error</span>
-						                         <span th:text="${errorMsg}"></span>
-						                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-						                           <span aria-hidden="true">&times;</span>
-						                       </button>
-						                   </div>
-	                   					</div>
-	                   					
-		                      			<div class="row form-group">
-		    								<div class="col col-sm-5">
-					                            <label class=" form-control-label"><strong>From Account</strong></label>
-					                            <div class="form-inline">
-					                            	<select class="form-control" id="fromAccount" name="fromAccount" required onChange="showFromBalance()">
-					                            		<option class="text-light"value="">---------- Select Account -----------</option>
-					                              		<option th:each="acct : ${accountList}" th:selected="${acct.id == fromAccount}" th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
-					            					</select>
-					            					<small id="fromAccountBalance" class="text-muted ml-2"></small>
-				            					</div>
-					                        </div>
-					                   	</div>
-					                   	<div class="row form-group">
-		    								<div class="col col-sm-5">
-					                            <label class=" form-control-label"><strong>To Account</strong></label>
-					                            <div class="form-inline">
-					                            	<select class="form-control" id="toAccount" name="toAccount" required onChange="showToBalance()">
-					                            		<option class="text-light"value="">---------- Select Account -----------</option>
-					                              		<option th:each="acct : ${accountList}" th:selected="${acct.id == toAccount}" th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
-					            					</select>
-					            					<small id="toAccountBalance" class="text-muted ml-2"></small>
-				            					</div>
-					                        </div>
-					                   	</div>
-		                        		<div class="row form-group">
-		                        			<div class="col col-sm-3">
-					                            <label class="form-control-label"><strong>Transfer Amount</strong></label>
-					                            <input type="text" class="form-control" th:field="${transaction.amount}" required th:pattern="${patternTransactionAmount}">
-					                        	<small class="form-text text-muted">ex. $25.00</small>
-					                        </div>
-		                        		</div>		
-                      				</div> <!-- End Card Body -->
-		                   			<div class="card-footer">
-		                     			<button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-dot-circle-o"></i> Submit</button>
-		                     			<button type="reset" class="btn btn-danger btn-sm"><i class="fa fa-ban"></i> Reset</button>
-		                  			</div> <!-- End Card Footer -->	
-                     			</form>
-                    		</div> <!-- End Card -->
-                 		</div> <!-- End Column-->
-                	</div> <!-- End Row -->
-                	
+	                <link rel="stylesheet" th:href="@{/css/banking.css}">
+
+	                <div class="row">
+	                    <div class="col-lg-8">
+	                        <div class="card bk-form-card" id="transfer-card">
+	                            <div class="card-header">
+	                                <strong class="card-title"><i class="fa fa-random mr-2"></i>Transfer Between Accounts</strong>
+	                            </div>
+	                            <form th:action="@{/account/xfer-between}" method="post" id="transfer-form">
+	                                <div class="card-body">
+	                                    <div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="transfer-error" th:if="${errorMsg}">
+	                                        <i class="fa fa-exclamation-circle mr-1"></i>
+	                                        <span th:text="${errorMsg}"></span>
+	                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+	                                    </div>
+
+	                                    <div class="form-group">
+	                                        <label for="fromAccount">From Account</label>
+	                                        <select class="form-control" id="fromAccount" name="fromAccount" required onChange="showFromBalance()">
+	                                            <option value="">Select Account</option>
+	                                            <option th:each="acct : ${accountList}" th:selected="${acct.id == fromAccount}" th:attr="data-balance=${acct.currentBalance}"
+	                                                    th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
+	                                        </select>
+	                                        <small id="fromAccountBalance" class="bk-balance-hint"></small>
+	                                    </div>
+
+	                                    <div class="bk-swap">
+	                                        <button type="button" class="btn btn-light" id="swap-accounts" title="Swap from and to accounts"><i class="fa fa-exchange fa-rotate-90"></i></button>
+	                                    </div>
+
+	                                    <div class="form-group">
+	                                        <label for="toAccount">To Account</label>
+	                                        <select class="form-control" id="toAccount" name="toAccount" required onChange="showToBalance()">
+	                                            <option value="">Select Account</option>
+	                                            <option th:each="acct : ${accountList}" th:selected="${acct.id == toAccount}" th:attr="data-balance=${acct.currentBalance}"
+	                                                    th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
+	                                        </select>
+	                                        <small id="toAccountBalance" class="bk-balance-hint"></small>
+	                                        <small class="form-text bk-inline-error" id="account-inline-error"></small>
+	                                    </div>
+
+	                                    <div class="form-group mb-0">
+	                                        <label for="amount">Transfer Amount</label><small class="db-fx-note ml-2" id="fx-input-note" th:if="${@money.converted}">Enter in USD &middot; <span th:text="${@money.rateLabel()}"></span></small>
+	                                        <div class="input-group bk-amount-input" style="max-width:320px;">
+	                                            <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+	                                            <input type="text" inputmode="decimal" class="form-control" th:field="${transaction.amount}" placeholder="0.00"
+	                                                   autocomplete="off" required th:pattern="${patternTransactionAmount}">
+	                                        </div>
+	                                        <small class="form-text bk-inline-error" id="amount-inline-error"></small>
+	                                        <div class="bk-chips" id="amount-chips">
+	                                            <button type="button" class="bk-chip" data-amount="50.00" id="chip-50">$50</button>
+	                                            <button type="button" class="bk-chip" data-amount="100.00" id="chip-100">$100</button>
+	                                            <button type="button" class="bk-chip" data-amount="250.00" id="chip-250">$250</button>
+	                                            <button type="button" class="bk-chip" data-amount="500.00" id="chip-500">$500</button>
+	                                            <button type="button" class="bk-chip" id="chip-all">Entire balance</button>
+	                                        </div>
+	                                    </div>
+	                                </div>
+	                                <div class="card-footer">
+	                                    <button type="submit" id="transfer-submit" class="btn btn-primary"><i class="fa fa-check mr-1"></i> Submit</button>
+	                                    <button type="reset" id="transfer-reset" class="btn btn-light"><i class="fa fa-undo mr-1"></i> Reset</button>
+	                                </div>
+	                            </form>
+	                        </div>
+	                    </div>
+
+	                    <div class="col-lg-4">
+	                        <div class="card" id="transfer-accounts-card">
+	                            <div class="card-body">
+	                                <div class="db-section-title"><i class="fa fa-university mr-1"></i> Your accounts</div>
+	                                <ul class="bk-side-list" id="transfer-account-balances">
+	                                    <li th:each="acct : ${accountList}">
+	                                        <div><div class="name" th:text="${acct.name}"></div><div class="type" th:text="${acct.AccountType.name}"></div></div>
+	                                        <span class="bal" th:classappend="${acct.currentBalance < 0} ? 'db-amount-neg'"
+	                                              th:text="${@money.fmt(acct.currentBalance)}"></span>
+	                                    </li>
+	                                    <li th:if="${#lists.isEmpty(accountList)}" class="text-muted">No accounts yet. <a th:href="@{/account/checking-add}">Open one</a></li>
+	                                </ul>
+	                            </div>
+	                        </div>
+	                        <div class="card bk-tips" id="transfer-tips">
+	                            <div class="card-body">
+	                                <div class="db-section-title"><i class="fa fa-info-circle mr-1"></i> Good to know</div>
+	                                <ul>
+	                                    <li>Transfers between your own accounts are instant and free.</li>
+	                                    <li>Saving for something? Try <a th:href="@{/goals}">Savings Goals</a>.</li>
+	                                    <li>Paying someone else? Use <a th:href="@{/payments/send}">Send Money</a>.</li>
+	                                </ul>
+	                            </div>
+	                        </div>
+	                    </div>
+	                </div>
+
 	            </div><!-- .animated -->
 	        </div><!-- .content -->
-	        
-	    <!-- Page Content End -->
 	    
 	</div> <!-- End right panel -->
     
-	<!-- Footer -->
 	<div th:replace="~{common/sections :: footer-scripts}"></div>
 	
-	<!-- Displays the current balance of the selected account -->
-	<script th:inline="javascript">
-        /*<![CDATA[*/
-        function showFromBalance() {
-            var accounts = /*[[${accountList}]]*/ null;
-            var selectedIndex = $("#fromAccount option:selected").index();
-            var fromAccount = accounts[selectedIndex-1];
-            if (fromAccount) {
-            	$("#fromAccountBalance").text("Balance: $"+fromAccount.currentBalance.toFixed(2));
-            } else {
-            	$("#fromAccountBalance").text("");
-            }
-        }
-        function showToBalance() {
-            var accounts = /*[[${accountList}]]*/ null;
-            var selectedIndex = $("#toAccount option:selected").index();
-            var toAccount = accounts[selectedIndex-1];
-            if (toAccount) {
-            	$("#toAccountBalance").text("Balance: $"+toAccount.currentBalance.toFixed(2));
-            } else {
-            	$("#toAccountBalance").text("");
-            }
-        }
-        $(function() { showFromBalance(); showToBalance(); });
-        /*]]>*/
+	<script>
+		function fmtMoney(n) {
+			return window.dbMoney ? window.dbMoney.format(n) : '$' + Number(n).toFixed(2);
+		}
+		function showBalance(select, target) {
+			var bal = $(select + " option:selected").attr('data-balance');
+			if (bal !== undefined) {
+				$(target).html('Balance: <strong>' + fmtMoney(bal) + '</strong>');
+			} else {
+				$(target).text("");
+			}
+			validate();
+		}
+		// Display the current balance of the selected accounts
+		function showFromBalance() { showBalance("#fromAccount", "#fromAccountBalance"); }
+		function showToBalance() { showBalance("#toAccount", "#toAccountBalance"); }
+		function validate() {
+			var from = $('#fromAccount').val(), to = $('#toAccount').val();
+			$('#account-inline-error').text(from && from === to ? 'Choose two different accounts.' : '');
+			var v = ($('#amount').val() || '').replace(/[$,\s]/g, '');
+			var bal = $("#fromAccount option:selected").attr('data-balance');
+			var msg = '';
+			if (v !== '' && !/^\d+(\.\d{1,2})?$/.test(v)) msg = 'Enter an amount like 25.00 (max 2 decimals).';
+			else if (v !== '' && Number(v) <= 0) msg = 'Amount must be greater than $0.00.';
+			else if (v !== '' && bal !== undefined && Number(v) > Number(bal)) msg = 'This is more than the available balance.';
+			$('#amount-inline-error').text(msg);
+		}
+		$(function () {
+			$('#amount').on('input', validate);
+			$('.bk-chip[data-amount]').on('click', function () { $('#amount').val($(this).data('amount')); validate(); });
+			$('#chip-all').on('click', function () {
+				var bal = $("#fromAccount option:selected").attr('data-balance');
+				if (bal !== undefined && Number(bal) > 0) { $('#amount').val(Number(bal).toFixed(2)); }
+				validate();
+			});
+			$('#swap-accounts').on('click', function () {
+				var from = $('#fromAccount').val();
+				$('#fromAccount').val($('#toAccount').val());
+				$('#toAccount').val(from);
+				showFromBalance(); showToBalance();
+			});
+			$('#transfer-form').on('reset', function () { setTimeout(function () { showFromBalance(); showToBalance(); }, 0); });
+			showFromBalance(); showToBalance();
+		});
 	</script>
 
 </body>

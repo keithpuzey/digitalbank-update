@@ -21,7 +21,58 @@
     
 	    	<div class="content mt-3">
 	            <div class="animated fadeIn">
-	                
+	                <link rel="stylesheet" th:href="@{/css/home.css}">
+
+	                <div class="home-hero" id="home-hero">
+	                    <div>
+	                        <h2 id="home-greeting" th:text="${greeting} + ', ' + ${firstName}">Welcome</h2>
+	                        <div class="label">Total available balance</div>
+	                        <div class="total" id="home-total-balance" th:text="${@money.fmt(homeTotalBalance)}">$0.00</div>
+	                    </div>
+	                    <div class="home-actions">
+	                        <a class="home-action" id="quick-deposit" th:href="@{/account/deposit}"><i class="fa fa-plus-circle"></i>Deposit</a>
+	                        <a class="home-action" id="quick-transfer" th:href="@{/account/xfer-between}"><i class="fa fa-random"></i>Transfer</a>
+	                        <a class="home-action" id="quick-send" th:href="@{/payments/send}"><i class="fa fa-paper-plane"></i>Send money</a>
+	                        <a class="home-action" id="quick-goals" th:href="@{/goals}"><i class="fa fa-bullseye"></i>Goals</a>
+	                        <a class="home-action" id="quick-cards" th:href="@{/cards}"><i class="fa fa-credit-card"></i>Cards</a>
+	                        <a class="home-action" id="quick-statements" th:href="@{/statements}"><i class="fa fa-file-text-o"></i>Statements</a>
+	                    </div>
+	                </div>
+
+	                <div class="db-grid" id="home-accounts">
+	                    <a th:each="a : ${homeAccounts}" class="home-account" th:id="'home-account-' + ${a.id}"
+	                       th:href="${a.accountType.category == 'SAV'} ? @{/account/savings-view(selectSwitch=${a.id})} : @{/account/checking-view(selectSwitch=${a.id})}">
+	                        <div class="d-flex justify-content-between">
+	                            <span class="type" th:text="${a.accountType.name}"></span>
+	                            <i class="fa" th:classappend="${a.accountType.category == 'SAV'} ? 'fa-money' : 'fa-university'"></i>
+	                        </div>
+	                        <div class="name" th:text="${a.name}"></div>
+	                        <div class="bal" th:classappend="${a.currentBalance < 0} ? 'db-amount-neg'" th:text="${@money.fmt(a.currentBalance)}"></div>
+	                        <div class="num" th:text="${@adminService.maskAccount(a.accountNumber)}"></div>
+	                    </a>
+	                    <a th:if="${#lists.isEmpty(homeAccounts)}" class="home-account" id="home-open-account" th:href="@{/account/checking-add}">
+	                        <div class="type">Get started</div>
+	                        <div class="name">Open your first account</div>
+	                        <div class="num"><i class="fa fa-plus-circle"></i> Checking or savings in minutes</div>
+	                    </a>
+	                </div>
+
+	                <div class="card" th:unless="${#lists.isEmpty(homeRecentTransactions)}">
+	                    <div class="card-header"><strong class="card-title">Recent activity</strong></div>
+	                    <div class="card-body">
+	                        <ul class="home-recent" id="home-recent-activity">
+	                            <li th:each="t : ${homeRecentTransactions}">
+	                                <div>
+	                                    <div class="desc" th:text="${t.description}"></div>
+	                                    <div class="meta" th:text="${#dates.format(t.transactionDate, 'MMM d, yyyy')} + ' · ' + ${t.account?.name}"></div>
+	                                </div>
+	                                <span th:classappend="${t.amount < 0} ? 'db-amount-neg' : 'db-amount-pos'"
+	                                      th:text="${@money.signed(t.amount)}"></span>
+	                            </li>
+	                        </ul>
+	                    </div>
+	                </div>
+
 	                <div class="row">
 	                
 	                	<!-- Begin Chart -->
@@ -77,6 +128,8 @@
 	<!-- Footer -->
 	<div th:replace="~{common/sections :: footer-scripts}"></div>
 	<script th:inline="javascript"> /*<![CDATA[*/
+		// Chart values are USD; show them in the display currency
+		function dbFx(v) { return window.dbMoney ? Number(window.dbMoney.convert(v).toFixed(window.dbMoney.decimals)) : Number(v); }
 	
 		( function ( $ ) {
 		    
@@ -90,7 +143,7 @@
 		            datasets: [
 		                {
 		                    label: "Account Balance",
-		                    data: /*[[${accountBalanceSummary[1]}]]*/ [ ],
+		                    data: (/*[[${accountBalanceSummary[1]}]]*/ [ ]).map(dbFx),
 		                    borderColor: "rgba(0, 123, 255, 0.9)",
 		                    borderWidth: "0",
 		                    backgroundColor: "rgba(0, 123, 255, 0.5)"
@@ -119,14 +172,14 @@
 		            datasets: [
 		                {
 		                    label: "Deposit",
-		                    data: /*[[${creditVsDebit[1]}]]*/ [ ],
+		                    data: (/*[[${creditVsDebit[1]}]]*/ [ ]).map(dbFx),
 		                    borderColor: "rgba(2, 89, 40, 0.9)", // "rgba(0, 123, 255, 0.9)"
 		                    borderWidth: "0",
 		                    backgroundColor: "rgba(2, 89, 40, 0.5)" // "rgba(0, 123, 255, 0.5)"
 		                            },
 		                {
 		                    label: "Withdraw",
-		                    data: /*[[${creditVsDebit[2]}]]*/ [ ],
+		                    data: (/*[[${creditVsDebit[2]}]]*/ [ ]).map(dbFx),
 		                    borderColor: "rgba(217,103,4,0.9)",  // "rgba(0,0,0,0.09)"
 		                    borderWidth: "0",
 		                    backgroundColor: "rgba(217,103,4,0.5)" // "rgba(0,0,0,0.07)"
@@ -153,7 +206,7 @@
 		        type: 'pie',
 		        data: {
 		            datasets: [ {
-		                data: /*[[${transactionByCategory[1]}]]*/ [ ],
+		                data: (/*[[${transactionByCategory[1]}]]*/ [ ]).map(dbFx),
 		                backgroundColor: /*[[${transactionByCategory[2]}]]*/ [ ],
 		                hoverBackgroundColor: /*[[${transactionByCategory[2]}]]*/ [ ]
 
@@ -172,7 +225,7 @@
 		        type: 'pie',
 		        data: {
 		            datasets: [ {
-		                data: /*[[${transactionByCategory[4]}]]*/ [ ],
+		                data: (/*[[${transactionByCategory[4]}]]*/ [ ]).map(dbFx),
 		                backgroundColor: /*[[${transactionByCategory[5]}]]*/ [ ],
 		                hoverBackgroundColor: /*[[${transactionByCategory[5]}]]*/ [ ]
 

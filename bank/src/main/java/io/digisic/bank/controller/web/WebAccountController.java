@@ -30,6 +30,8 @@ import io.digisic.bank.util.Patterns;
 @Controller
 @RequestMapping(Constants.URI_ACCOUNT)
 public class WebAccountController extends WebCommonController {
+
+	private static final String MODEL_ATT_ACCT_SELECTED = "selectedAccount";
 	
 	private static final Logger LOG = LoggerFactory.getLogger(WebAccountController.class);
 	
@@ -260,6 +262,7 @@ public class WebAccountController extends WebCommonController {
 		}
 		
 		model.addAttribute(MODEL_ATT_ACCT_SEL_ID, selectId);
+		model.addAttribute(MODEL_ATT_ACCT_SELECTED, findSelected(accountList, selectId));
 		model.addAttribute(MODEL_ATT_ACCT_SEL_SWITCH, new ArrayList<String>());
 	
 		return Constants.VIEW_CHK_VIEW;
@@ -318,6 +321,7 @@ public class WebAccountController extends WebCommonController {
 		}
 		
 		model.addAttribute(MODEL_ATT_ACCT_SEL_ID, selectId);
+		model.addAttribute(MODEL_ATT_ACCT_SELECTED, findSelected(accountList, selectId));
 		model.addAttribute(MODEL_ATT_ACCT_SEL_SWITCH, new ArrayList<String>());
 		
 		return Constants.VIEW_SAV_VIEW;
@@ -623,4 +627,14 @@ public class WebAccountController extends WebCommonController {
 	}
 	
 
+
+	/*
+	 * Account shown in the summary header of the checking/savings views (falls back to the first account).
+	 */
+	private static Account findSelected(List<Account> accountList, long selectId) {
+		for (Account a : accountList) {
+			if (a.getId() != null && a.getId() == selectId) return a;
+		}
+		return accountList.isEmpty() ? null : accountList.get(0);
+	}
 }

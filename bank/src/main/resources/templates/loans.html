@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='My Loans')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/loans.css}">
+
+				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="loans-error-alert" th:if="${errorMsg}">
+					<span class="badge badge-pill badge-danger">Error</span>
+					<span id="loans-error-msg" th:text="${errorMsg}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+
+				<div class="d-flex justify-content-between align-items-center flex-wrap">
+					<div>
+						<div class="db-section-title">My loans</div>
+						<p class="db-subtitle mb-3">Track balances, upcoming payments and your applications.</p>
+					</div>
+					<a th:href="@{/loans/apply}" class="btn btn-primary mb-3" id="apply-loan-button"><i class="fa fa-plus"></i> Apply for a loan</a>
+				</div>
+
+				<div class="db-grid" id="loans-summary">
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa fa-university"></i></div>
+						<div><div class="db-stat-label">Total outstanding</div>
+						<div class="db-stat-value" id="loans-total-outstanding" th:text="${@money.fmt(totalOutstanding)}"></div>
+						<div class="db-stat-sub" th:text="|${#lists.size(loans)} loan account(s)|"></div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon success"><i class="fa fa-calendar-check-o"></i></div>
+						<div><div class="db-stat-label">Monthly payments</div>
+						<div class="db-stat-value" id="loans-total-monthly" th:text="${@money.fmt(totalMonthly)}"></div>
+						<div class="db-stat-sub">across active loans</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon warning"><i class="fa fa-clock-o"></i></div>
+						<div><div class="db-stat-label">Next payment due</div>
+						<div class="db-stat-value" id="loans-next-due" th:text="${nextDue != null} ? ${#dates.format(nextDue, 'MMM d, yyyy')} : '—'"></div>
+						<div class="db-stat-sub">earliest due date</div></div>
+					</div>
+				</div>
+
+				<div class="card" th:if="${#lists.isEmpty(loans)}" id="loans-empty">
+					<div class="card-body db-empty">
+						<i class="fa fa-university"></i>
+						<p>You don't have any loans yet. Check your rate in minutes - it won't affect your accounts.</p>
+						<a th:href="@{/loans/apply}" class="btn btn-primary" id="loans-empty-apply">See loan options</a>
+					</div>
+				</div>
+
+				<div class="dbl-loan-list" th:unless="${#lists.isEmpty(loans)}">
+					<div class="card dbl-loan" th:each="loan : ${loans}" th:id="|loan-card-${loan.id}|"
+						 th:with="paidOff=${loan.currentBalance.signum() <= 0}">
+						<div class="card-body">
+							<div class="d-flex justify-content-between align-items-start flex-wrap">
+								<div>
+									<h5 class="mb-1">
+										<i class="fa" th:classappend="${loan.accountType.code == 'MRG'} ? 'fa-home' : (${loan.accountType.code == 'AUT'} ? 'fa-car' : 'fa-user')"></i>
+										<span th:text="${loan.name}" th:id="|loan-name-${loan.id}|">Loan</span>
+									</h5>
+									<div class="text-muted small">Account <span th:text="|••${#strings.substring(loan.accountNumber.toString(), loan.accountNumber.toString().length() - 4)}|"></span>
+										&middot; <span th:text="|${#numbers.formatDecimal(loan.interestRate, 1, 2)}% APR|"></span>
+										&middot; opened <span th:text="${#dates.format(loan.dateOpened, 'MMM d, yyyy')}"></span></div>
+								</div>
+								<span class="db-pill" th:classappend="${paidOff} ? 'success' : 'info'" th:id="|loan-status-${loan.id}|" th:text="${paidOff} ? 'Paid off' : 'Active'"></span>
+							</div>
+							<div class="dbl-loan-figures">
+								<div><small>Balance outstanding</small><strong th:id="|loan-balance-${loan.id}|" th:text="${@money.fmt(loan.currentBalance)}"></strong></div>
+								<div><small>Monthly payment</small><strong th:id="|loan-payment-${loan.id}|" th:text="${paidOff} ? '—' : ${@money.fmt(loan.paymentAmount)}"></strong></div>
+								<div><small>Next due</small><strong th:id="|loan-due-${loan.id}|" th:text="${loan.paymentDue != null} ? ${#dates.format(loan.paymentDue, 'MMM d, yyyy')} : '—'"></strong></div>
+								<div><small>Original amount</small><strong th:text="${@money.fmt(loan.openingBalance)}"></strong></div>
+							</div>
+							<div class="d-flex justify-content-between small text-muted mb-1">
+								<span th:text="|${percentPaid[loan.id]}% paid off|" th:id="|loan-progress-label-${loan.id}|"></span>
+								<span th:text="|${loan.paymentTerm} month term|"></span>
+							</div>
+							<div class="db-progress"><div class="db-progress-bar" th:id="|loan-progress-${loan.id}|" th:style="|width:${percentPaid[loan.id]}%|"></div></div>
+							<div class="text-right mt-3">
+								<a th:href="@{/loans/{id}(id=${loan.id})}" class="btn btn-outline-primary btn-sm" th:id="|view-loan-${loan.id}|">
+									<i class="fa" th:classappend="${paidOff} ? 'fa-list' : 'fa-credit-card'"></i>
+									<span th:text="${paidOff} ? 'View history' : 'Details &amp; make a payment'">Details</span>
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card mt-2" id="loan-applications">
+					<div class="card-header"><strong>Applications</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(applications)}" id="applications-empty">
+							<i class="fa fa-file-text-o"></i>
+							No loan applications yet.
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(applications)}">
+							<table class="table mb-0" id="loan-applications-table">
+								<thead><tr><th>#</th><th>Submitted</th><th>Product</th><th class="text-right">Amount</th><th>Term</th><th class="text-right">Payment</th><th>Status</th><th></th></tr></thead>
+								<tbody>
+									<tr th:each="a : ${applications}" th:id="|application-row-${a.id}|">
+										<td th:text="${a.id}"></td>
+										<td th:text="${#dates.format(a.createdDate, 'MMM d, yyyy')}"></td>
+										<td th:text="${productNames[a.loanTypeCode]}"></td>
+										<td class="text-right" th:text="${@money.fmt(a.amountRequested)}"></td>
+										<td class="text-nowrap" th:text="|${a.termMonths} mo|"></td>
+										<td class="text-right" th:text="${@money.fmt(a.monthlyPayment)}"></td>
+										<td><span class="db-pill" th:classappend="${a.statusPill}" th:id="|application-status-${a.id}|" th:text="${a.statusLabel}"></span></td>
+										<td class="text-right"><a th:href="@{/loans/applications/{id}(id=${a.id})}" th:id="|application-view-${a.id}|">View</a></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+</body>
+</html>

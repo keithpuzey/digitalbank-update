@@ -72,8 +72,8 @@
 					                        <td th:text="${#dates.format(trans.transactionDate, 'yyyy-MM-dd HH:mm')}"></td>
 					                        <td th:text="${trans.transactionCategory.name}"></td>
 					                        <td th:text="${trans.transactionNumber + ' (' + trans.transactionType.code +') - ' + trans.description}"></td>
-					                        <td th:text="'$' + ${trans.amount}"></td>
-					                        <td th:text="'$' + ${trans.runningBalance}"></td>
+					                        <td th:text="${@money.fmt(trans.amount)}"></td>
+					                        <td th:text="${@money.fmt(trans.runningBalance)}"></td>
 					                      </tr> 
 					                   </tbody>
 		                  			</table>

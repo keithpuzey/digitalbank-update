@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Loan Decision')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/loans.css}">
+
+				<div class="card dbl-result" id="loan-result" th:classappend="|dbl-result-${app.statusPill}|">
+					<div class="card-body text-center">
+						<div class="dbl-result-icon">
+							<i class="fa" th:classappend="${app.status == 'FUNDED' or app.status == 'APPROVED'} ? 'fa-check-circle' : (${app.status == 'PENDING_REVIEW'} ? 'fa-hourglass-half' : 'fa-times-circle')"></i>
+						</div>
+						<h3 class="dbl-result-title" id="loan-result-title"
+							th:text="${app.status == 'FUNDED' or app.status == 'APPROVED'} ? 'Congratulations, you are approved!' : (${app.status == 'PENDING_REVIEW'} ? 'Your application is under review' : 'We are unable to approve this application')">Decision</h3>
+						<div class="mb-2"><span class="db-pill" th:classappend="${app.statusPill}" id="loan-result-status" th:text="${app.statusLabel}"></span></div>
+						<p class="db-subtitle" id="loan-result-reason" th:text="${app.decisionReason}"></p>
+						<p class="text-muted small" th:if="${app.status == 'FUNDED' and disbursementAccount != null}" id="loan-result-disbursed">
+							<i class="fa fa-university"></i>
+							<span th:text="${@money.fmt(app.amountRequested)}"></span> has been deposited into
+							<strong th:text="${disbursementAccount.name}"></strong>.
+						</p>
+						<p class="text-muted small" th:if="${app.status == 'PENDING_REVIEW'}">An underwriter will review your application, usually within one business day. We'll send you a notification with the decision.</p>
+					</div>
+				</div>
+
+				<div class="db-grid" id="loan-result-stats">
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa" th:classappend="${product != null} ? ${product.icon} : 'fa-university'"></i></div>
+						<div><div class="db-stat-label" th:text="${product != null} ? ${product.name} : 'Loan'">Loan</div>
+						<div class="db-stat-value" id="loan-result-amount" th:text="${@money.fmt(app.amountRequested)}"></div>
+						<div class="db-stat-sub" th:text="|${app.termMonths} months|"></div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon success"><i class="fa fa-calendar-check-o"></i></div>
+						<div><div class="db-stat-label">Monthly payment</div>
+						<div class="db-stat-value" id="loan-result-payment" th:text="${@money.fmt(app.monthlyPayment)}"></div>
+						<div class="db-stat-sub" id="loan-result-rate" th:text="|${#numbers.formatDecimal(app.rate, 1, 2)}% APR fixed|"></div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon warning"><i class="fa fa-percent"></i></div>
+						<div><div class="db-stat-label">Total interest</div>
+						<div class="db-stat-value" id="loan-result-interest" th:text="${@money.fmt(app.totalInterest)}"></div>
+						<div class="db-stat-sub">over the life of the loan</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon" th:classappend="${app.dti > 45} ? 'danger' : (${app.dti > 36} ? 'warning' : 'success')"><i class="fa fa-balance-scale"></i></div>
+						<div><div class="db-stat-label">Debt-to-income</div>
+						<div class="db-stat-value" id="loan-result-dti" th:text="|${#numbers.formatDecimal(app.dti, 1, 1)}%|"></div>
+						<div class="db-stat-sub">including this loan</div></div>
+					</div>
+				</div>
+
+				<div class="text-center mt-3 mb-4">
+					<a th:if="${app.loanAccountId != null}" th:href="@{/loans/{id}(id=${app.loanAccountId})}" class="btn btn-primary" id="view-loan-link"><i class="fa fa-eye"></i> View loan &amp; schedule</a>
+					<a th:href="@{/loans}" class="btn btn-outline-primary" id="my-loans-link">My loans</a>
+					<a th:if="${app.status == 'DECLINED'}" th:href="@{/loans/apply(type=${app.loanTypeCode})}" class="btn btn-link" id="apply-again-link">Try a different amount</a>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+</body>
+</html>

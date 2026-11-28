@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,9 @@ public class AccountService {
 	
 	private static final Logger LOG = LoggerFactory.getLogger(AccountService.class);
 	
+	@Autowired
+	private ObjectProvider<UserDataCleanup> userDataCleanups;
+
 	@Autowired
 	private AccountRepository accountRepository;
 	
@@ -345,7 +349,8 @@ public class AccountService {
 //	    }  
 			
 		// Set Account Details
-		newAccount.setCurrentBalance(newAccount.getOpeningBalance());
+		// Start at zero; the opening deposit transaction below brings the balance to the opening amount
+		newAccount.setCurrentBalance(BigDecimal.ZERO);
 		newAccount.setInterestRate(newAccount.getAccountType().getInterestRate());
 		newAccount.setAccountStanding(accountStandingRepository.findByCode(Constants.ACCT_STND_OPEN_CODE));
 		
@@ -392,6 +397,7 @@ public class AccountService {
 	 * Delete All Accounts for User
 	 */
 	public void deleteAllAccounts(Users user) {
+		userDataCleanups.orderedStream().forEach(c -> c.deleteUserData(user));
 		accountRepository.deleteByOwner(user);
 	}
 	

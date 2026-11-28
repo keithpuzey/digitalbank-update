@@ -6,94 +6,127 @@
 
 <body>
 
-
-	<!-- Left Panel -->
 	<aside th:replace="~{common/menus :: left-panel}"></aside>
 
-    <!-- Right Panel -->
 	<div id="right-panel" class="right-panel">
 	
 		<header th:replace="~{common/menus :: rp-header}"/>
 		
 		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Create Checking')}"/>
     
-    	<!-- Page Content Begin -->
-    
 	    	<div class="content mt-3">
 	            <div class="animated fadeIn">
-	                
-	                <div class="row">				
-		    			<div class="col-lg-12">
-	                    	<div class="card">
-                      			<div class="card-header bg-flat-color-1">
-                        			<strong class="card-title text-white">New Checking Account</strong>
-                      			</div>
-	                      		<form th:action="@{/account/checking-add}" method="post">
-		                     		<div class="card-body card-block">
-	                   					<div class="form-group text-left">
-	                   						<div id="new-account-error-alert" class="sufee-alert alert with-close alert-danger alert-dismissible fade show" th:if="${errorMsg}">
-						                       <span class="badge badge-pill badge-danger">Error</span>
-						                       <span id="new-account-error-msg" th:text="${errorMsg}"></span>
-						                       <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-						                           <span aria-hidden="true">&times;</span>
-						                       </button>
-						                   </div>
-	                   					</div>
-	                   					<div>
-	                   						<div>
-	                        					<label class="form-control-label"><strong>Select Checking Account Type</strong></label>
-	                       					</div>
-		                   					<div class="form-check-inline form-check">
-		                            			<label class="form-check-label" th:each="acctType : ${accountTypeList}" th:for="${acctType.name}">
-								                    <input type="radio" class="form-check-input" th:id="${acctType.name}" th:onclick="|document.getElementById('minDeposit').innerHTML='ex. Minimum opening deposit is $${acctType.minDeposit}';|" th:field="*{account.accountType}" th:text="${acctType.name} + '&nbsp;&nbsp;&nbsp;'" th:value="${acctType.id}" required/>
-								                </label>
-		                        			</div>
-		                        			<br><br>
-		                        		</div>
-		                        		<div>
-	                   						<div>
-	                        					<label class="form-control-label"><strong>Select Account Ownership</strong></label>
-	                       					</div>
-		                   					<div class="form-check-inline form-check">
-		                            			<label class="form-check-label" th:each="ownType : ${ownershipTypeList}" th:for="${ownType.name}">
-								                    <input type="radio" class="form-check-input" th:id="${ownType.name}" th:field="*{account.ownershipType}" th:text="${ownType.name} + '&nbsp;&nbsp;&nbsp;'" th:value="${ownType.id}" required/>
-								                </label>
-		                        			</div>
-		                        		<br><br>
-		                        		</div>
-		                        		<div class="row form-group">
-		                        			<div class="col col-sm-4">
-					                            <label class="form-control-label"><strong>Account Name</strong></label>
-					                            <input type="text" class="form-control" id="name" th:field="${account.name}" required maxlength="40">
-					                        	<small class="form-text text-muted">ex. Short descriptive name to easily identify account</small>
-					                        </div>
-		                        		</div>
-		                        		<div class="row form-group">
-		                        			<div class="col col-sm-4">
-					                            <label class="form-control-label"><strong>Initial Deposit Amount</strong></label>
-					                            <input type="text" class="form-control" id="openingBalance" th:field="${account.openingBalance}" required th:pattern="${patternTransactionAmount}">
-					                        	<small class="form-text text-muted" id="minDeposit">ex. Minimum opening deposit is $25.00</small>
-					                        </div>
-		                        		</div>		
-                      				</div> <!-- End Card Body -->
-		                   			<div class="card-footer">
-		                     			<button id="newCheckingSubmit" type="submit" class="btn btn-primary btn-sm"><i class="fa fa-dot-circle-o"></i> Submit</button>
-		                     			<button id="newCheckingReset" type="reset" class="btn btn-danger btn-sm"><i class="fa fa-ban"></i> Reset</button>
-		                  			</div> <!-- End Card Footer -->	
-                     			</form>
-                    		</div> <!-- End Card -->
-                 		</div> <!-- End Column-->
-                	</div> <!-- End Row -->
-                	
+	                <link rel="stylesheet" th:href="@{/css/banking.css}">
+
+	                <div class="row">
+	                    <div class="col-lg-8">
+	                        <div class="card bk-form-card" id="new-checking-card">
+	                            <div class="card-header">
+	                                <strong class="card-title"><i class="fa fa-university mr-2"></i>New Checking Account</strong>
+	                            </div>
+	                            <form th:action="@{/account/checking-add}" method="post" id="new-checking-form">
+	                                <div class="card-body">
+	                                    <div id="new-account-error-alert" class="sufee-alert alert with-close alert-danger alert-dismissible fade show" th:if="${errorMsg}">
+	                                        <i class="fa fa-exclamation-circle mr-1"></i>
+	                                        <span id="new-account-error-msg" th:text="${errorMsg}"></span>
+	                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+	                                    </div>
+
+	                                    <div class="bk-step-title"><b>1</b>Select Checking Account Type</div>
+	                                    <div class="bk-options mb-4" id="account-type-options">
+	                                        <label class="bk-option" th:each="acctType : ${accountTypeList}" th:for="${acctType.name}">
+	                                            <input type="radio" th:id="${acctType.name}" th:field="*{account.accountType}" th:value="${acctType.id}"
+	                                                   th:attr="data-min-deposit=${acctType.minDeposit}"
+	                                                   th:onclick="|document.getElementById('minDeposit').innerHTML='ex. Minimum opening deposit is $${acctType.minDeposit}';|" required/>
+	                                            <div class="bk-option-body">
+	                                                <div class="bk-option-title"><span th:text="${acctType.name}"></span><i class="fa fa-check-circle check"></i></div>
+	                                                <div class="bk-option-rate"><span th:text="${acctType.interestRate} + '%'"></span> <small>APY</small></div>
+	                                                <div class="bk-option-sub" th:text="'Minimum opening deposit $' + ${#numbers.formatDecimal(acctType.minDeposit, 1, 'COMMA', 2, 'POINT')}"></div>
+	                                            </div>
+	                                        </label>
+	                                    </div>
+
+	                                    <div class="bk-step-title"><b>2</b>Select Account Ownership</div>
+	                                    <div class="bk-options mb-4" id="ownership-options">
+	                                        <label class="bk-option" th:each="ownType : ${ownershipTypeList}" th:for="${ownType.name}">
+	                                            <input type="radio" th:id="${ownType.name}" th:field="*{account.ownershipType}" th:value="${ownType.id}" required/>
+	                                            <div class="bk-option-body">
+	                                                <div class="bk-option-title"><span><i class="fa mr-1" th:classappend="${ownType.code == 'JNT'} ? 'fa-users' : 'fa-user'"></i><span th:text="${ownType.name}"></span></span><i class="fa fa-check-circle check"></i></div>
+	                                                <div class="bk-option-sub" th:text="${ownType.code == 'JNT'} ? 'Shared with another person' : 'Owned by you only'"></div>
+	                                            </div>
+	                                        </label>
+	                                    </div>
+
+	                                    <div class="bk-step-title"><b>3</b>Name and fund your account</div>
+	                                    <div class="form-row">
+	                                        <div class="form-group col-md-6">
+	                                            <label for="name">Account Name</label>
+	                                            <input type="text" class="form-control" id="name" th:field="${account.name}" required maxlength="40" placeholder="e.g. Everyday Checking">
+	                                            <small class="form-text text-muted">A short descriptive name to easily identify the account</small>
+	                                        </div>
+	                                        <div class="form-group col-md-6">
+	                                            <label for="openingBalance">Initial Deposit Amount</label>
+	                                            <div class="input-group">
+	                                                <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+	                                                <input type="text" inputmode="decimal" class="form-control" id="openingBalance" th:field="${account.openingBalance}" required th:pattern="${patternTransactionAmount}" placeholder="0.00">
+	                                            </div>
+	                                            <small class="form-text text-muted" id="minDeposit">ex. Minimum opening deposit is $25.00</small>
+	                                            <small class="form-text bk-inline-error" id="opening-inline-error"></small>
+	                                        </div>
+	                                    </div>
+	                                </div>
+	                                <div class="card-footer">
+	                                    <button id="newCheckingSubmit" type="submit" class="btn btn-primary"><i class="fa fa-check mr-1"></i> Submit</button>
+	                                    <button id="newCheckingReset" type="reset" class="btn btn-light"><i class="fa fa-undo mr-1"></i> Reset</button>
+	                                </div>
+	                            </form>
+	                        </div>
+	                    </div>
+
+	                    <div class="col-lg-4">
+	                        <div class="card bk-tips" id="new-checking-perks">
+	                            <div class="card-body">
+	                                <div class="db-section-title"><i class="fa fa-star-o mr-1"></i> Why open a checking account</div>
+	                                <ul>
+									<li>No monthly maintenance fee on Standard Checking.</li>
+									<li>Free debit card with real-time <a th:href="@{/cards}">card controls</a>.</li>
+									<li>Send money instantly to other Digital Bank customers.</li>
+	                                </ul>
+	                            </div>
+	                        </div>
+	                        <div class="card bk-tips" id="new-checking-tips">
+	                            <div class="card-body">
+	                                <div class="db-section-title"><i class="fa fa-info-circle mr-1"></i> Good to know</div>
+	                                <ul>
+	                                    <li>Your opening deposit is credited as the first transaction.</li>
+	                                    <li>You can rename the account at any time from the account view.</li>
+	                                </ul>
+	                            </div>
+	                        </div>
+	                    </div>
+	                </div>
+
 	            </div><!-- .animated -->
 	        </div><!-- .content -->
-	        
-	    <!-- Page Content End -->
 	    
 	</div> <!-- End right panel -->
     
-	<!-- Footer -->
 	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+		$(function () {
+			function check() {
+				var v = ($('#openingBalance').val() || '').replace(/[$,\s]/g, '');
+				var min = $('input[name=accountType]:checked').attr('data-min-deposit');
+				var msg = '';
+				if (v !== '' && !/^\d+(\.\d{1,2})?$/.test(v)) msg = 'Enter an amount like 25.00 (max 2 decimals).';
+				else if (v !== '' && min !== undefined && Number(v) < Number(min)) msg = 'Below the minimum opening deposit of $' + Number(min).toFixed(2) + '.';
+				$('#opening-inline-error').text(msg);
+			}
+			$('#openingBalance').on('input', check);
+			$('input[name=accountType]').on('change', check);
+		});
+	</script>
 
 </body>
 </html>

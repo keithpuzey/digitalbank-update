@@ -15,6 +15,7 @@ public enum Feature {
     public String getLabel() { return label; }
     public String getIcon() { return icon; }
     public int getDurationMinutes() { return durationMinutes; }
+    public long getDurationMs() { return durationMinutes * 60_000L; }
 
     public static Feature fromKey(String key) {
         for (Feature f : values()) if (f.key.equals(key)) return f;

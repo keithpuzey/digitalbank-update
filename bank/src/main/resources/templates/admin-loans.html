@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Loan Reviews')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/loans.css}">
+
+				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="admin-loans-error-alert" th:if="${errorMsg}">
+					<span class="badge badge-pill badge-danger">Error</span>
+					<span id="admin-loans-error-msg" th:text="${errorMsg}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+				<div class="sufee-alert alert with-close alert-success alert-dismissible fade show" id="admin-loans-success-alert" th:if="${successMsg}">
+					<span class="badge badge-pill badge-success">Success</span>
+					<span id="admin-loans-success-msg" th:text="${successMsg}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+
+				<div class="db-section-title">Underwriting queue</div>
+				<p class="db-subtitle">Applications with a debt-to-income ratio between 36% and 45%, or amounts above $250,000, wait here for a decision. Approving funds the loan immediately.</p>
+
+				<div class="db-grid">
+					<div class="db-stat">
+						<div class="db-stat-icon warning"><i class="fa fa-hourglass-half"></i></div>
+						<div><div class="db-stat-label">Awaiting review</div>
+						<div class="db-stat-value" id="admin-loans-pending-count" th:text="${#lists.size(pending)}">0</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa fa-gavel"></i></div>
+						<div><div class="db-stat-label">Recent decisions</div>
+						<div class="db-stat-value" id="admin-loans-decision-count" th:text="${#lists.size(decisions)}">0</div></div>
+					</div>
+				</div>
+
+				<div class="card" id="admin-loans-queue">
+					<div class="card-header"><strong>Pending review</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(pending)}" id="admin-loans-queue-empty">
+							<i class="fa fa-check-circle-o"></i>
+							The queue is empty. Nice work!
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(pending)}">
+							<table class="table mb-0" id="admin-loans-queue-table">
+								<thead><tr><th>#</th><th>Applicant</th><th>Product</th><th class="text-right">Amount</th><th>Term</th><th class="text-right">Annual income</th><th class="text-right">DTI</th><th>Reason</th><th style="min-width:260px">Decision</th></tr></thead>
+								<tbody>
+									<tr th:each="a : ${pending}" th:id="|pending-row-${a.id}|">
+										<td th:text="${a.id}"></td>
+										<td><strong th:text="${applicantNames[a.username]}"></strong><div class="small text-muted" th:text="${a.username}"></div>
+											<div class="small text-muted" th:text="${#dates.format(a.createdDate, 'MMM d, yyyy HH:mm')}"></div></td>
+										<td th:text="${productNames[a.loanTypeCode]}"></td>
+										<td class="text-right" th:id="|pending-amount-${a.id}|" th:text="${@money.fmt(a.amountRequested)}"></td>
+										<td class="text-nowrap" th:text="|${a.termMonths} mo|"></td>
+										<td class="text-right" th:text="${@money.fmt(a.annualIncome)}"></td>
+										<td class="text-right"><span class="db-pill" th:classappend="${a.dti > 36} ? 'warning' : 'info'" th:id="|pending-dti-${a.id}|" th:text="|${#numbers.formatDecimal(a.dti, 1, 1)}%|"></span></td>
+										<td class="small" style="max-width:260px" th:text="${a.decisionReason}"></td>
+										<td>
+											<form method="post" class="dbl-admin-decision" th:id="|decision-form-${a.id}|">
+												<input type="text" name="note" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Note (optional)" th:id="|decision-note-${a.id}|">
+												<button type="submit" class="btn btn-success btn-sm" th:formaction="@{/admin/loans/{id}/approve(id=${a.id})}" th:id="|approve-${a.id}|"
+														onclick="return confirm('Approve and disburse this loan?');"><i class="fa fa-check"></i> Approve</button>
+												<button type="submit" class="btn btn-outline-danger btn-sm" th:formaction="@{/admin/loans/{id}/decline(id=${a.id})}" th:id="|decline-${a.id}|"
+														onclick="return confirm('Decline this application?');"><i class="fa fa-times"></i> Decline</button>
+											</form>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+				<div class="card" id="admin-loans-decisions">
+					<div class="card-header"><strong>Recent decisions</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(decisions)}"><i class="fa fa-history"></i>No decisions yet.</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(decisions)}">
+							<table class="table mb-0" id="admin-loans-decisions-table">
+								<thead><tr><th>#</th><th>Decided</th><th>Applicant</th><th>Product</th><th class="text-right">Amount</th><th class="text-right">DTI</th><th>Status</th><th>Decided by</th><th>Reason</th></tr></thead>
+								<tbody>
+									<tr th:each="a : ${decisions}" th:id="|decision-row-${a.id}|">
+										<td th:text="${a.id}"></td>
+										<td th:text="${a.decidedDate != null} ? ${#dates.format(a.decidedDate, 'MMM d, HH:mm')} : ''"></td>
+										<td th:text="${applicantNames[a.username]}"></td>
+										<td th:text="${productNames[a.loanTypeCode]}"></td>
+										<td class="text-right" th:text="${@money.fmt(a.amountRequested)}"></td>
+										<td class="text-right" th:text="|${#numbers.formatDecimal(a.dti, 1, 1)}%|"></td>
+										<td><span class="db-pill" th:classappend="${a.statusPill}" th:id="|decision-status-${a.id}|" th:text="${a.statusLabel}"></span></td>
+										<td th:text="${a.decidedBy}"></td>
+										<td class="small" th:text="${a.decisionReason}"></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+</body>
+</html>

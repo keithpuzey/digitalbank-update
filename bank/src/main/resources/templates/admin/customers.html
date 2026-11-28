@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Customers')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+				<div class="card">
+					<div class="card-body">
+						<form class="db-toolbar" th:action="@{/admin/customers}" method="get" id="customer-search-form">
+							<div class="form-group" style="flex:1; min-width:240px;">
+								<label for="customer-search">Search</label>
+								<input type="text" class="form-control" id="customer-search" name="q" th:value="${q}" placeholder="Name or email">
+							</div>
+							<div class="form-group">
+								<label for="customer-status">Status</label>
+								<select class="form-control" id="customer-status" name="status">
+									<option value="" th:selected="${status == null or status == ''}">All</option>
+									<option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+									<option value="LOCKED" th:selected="${status == 'LOCKED'}">Locked</option>
+									<option value="DISABLED" th:selected="${status == 'DISABLED'}">Disabled</option>
+								</select>
+							</div>
+							<button type="submit" id="customer-search-submit" class="btn btn-primary"><i class="fa fa-search"></i> Search</button>
+							<a id="customer-search-reset" class="btn btn-light" th:href="@{/admin/customers}">Reset</a>
+						</form>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<strong class="card-title">Customer directory</strong>
+						<span class="text-muted" id="customer-count" th:text="${total} + ' customers'"></span>
+					</div>
+					<div class="table-responsive">
+						<table class="table" id="customers-table">
+							<thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Roles</th><th class="text-right">Accounts</th><th class="text-right">Deposits</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="r : ${rows}" th:with="u=${r.user}, st=${@adminService.statusOf(r.user)}">
+									<td><a th:href="@{/admin/customers/{id}(id=${u.id})}" th:id="'customer-link-' + ${u.id}"
+										   th:text="${u.userProfile?.firstName + ' ' + u.userProfile?.lastName}"></a></td>
+									<td th:text="${u.username}"></td>
+									<td><span class="db-pill" th:classappend="${st == 'ACTIVE'} ? 'success' : (${st == 'LOCKED'} ? 'warning' : 'danger')" th:text="${st}"></span></td>
+									<td><span th:each="ur : ${u.userRoles}" class="db-pill mr-1" th:classappend="${ur.role.name == 'ROLE_ADMIN'} ? 'info'"
+											  th:text="${#strings.replace(ur.role.name, 'ROLE_', '')}"></span></td>
+									<td class="text-right" th:text="${r.accounts}"></td>
+									<td class="text-right" th:text="${@money.fmt(r.balance)}"></td>
+									<td class="text-right"><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/customers/{id}(id=${u.id})}">View</a></td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(rows)}"><td colspan="7"><div class="db-empty"><i class="fa fa-user-times"></i>No customers match your search.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="admin-pagination" th:if="${pages > 1}">
+						<span th:text="'Page ' + ${page + 1} + ' of ' + ${pages}"></span>
+						<div>
+							<a id="customers-prev" class="btn btn-sm btn-light" th:classappend="${page == 0} ? 'disabled'"
+							   th:href="@{/admin/customers(q=${q}, status=${status}, page=${page - 1})}">Previous</a>
+							<a id="customers-next" class="btn btn-sm btn-light" th:classappend="${page + 1 >= pages} ? 'disabled'"
+							   th:href="@{/admin/customers(q=${q}, status=${status}, page=${page + 1})}">Next</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

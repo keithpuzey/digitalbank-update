@@ -1,0 +1,43 @@
+/* Budgets & spending insights (/budgets) */
+.budgets-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.budgets-title { margin: 0; font-weight: 700; }
+.budgets-alert { border-radius: var(--db-radius); border: none; }
+#budgets-month-select { min-width: 180px; }
+.budgets-kpi-of { font-size: 14px; color: var(--db-muted); font-weight: 600; }
+
+.budget-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.budget-form .form-group { margin-bottom: 0; }
+.budget-form label { display: block; }
+.budget-form > .form-group:last-child { padding-top: 26px; }
+.budget-form-category { flex: 1 1 200px; }
+.budget-form-limit { flex: 0 1 170px; }
+#budget-form-help { display: block; margin: 6px 0 14px; }
+
+.budget-list { list-style: none; padding: 0; margin: 0; }
+.budget-item { padding: 14px 0; border-top: 1px solid var(--db-border); }
+.budget-item:first-child { border-top: none; }
+.budget-item-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 10px; }
+.budget-name { font-weight: 700; }
+.budget-figures strong { color: var(--db-navy); }
+.budget-item-bottom { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; }
+.budget-warning { color: var(--db-warning); font-weight: 600; }
+.budget-percent { margin-left: auto; }
+.budget-item-actions { display: flex; align-items: center; }
+.budget-item-actions .btn { padding: 0 6px; font-size: 12.5px; }
+.budget-delete-form { margin: 0; }
+
+.budgets-chart-wrap { position: relative; height: 260px; }
+.budgets-chart-doughnut { height: 220px; margin-bottom: 14px; }
+.budgets-category-table td { font-size: 13px; vertical-align: middle; }
+.budgets-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+
+.top-merchants { list-style: none; padding: 0; margin: 0; }
+.top-merchants li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--db-border); }
+.top-merchants li:first-child { border-top: none; }
+.top-merchant-rank {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--db-primary-soft); color: var(--db-primary); font-weight: 700; font-size: 13px;
+}
+.top-merchant-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.top-merchant-name > span { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-merchant-amount { font-weight: 700; color: var(--db-danger); }

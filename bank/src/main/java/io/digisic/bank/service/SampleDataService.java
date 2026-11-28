@@ -216,7 +216,6 @@ private AccountRepository accountRepository;
         account.setCoowner(coowner);
         account.setDateOpened(cal.getTime());
         account.setOpeningBalance(BigDecimal.valueOf(openingBalance));
-        account.setCurrentBalance(BigDecimal.valueOf(openingBalance)); // initialize current balance
         account.setAccountType(accountService.getAccoutTypeByCode(acctCode));
         account.setOwnershipType(ownershipType);
         

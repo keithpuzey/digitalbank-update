@@ -1,0 +1,126 @@
+/* Card controls (/cards) */
+.dbc-panel { border-radius: var(--db-radius, 14px); }
+.dbc-panel.dbc-focus { box-shadow: 0 0 0 2px var(--db-primary, #1463ff); }
+
+.dbc-card {
+	position: relative;
+	max-width: 380px;
+	aspect-ratio: 1.586 / 1;
+	min-height: 200px;
+	margin: 0 auto;
+	padding: 22px 24px;
+	border-radius: 16px;
+	color: #fff;
+	background: linear-gradient(135deg, #0b1f3a 0%, #1463ff 55%, #12b5a6 100%);
+	box-shadow: 0 14px 30px rgba(11, 31, 58, .28);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	font-family: "Open Sans", sans-serif;
+	transition: filter .3s ease;
+}
+.dbc-card::before {
+	content: "";
+	position: absolute;
+	width: 260px; height: 260px;
+	right: -90px; top: -110px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .09);
+}
+.dbc-card::after {
+	content: "";
+	position: absolute;
+	width: 220px; height: 220px;
+	left: -80px; bottom: -130px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .06);
+}
+.dbc-card > * { position: relative; z-index: 1; }
+.dbc-card-top { display: flex; justify-content: space-between; align-items: center; }
+.dbc-bank { font-weight: 700; letter-spacing: .3px; }
+.dbc-type { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: .85; }
+.dbc-chip-row { display: flex; align-items: center; gap: 12px; }
+.dbc-chip {
+	width: 46px; height: 34px;
+	border-radius: 7px;
+	background: linear-gradient(135deg, #f7e3a1 0%, #d4b04c 50%, #f3d77d 100%);
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+	position: relative;
+}
+.dbc-chip::after {
+	content: "";
+	position: absolute;
+	left: 8px; right: 8px; top: 50%;
+	height: 1px;
+	background: rgba(0, 0, 0, .25);
+	box-shadow: 0 -8px 0 rgba(0, 0, 0, .18), 0 8px 0 rgba(0, 0, 0, .18);
+}
+.dbc-contactless-icon { transform: rotate(90deg); font-size: 20px; opacity: .85; }
+.dbc-number { font-family: "Courier New", monospace; font-size: 22px; letter-spacing: 2px; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.dbc-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.dbc-bottom small { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; opacity: .75; }
+.dbc-holder { flex: 1; font-size: 14px; font-weight: 600; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dbc-expiry { font-size: 14px; font-weight: 600; }
+.dbc-network { font-size: 42px; line-height: 1; }
+
+.dbc-card.dbc-frozen { filter: grayscale(1) brightness(.95); }
+.dbc-frozen-overlay {
+	position: absolute !important;
+	inset: 0;
+	z-index: 2 !important;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: rgba(200, 220, 235, .55);
+	color: #0b1f3a;
+	backdrop-filter: blur(1px);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 2px;
+}
+.dbc-frozen-overlay i { font-size: 54px; margin-bottom: 6px; color: #1463ff; }
+
+.dbc-card-meta { max-width: 380px; margin: 12px auto 0; display: flex; justify-content: space-between; align-items: center; }
+.dbc-heading { font-size: 15px; font-weight: 700; color: var(--db-navy, #0b1f3a); margin-bottom: 10px; }
+
+.dbc-toggle-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--db-border, #e6eaf0);
+}
+.dbc-toggle-row i { width: 18px; color: var(--db-primary, #1463ff); }
+
+.dbc-switch { position: relative; display: inline-block; width: 46px; height: 26px; margin: 0; flex-shrink: 0; }
+.dbc-switch input { opacity: 0; width: 0; height: 0; }
+.dbc-slider {
+	position: absolute; cursor: pointer; inset: 0;
+	background: #cfd6e0; border-radius: 26px; transition: .2s;
+}
+.dbc-slider::before {
+	content: ""; position: absolute;
+	width: 20px; height: 20px; left: 3px; top: 3px;
+	background: #fff; border-radius: 50%; transition: .2s;
+	box-shadow: 0 1px 3px rgba(0,0,0,.25);
+}
+.dbc-switch input:checked + .dbc-slider { background: var(--db-success, #1fa774); }
+.dbc-switch input:checked + .dbc-slider::before { transform: translateX(20px); }
+.dbc-switch input:focus-visible + .dbc-slider { box-shadow: 0 0 0 3px rgba(20, 99, 255, .35); }
+
+.dbc-danger-zone {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 16px;
+	border: 1px solid rgba(220, 53, 69, .25);
+	background: rgba(220, 53, 69, .04);
+	border-radius: 10px;
+}
+@media (max-width: 575px) {
+	.dbc-danger-zone { flex-direction: column; align-items: flex-start; }
+	.dbc-number { font-size: 18px; }
+}

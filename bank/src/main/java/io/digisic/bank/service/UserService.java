@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.digisic.bank.exception.RestInvalidArguementException;
+import io.digisic.bank.feature.FeatureFlagService;
 import io.digisic.bank.model.Notification;
 import io.digisic.bank.model.UserProfile;
 import io.digisic.bank.model.enums.NotificationType;
@@ -69,6 +71,16 @@ public class UserService {
 
 	@Autowired
 	private AccountService accountService;
+
+	@Autowired
+	private FeatureFlagService featureFlagService;
+
+	@Autowired
+	private ObjectProvider<UserDataCleanup> userDataCleanups;
+
+	@Autowired
+	@Lazy
+	private CurrencyService currencyService;
 	
 	
 	/*
@@ -211,6 +223,9 @@ public class UserService {
 	 * Delete the user
 	 */
 	public void deleteUser (Users user) {
+		userDataCleanups.orderedStream().forEach(c -> c.deleteUserData(user));
+		featureFlagService.deleteAllForUser(user.getUsername());
+		currencyService.deletePreference(user.getUsername());
 		userRepository.delete(user);
 	}
 	

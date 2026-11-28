@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Send Money')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/p2p.css}">
+
+				<div class="p2p-steps" id="p2p-steps">
+					<span class="p2p-step active" id="p2p-step-details"><b>1</b> Details</span>
+					<span class="p2p-step" id="p2p-step-review"><b>2</b> Review</span>
+					<span class="p2p-step" id="p2p-step-done"><b>3</b> Done</span>
+				</div>
+
+				<div class="row">
+					<div class="col-lg-8">
+						<div class="card" id="p2p-send-card">
+							<div class="card-header">
+								<strong class="card-title"><i class="fa fa-paper-plane mr-2"></i>Send money to a Digital Bank customer</strong>
+							</div>
+							<form id="p2p-send-form" th:action="@{/payments/send}" method="post" novalidate>
+								<div class="card-body">
+									<div id="p2p-error" class="alert alert-danger p2p-alert" role="alert" th:if="${errorMsg}">
+										<i class="fa fa-exclamation-circle mr-2"></i><span id="p2p-error-text" th:text="${errorMsg}">Error</span>
+									</div>
+
+									<div th:if="${#lists.isEmpty(accountList)}" class="db-empty" id="p2p-no-accounts">
+										<i class="fa fa-university"></i>
+										<p>You need a checking or savings account before you can send money.</p>
+										<a class="btn btn-primary btn-sm" id="p2p-open-account" th:href="@{/account/checking-add}">Open an account</a>
+									</div>
+
+									<div th:unless="${#lists.isEmpty(accountList)}">
+										<div class="form-group">
+											<label for="fromAccountId">From account</label>
+											<select class="form-control" id="fromAccountId" name="fromAccountId" required>
+												<option th:each="acct : ${accountList}" th:value="${acct.id}"
+													th:attr="data-balance=${acct.currentBalance}"
+													th:selected="${acct.id == fromAccountId}"
+													th:text="|${acct.name} (${acct.accountType.name}) ...${#strings.substring(acct.accountNumber + '', #strings.length(acct.accountNumber + '') - 4)}|">Checking</option>
+											</select>
+											<small class="form-text text-muted">Available balance: <strong id="p2p-available-balance">$0.00</strong></small>
+										</div>
+
+										<div class="form-group">
+											<label for="recipient">Recipient email</label>
+											<div class="input-group">
+												<div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-envelope-o"></i></span></div>
+												<input type="email" class="form-control" id="recipient" name="recipient" th:value="${recipient}"
+													placeholder="name@example.com" maxlength="255" required autocomplete="off">
+											</div>
+											<small class="form-text text-muted">The recipient must be a Digital Bank customer.</small>
+										</div>
+
+										<div class="form-row">
+											<div class="form-group col-md-5">
+												<label for="amount">Amount</label><small class="db-fx-note ml-2" id="fx-input-note" th:if="${@money.converted}">Enter in USD &middot; <span th:text="${@money.rateLabel()}"></span></small>
+												<div class="input-group">
+													<div class="input-group-prepend"><span class="input-group-text">$</span></div>
+													<input type="text" inputmode="decimal" class="form-control" id="amount" name="amount" th:value="${amount}"
+														placeholder="0.00" required autocomplete="off">
+												</div>
+												<small class="form-text p2p-inline-error" id="amount-inline-error"></small>
+											</div>
+										</div>
+
+										<div class="form-group">
+											<label for="memo">Memo <span class="text-muted font-weight-normal">(optional)</span></label>
+											<input type="text" class="form-control" id="memo" name="memo" th:value="${memo}" th:attr="maxlength=${maxMemo}"
+												placeholder="What's it for? e.g. Dinner" autocomplete="off">
+											<small class="form-text text-muted"><span id="memo-count">0</span>/<span th:text="${maxMemo}">140</span> characters</small>
+										</div>
+									</div>
+								</div>
+								<div class="card-footer" th:unless="${#lists.isEmpty(accountList)}">
+									<button type="submit" class="btn btn-primary" id="p2p-review-button"><i class="fa fa-arrow-right mr-1"></i> Review payment</button>
+									<a class="btn btn-link" id="p2p-history-link" th:href="@{/payments/history}">View payment history</a>
+								</div>
+							</form>
+						</div>
+					</div>
+
+					<div class="col-lg-4">
+						<div class="db-stat mb-3" id="p2p-remaining-tile">
+							<div class="db-stat-icon success"><i class="fa fa-shield"></i></div>
+							<div>
+								<div class="db-stat-label">Left to send today</div>
+								<div class="db-stat-value" id="p2p-remaining-today" th:text="${@money.fmt(remainingToday)}">$5,000.00</div>
+								<div class="db-stat-sub">Daily limit <span id="p2p-daily-limit" th:text="${@money.fmt(maxPerDay)}">$5,000.00</span></div>
+							</div>
+						</div>
+						<div class="card p2p-tips" id="p2p-tips">
+							<div class="card-body">
+								<div class="db-section-title"><i class="fa fa-info-circle mr-1"></i> Good to know</div>
+								<ul>
+									<li>Up to <strong id="p2p-max-payment" th:text="${@money.fmt(maxPerPayment)}">$2,500.00</strong> per payment.</li>
+									<li>Money arrives instantly in the recipient's checking account.</li>
+									<li>Only send money to people you know and trust &ndash; payments can't be reversed.</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+		$(function () {
+			function fmt(n) {
+				return window.dbMoney ? window.dbMoney.format(n) : '$' + Number(n).toFixed(2);
+			}
+			function showBalance() {
+				var bal = $('#fromAccountId option:selected').attr('data-balance');
+				$('#p2p-available-balance').text(bal !== undefined ? fmt(bal) : '$0.00');
+			}
+			function memoCount() { $('#memo-count').text(($('#memo').val() || '').length); }
+			function checkAmount() {
+				var v = ($('#amount').val() || '').replace(/[$,\s]/g, '');
+				var msg = '';
+				if (v !== '' && !/^\d+(\.\d{1,2})?$/.test(v)) msg = 'Enter an amount like 25.00 (max 2 decimals).';
+				else if (v !== '' && Number(v) <= 0) msg = 'Amount must be greater than $0.00.';
+				else if (v !== '' && Number(v) > Number($('#fromAccountId option:selected').attr('data-balance'))) msg = 'Amount is more than the available balance.';
+				$('#amount-inline-error').text(msg);
+				$('#amount').toggleClass('is-invalid', msg !== '');
+			}
+			$('#fromAccountId').on('change', function () { showBalance(); checkAmount(); });
+			$('#memo').on('input', memoCount);
+			$('#amount').on('input', checkAmount);
+			showBalance();
+			memoCount();
+		});
+	</script>
+</body>
+</html>

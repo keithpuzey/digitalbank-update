@@ -8,14 +8,15 @@ Digital Bank is a sample application that was developed for exploratory purposes
 
 ## Prerequisites
 
-* Install [Java SDK](https://openjdk.java.net/)
-  * [Java SDK 8](https://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html) - Required only for JUnit tests using CodeSV mock services.
-* Install [Apache Maven](https://maven.apache.org/install.html)
+* Install a [Java SDK](https://adoptium.net/) 17 or later
+  * The application is built with Spring Boot 3.3 and compiled for Java 17. The Docker image runs on JDK 21.
+* Install [Apache Maven](https://maven.apache.org/install.html) 3.6.3 or later (or use the included `mvnw` wrapper)
 * Install [Eclipse IDE](https://www.eclipse.org/ide/), [Spring Tools Suite](https://spring.io/tools) or [IntelliJ](https://www.jetbrains.com/idea/)
 
 ## Executing Tests
 
 * JUnit Tests - Execute "mvn clean test"
+  * Unit tests live under `src/test/java` (currently statement CSV export tests).
 * Serenity BDD Acceptance Tests - Execute "mvn clean verify"
   * Serenity BDD tests use Cucumber Feature file definitions. 
     * UI Tests are executed using the Selenium Java framework.
@@ -25,15 +26,17 @@ Digital Bank is a sample application that was developed for exploratory purposes
 ## Packaging
 
 * To create a deployment package, execute "mvn clean package -DbuildNumber={###}"
-* To create a new Docker image, update the [Dockerfile](Dockerfile) with the latest build number and then execute "docker build -t {imageName}:{imageTag} ."
+  * The WAR is written to `target/bank.war`.
+* To create a new Docker image, run the package step first and then execute "docker build -t {imageName}:{imageTag} ."
+  * The [Dockerfile](Dockerfile) is based on `tomcat:11.0.27-jdk21-temurin-jammy` and copies `target/bank.war` and its configuration into Tomcat.
 
 ## Deployment
 
 Digital Bank can be deployed as a single standalone application service or be deployed and configured to integrate with Digital Credit.
 
-* [WAR Package Deployment](https://dl.bintray.com/digisic/digitalbank/)
-  * Apache Tomcat version 8.5 or higher
-    * Deployment does not work with Apache Tomcat 7.x
+* WAR Package Deployment
+  * Apache Tomcat 10.1 or later (Jakarta EE 10). The Docker image uses Tomcat 11.
+    * Tomcat 9.x and earlier are not supported because the application uses the `jakarta.*` namespace.
   * Copy the WAR file into an existing Tomcat instance under ${catalina.base}/webapps folder. 
   * (Optional) Copy the digitalbank.properites file into the ${catalina.base}/conf folder. 
     * Use to customize the configuration of the application.
@@ -42,13 +45,62 @@ Digital Bank can be deployed as a single standalone application service or be de
   * A digitalbank.log file will be created within ${catalina.base}/logs.
 * [Docker Deployment](https://hub.docker.com/r/digisic/digitalbank)
   * Deploy Digital Bank as a standalone service.
-* [Docker Compose Deployment](docker-compose)
+* [Docker Compose Deployment](../deploy/docker-compose)
   * Deploy Digital Bank as a full stack to enable all services.
-  * Use 'docker-compose -f [DOCKER_COMPOSE_FILE_NAME]'.
-    * [H2 In-Memory Database Deployment](docker-compose/docker-compose-h2.yml)
-    * [MS SQL Server Database Deployment](docker-compose/docker-compose-mssql.yml)
-    * [MySQL Database Deployment](docker-compose/docker-compose-mysql.yml)
-    * [PostgreSQL Database Deployment](docker-compose/docker-compose-postgres.yml)
+  * Use 'docker compose -f [DOCKER_COMPOSE_FILE_NAME] up -d'.
+    * [H2 In-Memory Database Deployment](../deploy/docker-compose/docker-compose-h2.yml)
+    * [MS SQL Server Database Deployment](../deploy/docker-compose/docker-compose-mssql.yml)
+    * [MySQL Database Deployment](../deploy/docker-compose/docker-compose-mysql.yml)
+    * [PostgreSQL Database Deployment](../deploy/docker-compose/docker-compose-postgres.yml)
+* [Kubernetes Deployment](../deploy/k8s)
+
+## Feature Toggles
+
+Opt-in UI features are listed in the user (avatar) menu and can be switched on and off by each signed-in user.
+
+* Toggle state is stored per user in the `user_feature_flag` table, so it persists across sessions and restarts and does not affect other users. The table is created automatically by Hibernate (`spring.jpa.hibernate.ddl-auto=update`). With the H2 in-memory database it is reset when the application restarts.
+* Changes apply immediately without reloading the page. For example, turning on **Highlight New Deposits** shows a "NEW" badge on deposits made in the last 2 minutes, and turning it off removes the badges.
+* To add a feature, add an entry to the `Feature` enum (key, menu label, Font Awesome icon and badge lifetime). It then appears in the menu automatically. Templates can check it with `@featureFlags.isEnabled('key')` or `@featureFlags.isRecent('key', date)`.
+* Administrators can view and set flags per customer or for everyone under **Administration > Feature Flags**.
+
+## Customer Features
+
+All features below are in the web UI side menu. Their tables are created automatically by Hibernate. Money always moves through `AccountService`, so balances and transaction history stay consistent.
+
+| Feature | URL | What it does |
+|---|---|---|
+| Send Money (P2P) | `/payments/send`, `/payments/history` | Pay another Digital Bank customer by email, with a review step. Limits are $2,500 per payment and $5,000 per day. The recipient gets a notification. |
+| Savings Goals | `/goals` | Goals linked to a savings account. Contributions and withdrawals move real money between checking and savings. |
+| Budgets & Insights | `/budgets` | Monthly budgets per category, spending by category, a 6-month spending vs income chart and top merchants. Transfers between your own accounts are excluded. |
+| Statements | `/statements` | Monthly or custom-range statements, with a print / save-as-PDF view and a CSV download. CSV text cells are protected against spreadsheet formula injection. |
+| Card Controls | `/cards` | One debit card per checking account. Freeze/unfreeze, online/international/ATM/contactless switches, daily limits, and report lost or stolen (reissues the card). |
+| Loans | `/loans/apply`, `/loans` | Personal (`PLN`, added at startup), Auto (`AUT`) and Mortgage (`MRG`) loans. The instant decision is based on debt-to-income: up to 36% is approved, up to 45% or amounts over $250k go to review, and anything higher is declined. Approved loans become loan accounts (balance = amount owed), are paid into checking and show a repayment schedule. Interest does not accrue. |
+
+### Display currencies
+
+Use the currency picker in the top header (it replaces the US flag) to show amounts in USD, EUR, GBP, CAD, AUD, JPY, CHF, INR, MXN or CNY. The choice is saved per user in the `user_currency` table.
+
+* Accounts and transactions are always held and processed in USD. Only displayed balances, transactions, totals and charts are converted. Amount fields are still entered in USD, and a note under them shows the rate when another currency is selected.
+* Statements and CSV exports always use USD.
+* Rates are fixed demo values (units per 1 USD) in the `fx_rate` table, seeded on startup. Admins can edit them under **Administration > Exchange Rates**. Changes are audited as `ADMIN_FX_RATE`.
+* Templates format money with the `@money` bean: `@money.fmt(amount)`, `@money.signed(amount)` and `@money.usd(amount)`. Page scripts use `window.dbMoney.format(usd)`.
+
+New features that store per-user data implement `UserDataCleanup`, so **Delete Data** and user deletion remove that data too.
+
+## Administration
+
+Sign in as `admin@demo.io` / `Demo123!` to see the **Administration** menu. `/admin/**` requires `ROLE_ADMIN`; other users get HTTP 403.
+
+* **Admin Dashboard** (`/admin`): customers, deposit and loan totals, 24-hour activity, flagged transactions, sign-ins and a 14-day volume chart.
+* **Customers** (`/admin/customers`): search, then view a customer's profile (SSN masked), accounts, transactions, flags and audit trail. Actions are lock/unlock, enable/disable, reset password (shows a one-time temporary password) and grant/revoke admin. Admins cannot change their own account, and the last admin cannot be removed.
+* **Transaction Monitor** (`/admin/transactions`): filter all transactions. Amounts of $5,000 or more and overdraft activity are flagged.
+* **Loan Reviews** (`/admin/loans`): approve or decline loan applications that need manual review. Approval pays out the loan.
+* **Audit Log** (`/admin/audit`): sign-ins, failed sign-ins, admin actions, feature toggles and customer money and card actions, stored in the `audit_event` table.
+* **Demo Reports**: the earlier static report pages, now admin-only.
+
+### Concurrent sessions
+
+By default the same username can be signed in from any number of browsers or virtual users at once (`io.digisic.max.sessions=-1`, or `IO_DIGISIC_MAX_SESSIONS` in Docker Compose). This suits load tests that share one account. Set a positive number to cap sessions per user; logins beyond the cap are rejected. Locking or disabling a customer blocks new sign-ins but does not end sessions that are already active.
 
 ## Troubleshooting API 403 Responses in Docker
 
@@ -166,6 +218,7 @@ Do not enable global security debug mode or full HTTP header/body logging.
   * Sample user data is created when the application is started. User credentials for these users are as follows:
     * jsmith@demo.io/Demo123!
     * nsmith@demo.io/Demo123!
+  * Administrator (web back office and API): admin@demo.io/Demo123!
 * Swagger UI @ https://{hostname}:{port}/bank/swagger-ui.html
   * The API Admin user credentials are as follows:
     * admin@demo.io/Demo123!

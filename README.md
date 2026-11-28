@@ -8,19 +8,20 @@ Digital Bank is a sample application that was developed for exploratory purposes
 
 ## Prerequisites
 
-* Install [Java SDK](https://openjdk.java.net/)
-  * [Java SDK 8](https://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133151.html) - Required only for JUnit tests using CodeSV mock services.
-* Install [Apache Maven](https://maven.apache.org/install.html)
+* Install a [Java SDK](https://adoptium.net/) 17 or later
+  * The applications are built with Spring Boot 3.3 and compiled for Java 17. The Docker images run on JDK 21.
+* Install [Apache Maven](https://maven.apache.org/install.html) 3.6.3 or later (or use each module's `mvnw` wrapper)
 * Install [Eclipse IDE](https://www.eclipse.org/ide/), [Spring Tools Suite](https://spring.io/tools) or [IntelliJ](https://www.jetbrains.com/idea/)
 
 ## Executing Tests
 
 * JUnit Tests - Execute "mvn clean test"
+  * `bank` unit tests live under `bank/src/test/java`.
 * Serenity BDD Acceptance Tests - Execute "mvn clean verify"
   * Serenity BDD tests use Cucumber Feature file definitions. 
     * UI Tests are executed using the Selenium Java framework.
     * API Test are executed using the Rest Assured Java framework.
-  * Use '-Dcucumber.options="--tags {tag}"' maven command line option to filter test execution based on Feature or Scenario tags defined within the [feature files](src/test/resources/features).
+  * Use '-Dcucumber.options="--tags {tag}"' maven command line option to filter test execution based on Feature or Scenario tags defined within the [feature files](bank/src/test/resources/features).
 
 ## BlazeMeter execution reports
 
@@ -111,15 +112,16 @@ means no `.csv` assets were listed (files inside archives are not inspected).
 ## Packaging
 
 * To create a deployment package, execute "mvn clean package -DbuildNumber={###}"
-* To create a new Docker image, update the [Dockerfile](Dockerfile) with the latest build number and then execute "docker build -t {imageName}:{imageTag} ."
+* To create a new Docker image, package the module first and then execute "docker build -t {imageName}:{imageTag} ." from the module folder ([bank/Dockerfile](bank/Dockerfile), [credit/Dockerfile](credit/Dockerfile)).
+  * The bank image is based on `tomcat:11.0.27-jdk21-temurin-jammy` and deploys `target/bank.war`.
 
 ## Deployment
 
 Digital Bank can be deployed as a single standalone application service or be deployed and configured to integrate with Digital Credit.
 
-* [WAR Package Deployment](https://dl.bintray.com/digisic/digitalbank/)
-  * Apache Tomcat version 8.5 or higher
-    * Deployment does not work with Apache Tomcat 7.x
+* WAR Package Deployment
+  * Apache Tomcat 10.1 or later (Jakarta EE 10). The Docker image uses Tomcat 11.
+    * Tomcat 9.x and earlier are not supported because the application uses the `jakarta.*` namespace.
   * Copy the WAR file into an existing Tomcat instance under ${catalina.base}/webapps folder. 
   * (Optional) Copy the digitalbank.properites file into the ${catalina.base}/conf folder. 
     * Use to customize the configuration of the application.
@@ -128,13 +130,24 @@ Digital Bank can be deployed as a single standalone application service or be de
   * A digitalbank.log file will be created within ${catalina.base}/logs.
 * [Docker Deployment](https://hub.docker.com/r/digisic/digitalbank)
   * Deploy Digital Bank as a standalone service.
-* [Docker Compose Deployment](docker-compose)
+* [Docker Compose Deployment](deploy/docker-compose)
   * Deploy Digital Bank as a full stack to enable all services.
-  * Use 'docker-compose -f [DOCKER_COMPOSE_FILE_NAME]'.
-    * [H2 In-Memory Database Deployment](docker-compose/docker-compose-h2.yml)
-    * [MS SQL Server Database Deployment](docker-compose/docker-compose-mssql.yml)
-    * [MySQL Database Deployment](docker-compose/docker-compose-mysql.yml)
-    * [PostgreSQL Database Deployment](docker-compose/docker-compose-postgres.yml)
+  * Use 'docker compose -f [DOCKER_COMPOSE_FILE_NAME] up -d'.
+    * [H2 In-Memory Database Deployment](deploy/docker-compose/docker-compose-h2.yml)
+    * [MS SQL Server Database Deployment](deploy/docker-compose/docker-compose-mssql.yml)
+    * [MySQL Database Deployment](deploy/docker-compose/docker-compose-mysql.yml)
+    * [PostgreSQL Database Deployment](deploy/docker-compose/docker-compose-postgres.yml)
+* [Kubernetes Deployment](deploy/k8s)
+
+## Feature Toggles
+
+Each signed-in user can switch opt-in UI features (such as **Highlight New Deposits**) on and off from the avatar menu. Choices are stored per user in the database and take effect immediately without reloading the page. See [bank/README.md](bank/README.md#feature-toggles) for details.
+
+## Customer Features and Administration
+
+The `bank` web app includes Send Money (P2P), Savings Goals, Budgets & Insights, Statements (print/PDF and CSV), Card Controls and Loans. There is also an admin back office for `admin@demo.io`: dashboard, customer management, transaction monitor, loan reviews, audit log and feature flags. See [bank/README.md](bank/README.md#customer-features) for details.
+
+The public landing page ([index.jsp](bank/src/main/resources/templates/index.jsp)) is served from Tomcat's ROOT webapp in the Docker image and links to the Demo Directory pages.
 
 ## Interfaces
 

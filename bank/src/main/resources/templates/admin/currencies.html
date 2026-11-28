@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Exchange Rates')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+
+				<p class="db-subtitle">Accounts and transactions are always held in USD. These demo rates are used only to display amounts in each customer's chosen currency.</p>
+
+				<div class="card">
+					<div class="card-header"><strong class="card-title">Display currency rates</strong></div>
+					<div class="table-responsive">
+						<table class="table" id="fx-rates-table">
+							<thead><tr><th>Currency</th><th>Symbol</th><th>Units per 1 USD</th><th>Example ($100)</th><th>Last updated</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="r : ${rates}" th:with="c=${ccyMap[r.currencyCode]}">
+									<td><i class="flag-icon mr-2" th:classappend="'flag-icon-' + ${c?.flag}"></i><strong th:text="${r.currencyCode}"></strong>
+										<span class="text-muted" th:text="${c?.label}"></span></td>
+									<td th:text="${c?.symbol}"></td>
+									<td>
+										<form class="form-inline m-0" th:action="@{/admin/currencies/{code}(code=${r.currencyCode})}" method="post" th:id="'fx-form-' + ${r.currencyCode}">
+											<input type="text" inputmode="decimal" class="form-control form-control-sm mr-2" style="width:130px;" name="rate"
+												   th:id="'fx-rate-' + ${r.currencyCode}" th:value="${r.unitsPerUsd.stripTrailingZeros().toPlainString()}" required>
+											<button class="btn btn-sm btn-primary" th:id="'fx-save-' + ${r.currencyCode}">Save</button>
+										</form>
+									</td>
+									<td th:text="${c?.symbol} + ${#numbers.formatDecimal(r.unitsPerUsd * 100, 1, 'COMMA', c?.decimals ?: 2, 'POINT')}"></td>
+									<td class="text-muted" th:text="${r.updatedAt != null} ? ${#dates.format(r.updatedAt, 'yyyy-MM-dd HH:mm')} + ' by ' + ${r.updatedBy} : ''"></td>
+									<td></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

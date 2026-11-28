@@ -1,0 +1,32 @@
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Brand panel with registration progress for the sign-up flow (step = 1 or 2) -->
+<aside th:fragment="brand (step)" class="auth-brand">
+    <a th:href="@{/home}" class="brand-logo" id="auth-logo"><span class="brand-mark">&#9670;</span>Digital Bank</a>
+    <div>
+        <h2>Open your account in two quick steps.</h2>
+        <p class="hide-sm">It takes about two minutes. You'll get a checking and a savings account to start with.</p>
+        <ol class="auth-steps" id="signup-steps">
+            <li th:classappend="${step == 1} ? 'active' : 'done'" id="signup-step-1">
+                <span class="num" th:utext="${step == 1} ? '1' : '&#10003;'">1</span>
+                <div><div class="title">About you</div><div class="sub">Name, date of birth, email and password</div></div>
+            </li>
+            <li th:classappend="${step == 2} ? 'active'" id="signup-step-2">
+                <span class="num">2</span>
+                <div><div class="title">Contact details</div><div class="sub">Address and phone numbers</div></div>
+            </li>
+        </ol>
+    </div>
+    <div class="hide-sm">
+        <ul class="auth-points">
+            <li><i class="fa fa-check-circle"></i>No monthly fees on checking</li>
+            <li><i class="fa fa-paper-plane"></i>Send money instantly by email</li>
+            <li><i class="fa fa-snowflake-o"></i>Freeze cards and set limits anytime</li>
+        </ul>
+        <div class="auth-foot mt-3">Demo application &mdash; not a real financial institution.</div>
+    </div>
+</aside>
+
+</body>
+</html>

@@ -5,159 +5,107 @@
     <div th:replace="~{common/sections :: header-css}"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary-blue: #003366;
-            --accent-blue: #007bff;
-            --text-dark: #1a1a1a;
+        :root { --navy:#0b1f3a; --navy2:#12305a; --primary:#1463ff; --primary-dark:#0b4ad6; --teal:#12b5a6; --text:#0f172a; --muted:#5b6b82; --border:#e5e9f2; }
+        html, body { height: 100%; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background: #fff; color: var(--text); }
+        .auth { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+        .auth-brand {
+            background: radial-gradient(900px 500px at 90% 0%, rgba(18,181,166,.35), transparent 60%),
+                        linear-gradient(135deg, var(--navy) 0%, var(--navy2) 60%, #163f7a 100%);
+            color: #fff; padding: 56px 64px; display: flex; flex-direction: column; justify-content: space-between;
         }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            /* Background Image Integration */
-            background-image: linear-gradient(rgba(0, 51, 102, 0.7), rgba(0, 0, 0, 0.8)), 
-                              url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2070');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-
-        .login-wrapper {
-            width: 100%;
-            max-width: 450px;
-            padding: 20px;
-            z-index: 1;
-        }
-
-        .login-card {
-            background: rgba(255, 255, 255, 0.95); /* Slight transparency */
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-            /* Glassmorphism effect */
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .logo-section {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .logo-text {
-            font-size: 2rem;
-            font-weight: 800;
-            color: var(--primary-blue);
-            text-decoration: none;
-            letter-spacing: -0.5px;
-        }
-
-        .form-group label {
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .form-control {
-            border-radius: 8px;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            background: #fff;
-        }
-
-        .btn-login {
-            background: var(--accent-blue);
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 14px;
-            border-radius: 8px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 20px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .btn-login:hover {
-            background: #0056b3;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
-        }
-
-        .register-link a {
-            color: var(--accent-blue);
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        /* Alert styling for high visibility */
-        .alert {
-            border: none;
-            border-left: 4px solid #dc3545;
-            background: #fff5f5;
-        }
+        .brand-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; color: #fff !important; text-decoration: none !important; }
+        .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--teal)); display: flex; align-items: center; justify-content: center; }
+        .auth-brand h2 { color: #fff; font-size: 2.2rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; margin: 0 0 16px; }
+        .auth-brand p { color: rgba(255,255,255,.75); font-size: 1.05rem; line-height: 1.6; max-width: 440px; }
+        .auth-points { list-style: none; padding: 0; margin: 28px 0 0; }
+        .auth-points li { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; color: rgba(255,255,255,.85); }
+        .auth-points .ic { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; color: var(--teal); }
+        .auth-foot { color: rgba(255,255,255,.5); font-size: 13px; }
+        .auth-form { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: #f8fafc; }
+        .login-card { width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 40px; box-shadow: 0 20px 50px rgba(15,23,42,.08); }
+        .login-card h1 { font-size: 26px; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em; }
+        .login-card .sub { color: var(--muted); margin-bottom: 28px; }
+        .form-group label { font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 6px; display: block; }
+        .form-control { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); background: #fff; height: auto; font-size: 15px; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20,99,255,.15); }
+        .btn-login { background: var(--primary); color: #fff; border: none; width: 100%; padding: 13px; border-radius: 10px; font-weight: 600; font-size: 15px; margin-top: 18px; cursor: pointer; transition: all .2s; }
+        .btn-login:hover { background: var(--primary-dark); box-shadow: 0 8px 20px rgba(20,99,255,.3); }
+        .register-link { color: var(--muted); }
+        .register-link a { color: var(--primary); font-weight: 600; text-decoration: none; }
+        .secure-note { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; margin-top: 18px; }
+        .alert { border: none; border-radius: 10px; }
+        .alert-danger { background: #fdecec; color: #b91c1c; }
+        .alert-success { background: #e7f7ee; color: #15803d; }
+        @media (max-width: 900px) { .auth { grid-template-columns: 1fr; } .auth-brand { display: none; } }
     </style>
 </head>
 
 <body>
 
-    <div class="login-wrapper">
-        <div class="login-card">
-            
-            <div class="logo-section">
-                <a th:href="@{/home}" class="logo-text">Digital Bank</a>
-                <p style="color: #666; margin-top: 5px;">Secure Client Access</p>
+    <div class="auth">
+        <aside class="auth-brand">
+            <a th:href="@{/home}" class="brand-logo"><span class="brand-mark">&#9670;</span>Digital Bank</a>
+            <div>
+                <h2>Welcome back.</h2>
+                <p>Sign in to manage your accounts, send money, track your goals and stay in control of your cards.</p>
+                <ul class="auth-points">
+                    <li><span class="ic"><i class="fa fa-paper-plane"></i></span>Send money to anyone at Digital Bank</li>
+                    <li><span class="ic"><i class="fa fa-bullseye"></i></span>Savings goals and spending insights</li>
+                    <li><span class="ic"><i class="fa fa-snowflake-o"></i></span>Freeze cards and set limits instantly</li>
+                </ul>
             </div>
+            <div class="auth-foot">Demo application &mdash; not a real financial institution.</div>
+        </aside>
 
-            <div class="alert alert-danger alert-dismissible fade show" th:if="${param.error}">
-                <strong>Login Failed:</strong> Invalid credentials.
-                <button type="button" class="close" data-dismiss="alert">&times;</button>
-            </div>
+        <main class="auth-form">
+            <div class="login-card">
+                <h1>Sign in</h1>
+                <div class="sub">Secure Client Access</div>
 
-            <div class="alert alert-success alert-dismissible fade show" th:if="${param.logout}">
-                Successfully logged out.
-                <button type="button" class="close" data-dismiss="alert">&times;</button>
-            </div>
-            
-            <div class="alert alert-success alert-dismissible fade show" th:if="${successMsg}">
-                <span th:text="${successMsg}"></span>
-                <button type="button" class="close" data-dismiss="alert">&times;</button>
-            </div>
-
-            <form th:action="@{/login}" method="post">
-                <div class="form-group">
-                    <label>User Name</label>
-                    <input type="text" class="form-control" name="username" id="username" 
-                           th:field="${user.username}" placeholder="Enter User Name" required/>
+                <div class="alert alert-danger alert-dismissible fade show" th:if="${param.error}">
+                    <strong>Login Failed:</strong> Invalid credentials.
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
 
-                <div class="form-group mt-3">
-                    <label>Password</label>
-                    <input type="password" class="form-control" name="password" id="password" 
-                           placeholder="Enter Password" required/>
+                <div class="alert alert-success alert-dismissible fade show" th:if="${param.logout}">
+                    Successfully logged out.
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
 
-                <div class="checkbox mt-3">
-                    <label style="font-weight: 400; cursor: pointer;">
-                        <input type="checkbox" name="remember-me" id="remember-me"/> Remember Me
-                    </label>
+                <div class="alert alert-success alert-dismissible fade show" th:if="${successMsg}">
+                    <span th:text="${successMsg}"></span>
+                    <button type="button" class="close" data-dismiss="alert">&times;</button>
                 </div>
 
-                <button type="submit" id="submit" class="btn-login">Sign in</button>
+                <form th:action="@{/login}" method="post">
+                    <div class="form-group">
+                        <label for="username">User Name</label>
+                        <input type="text" class="form-control" name="username" id="username"
+                               th:field="${user.username}" placeholder="Enter User Name" autocomplete="username" required/>
+                    </div>
 
-                <div class="register-link mt-4 text-center">
-                    <p>New to Digital Bank? <a th:href="@{/signup}">Open an Account</a></p>
-                </div>
-            </form>
+                    <div class="form-group mt-3">
+                        <label for="password">Password</label>
+                        <input type="password" class="form-control" name="password" id="password"
+                               placeholder="Enter Password" autocomplete="current-password" required/>
+                    </div>
 
-        </div>
+                    <div class="checkbox mt-3">
+                        <label style="font-weight: 400; cursor: pointer;">
+                            <input type="checkbox" name="remember-me" id="remember-me"/> Remember Me
+                        </label>
+                    </div>
+
+                    <button type="submit" id="submit" class="btn-login">Sign in</button>
+
+                    <div class="register-link mt-4 text-center">
+                        New to Digital Bank? <a th:href="@{/signup}">Open an Account</a>
+                    </div>
+                    <div class="secure-note"><i class="fa fa-lock"></i> Protected by 256-bit TLS encryption</div>
+                </form>
+            </div>
+        </main>
     </div>
 
     <div th:replace="~{common/sections :: footer-scripts}"></div>
