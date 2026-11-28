@@ -20,7 +20,7 @@
 
 				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="loan-apply-error-alert" th:if="${errorMsg}">
 					<span class="badge badge-pill badge-danger">Error</span>
-					<span id="loan-apply-error-msg" th:text="${errorMsg}"></span>
+					<span id="loan-apply-error-msg" th:text="${@money.localize(errorMsg)}"></span>
 					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 
@@ -54,12 +54,12 @@
 									<div class="dbl-product-tag text-muted" th:text="${p.tagline}"></div>
 									<div class="dbl-product-rate"><span th:id="|rate-${#strings.toLowerCase(p.code)}|" th:text="${#numbers.formatDecimal(p.rate, 1, 2)} + '%'">8.99%</span> <small>APR</small></div>
 									<ul class="dbl-product-facts">
-										<li><i class="fa fa-usd"></i> <span th:text="|${@money.usd(p.minAmount)} - ${@money.usd(p.maxAmount)}|"></span></li>
+										<li><i class="fa fa-money"></i> <span th:text="|${@money.fmt(p.minAmount)} - ${@money.fmt(p.maxAmount)}|"></span></li>
 										<li><i class="fa fa-calendar"></i> <span th:text="|${p.minTerm} - ${p.maxTerm} months|"></span></li>
 									</ul>
 								</label>
 							</div>
-							<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('loanType')}" id="loan-type-error" th:text="${fieldErrors['loanType']}"></div>
+							<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('loanType')}" id="loan-type-error" th:text=\"${@money.localize(fieldErrors['loanType'])}\"></div>
 						</div>
 					</div>
 
@@ -72,13 +72,13 @@
 									<div class="form-group">
 										<label for="loan-amount"><strong>Loan amount</strong></label>
 										<div class="input-group">
-											<div class="input-group-addon">$</div>
+											<div class="input-group-addon" th:text="${@money.symbol()}">$</div>
 											<input type="number" class="form-control" id="loan-amount" th:field="*{amount}" step="0.01" min="0"
 												   th:classappend="${fieldErrors.containsKey('amount')} ? 'is-invalid'" required>
 										</div>
 										<input type="range" class="dbl-range" id="loan-amount-range" step="500" aria-label="Loan amount slider">
 										<small class="form-text text-muted" id="loan-amount-hint"></small>
-										<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('amount')}" id="loan-amount-error" th:text="${fieldErrors['amount']}"></div>
+										<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('amount')}" id="loan-amount-error" th:text=\"${@money.localize(fieldErrors['amount'])}\"></div>
 									</div>
 									<div class="form-group">
 										<label for="loan-term"><strong>Term (months)</strong></label>
@@ -86,7 +86,7 @@
 											   th:classappend="${fieldErrors.containsKey('termMonths')} ? 'is-invalid'" required>
 										<input type="range" class="dbl-range" id="loan-term-range" step="1" aria-label="Loan term slider">
 										<small class="form-text text-muted" id="loan-term-hint"></small>
-										<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('termMonths')}" id="loan-term-error" th:text="${fieldErrors['termMonths']}"></div>
+										<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('termMonths')}" id="loan-term-error" th:text=\"${@money.localize(fieldErrors['termMonths'])}\"></div>
 									</div>
 								</div>
 								<div class="col-lg-5">
@@ -115,26 +115,26 @@
 									<label for="loan-purpose"><strong>What is the loan for?</strong></label>
 									<input type="text" class="form-control" id="loan-purpose" th:field="*{purpose}" maxlength="200" required
 										   placeholder="e.g. Consolidate credit cards" th:classappend="${fieldErrors.containsKey('purpose')} ? 'is-invalid'">
-									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('purpose')}" id="loan-purpose-error" th:text="${fieldErrors['purpose']}"></div>
+									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('purpose')}" id="loan-purpose-error" th:text=\"${@money.localize(fieldErrors['purpose'])}\"></div>
 								</div>
 								<div class="form-group col-md-4">
 									<label for="loan-income"><strong>Gross annual income</strong></label>
 									<div class="input-group">
-										<div class="input-group-addon">$</div>
+										<div class="input-group-addon" th:text="${@money.symbol()}">$</div>
 										<input type="number" class="form-control" id="loan-income" th:field="*{annualIncome}" step="0.01" min="0" required
 											   th:classappend="${fieldErrors.containsKey('annualIncome')} ? 'is-invalid'">
 									</div>
-									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('annualIncome')}" id="loan-income-error" th:text="${fieldErrors['annualIncome']}"></div>
+									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('annualIncome')}" id="loan-income-error" th:text=\"${@money.localize(fieldErrors['annualIncome'])}\"></div>
 								</div>
 								<div class="form-group col-md-4">
 									<label for="loan-debts"><strong>Monthly housing &amp; debt payments</strong></label>
 									<div class="input-group">
-										<div class="input-group-addon">$</div>
+										<div class="input-group-addon" th:text="${@money.symbol()}">$</div>
 										<input type="number" class="form-control" id="loan-debts" th:field="*{monthlyDebts}" step="0.01" min="0" required
 											   th:classappend="${fieldErrors.containsKey('monthlyDebts')} ? 'is-invalid'">
 									</div>
 									<small class="form-text text-muted">Rent/mortgage, car, card and student loan payments</small>
-									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('monthlyDebts')}" id="loan-debts-error" th:text="${fieldErrors['monthlyDebts']}"></div>
+									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('monthlyDebts')}" id="loan-debts-error" th:text=\"${@money.localize(fieldErrors['monthlyDebts'])}\"></div>
 								</div>
 								<div class="form-group col-md-4">
 									<label for="loan-employment"><strong>Employment status</strong></label>
@@ -143,7 +143,7 @@
 										<option value="">Select...</option>
 										<option th:each="e : ${employmentStatuses}" th:value="${e.key}" th:text="${e.value}"></option>
 									</select>
-									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('employmentStatus')}" id="loan-employment-error" th:text="${fieldErrors['employmentStatus']}"></div>
+									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('employmentStatus')}" id="loan-employment-error" th:text=\"${@money.localize(fieldErrors['employmentStatus'])}\"></div>
 								</div>
 								<div class="form-group col-md-6">
 									<label for="loan-disbursement"><strong>Deposit funds into</strong></label>
@@ -152,14 +152,14 @@
 										<option th:each="a : ${checkingAccounts}" th:value="${a.id}"
 												th:text="|${a.name} (••${#strings.substring(a.accountNumber.toString(), a.accountNumber.toString().length() - 4)}) - ${@money.fmt(a.currentBalance)}|"></option>
 									</select>
-									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('disbursementAccountId')}" id="loan-disbursement-error" th:text="${fieldErrors['disbursementAccountId']}"></div>
+									<div class="invalid-feedback d-block" th:if="${fieldErrors.containsKey('disbursementAccountId')}" id="loan-disbursement-error" th:text=\"${@money.localize(fieldErrors['disbursementAccountId'])}\"></div>
 								</div>
 							</div>
 							<p class="text-muted small mb-0">
 								We make an instant decision based on your debt-to-income ratio (existing payments plus this loan, divided by monthly income).
 								Up to <span th:text="${#numbers.formatDecimal(dtiApproveMax,1,0)}">36</span>% is approved instantly; up to
 								<span th:text="${#numbers.formatDecimal(dtiReviewMax,1,0)}">45</span>% or amounts above
-								<span th:text="${@money.usd(reviewAmount)}">$250,000</span> are reviewed by an underwriter.
+								<span th:text="${@money.fmt(reviewAmount)}">$250,000</span> are reviewed by an underwriter.
 							</p>
 						</div>
 						<div class="card-footer text-right">

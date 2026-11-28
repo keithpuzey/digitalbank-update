@@ -45,7 +45,7 @@
   									
 	                               			<div class="row form-group">
 		                        				<div class="col col-sm-4">
-					                				<label class="form-control-label"><strong>Transfer Amount</strong></label>
+					                				<label class="form-control-label"><strong>Transfer Amount (<span th:text="${@money.symbol()}">$</span>)</strong></label>
 					                					<input id="extAmount" name="extAmount" type="text" class="form-control" required th:pattern="${patternTransactionAmount}">
 					                					<small class="form-text text-muted">Amount to be transferred to VISA account</small>
 					                 			</div>

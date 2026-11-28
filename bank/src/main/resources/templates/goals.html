@@ -30,17 +30,17 @@
 
 				<!-- Alerts -->
 				<div id="goals-error-alert" class="alert alert-danger goals-alert" role="alert" th:if="${errorMsg}">
-					<i class="fa fa-exclamation-circle"></i> <span id="goals-error-message" th:text="${errorMsg}"></span>
+					<i class="fa fa-exclamation-circle"></i> <span id="goals-error-message" th:text="${@money.localize(errorMsg)}"></span>
 				</div>
 				<div id="goals-celebrate-alert" class="goals-celebrate" role="alert" th:if="${celebrate}">
 					<div class="goals-celebrate-icon"><i class="fa fa-trophy"></i></div>
 					<div>
 						<div class="goals-celebrate-title">Goal reached!</div>
-						<div id="goals-success-message" th:text="${successMsg}"></div>
+						<div id="goals-success-message" th:text="${@money.localize(successMsg)}"></div>
 					</div>
 				</div>
 				<div id="goals-success-alert" class="alert alert-success goals-alert" role="alert" th:if="${successMsg != null and celebrate == null}">
-					<i class="fa fa-check-circle"></i> <span id="goals-success-message" th:text="${successMsg}"></span>
+					<i class="fa fa-check-circle"></i> <span id="goals-success-message" th:text="${@money.localize(successMsg)}"></span>
 				</div>
 
 				<!-- KPI tiles -->
@@ -103,11 +103,11 @@
 									<div class="invalid-feedback" id="goal-name-error">Please enter a name (1–40 characters).</div>
 								</div>
 								<div class="col-md-3 form-group">
-									<label for="goal-target-amount" class="form-control-label">Target amount ($)</label>
+									<label for="goal-target-amount" class="form-control-label">Target amount (<span th:text="${@money.symbol()}">$</span>)</label>
 									<input type="text" inputmode="decimal" class="form-control" id="goal-target-amount" name="targetAmount" required
 										   placeholder="2500.00" th:value="${formTargetAmount}">
-									<small class="form-text text-muted">Up to $1,000,000.00</small>
-									<div class="invalid-feedback" id="goal-target-amount-error">Enter an amount between $0.01 and $1,000,000.00.</div>
+									<small class="form-text text-muted" th:text="'Up to ' + ${@money.fmt(1000000)}">Up to $1,000,000.00</small>
+									<div class="invalid-feedback" id="goal-target-amount-error" th:text="|Enter an amount between ${@money.fmt(0.01)} and ${@money.fmt(1000000)}.|">Enter an amount between $0.01 and $1,000,000.00.</div>
 								</div>
 								<div class="col-md-2 form-group">
 									<label for="goal-target-date" class="form-control-label">Target date <span class="text-muted">(optional)</span></label>
@@ -190,13 +190,13 @@
 										th:if="${g.savedAmount.signum() > 0}"
 										th:attr="data-target=|#goal-${g.id}-withdraw-panel|"><i class="fa fa-minus"></i> Withdraw</button>
 								<form th:action="@{|/goals/${g.id}/delete|}" method="post" class="goal-delete-form" th:id="|goal-${g.id}-delete-form|"
-									  th:attr="data-goal-name=${g.name},data-saved=${#numbers.formatDecimal(g.savedAmount, 1, 'COMMA', 2, 'POINT')}">
+									  th:attr="data-goal-name=${g.name},data-saved=${@money.fmt(g.savedAmount)}">
 									<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|goal-${g.id}-delete|"><i class="fa fa-trash-o"></i> Delete</button>
 								</form>
 							</div>
 							<div class="goal-actions no-print" th:unless="${gv.accountAvailable}">
 								<form th:action="@{|/goals/${g.id}/delete|}" method="post" class="goal-delete-form" th:id="|goal-${g.id}-delete-form|"
-									  th:attr="data-goal-name=${g.name},data-saved=${#numbers.formatDecimal(g.savedAmount, 1, 'COMMA', 2, 'POINT')}">
+									  th:attr="data-goal-name=${g.name},data-saved=${@money.fmt(g.savedAmount)}">
 									<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|goal-${g.id}-delete|"><i class="fa fa-trash-o"></i> Delete</button>
 								</form>
 							</div>
@@ -217,7 +217,7 @@
 										</select>
 									</div>
 									<div class="form-group">
-										<label class="form-control-label" th:for="|goal-${g.id}-contribute-amount|">Amount ($)</label>
+										<label class="form-control-label" th:for="|goal-${g.id}-contribute-amount|">Amount (<span th:text="${@money.symbol()}">$</span>)</label>
 										<input type="text" inputmode="decimal" class="form-control form-control-sm money-input" name="amount"
 											   th:id="|goal-${g.id}-contribute-amount|" placeholder="100.00" required
 											   th:attr="data-max-source=|#goal-${g.id}-contribute-from|">
@@ -241,10 +241,10 @@
 										</select>
 									</div>
 									<div class="form-group">
-										<label class="form-control-label" th:for="|goal-${g.id}-withdraw-amount|">Amount ($)</label>
+										<label class="form-control-label" th:for="|goal-${g.id}-withdraw-amount|">Amount (<span th:text="${@money.symbol()}">$</span>)</label>
 										<input type="text" inputmode="decimal" class="form-control form-control-sm money-input" name="amount"
 											   th:id="|goal-${g.id}-withdraw-amount|" required
-											   th:placeholder="${'Up to ' + #numbers.formatDecimal(g.savedAmount.min(gv.account.currentBalance), 1, 'COMMA', 2, 'POINT')}">
+											   th:placeholder="${'Up to ' + @money.fmt(g.savedAmount.min(gv.account.currentBalance))}">
 										<div class="invalid-feedback" th:id="|goal-${g.id}-withdraw-amount-error|">Enter a valid amount.</div>
 									</div>
 									<button type="submit" class="btn btn-outline-primary btn-sm" th:id="|goal-${g.id}-withdraw-submit|">Move to checking</button>
@@ -265,14 +265,15 @@
 	<script>
 	(function ($) {
 		var AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
+		var fx = window.dbMoney;
 
 		function amountError(raw, max) {
 			var v = $.trim(raw || '').replace(/[,$]/g, '');
 			if (!v) return 'Amount is required.';
 			if (!AMOUNT_RE.test(v)) return 'Enter a valid amount with up to 2 decimal places (e.g. 25.00).';
 			var n = parseFloat(v);
-			if (n <= 0) return 'Amount must be greater than $0.00.';
-			if (max != null && n > max) return 'Amount cannot exceed $' + max.toFixed(2) + '.';
+			if (n <= 0) return 'Amount must be greater than ' + fx.formatLocal(0) + '.';
+			if (max != null && n > max) return 'Amount cannot exceed ' + fx.formatLocal(max) + '.';
 			return null;
 		}
 
@@ -304,7 +305,7 @@
 			ok = showError($('#goal-name'), $('#goal-name-error'),
 					name.length < 1 || name.length > 40 ? 'Please enter a name (1–40 characters).' : null) && ok;
 			ok = showError($('#goal-target-amount'), $('#goal-target-amount-error'),
-					amountError($('#goal-target-amount').val(), 1000000)) && ok;
+					amountError($('#goal-target-amount').val(), fx.convert(1000000))) && ok;
 			var d = $('#goal-target-date').val();
 			var min = $('#goal-target-date').attr('min');
 			ok = showError($('#goal-target-date'), $('#goal-target-date-error'),
@@ -318,9 +319,9 @@
 			if (!$input.length) { e.preventDefault(); return; }
 			var max = null;
 			if ($form.data('max') != null) {
-				max = parseFloat($form.data('max'));
+				max = Number(fx.input(parseFloat($form.data('max'))));
 			} else if ($input.data('max-source')) {
-				max = parseFloat($($input.data('max-source')).find('option:selected').data('balance'));
+				max = Number(fx.input(parseFloat($($input.data('max-source')).find('option:selected').data('balance'))));
 				if (isNaN(max)) max = null;
 			}
 			var msg = amountError($input.val(), max);
@@ -333,7 +334,7 @@
 		$('.goal-delete-form').on('submit', function (e) {
 			var name = $(this).data('goal-name');
 			var saved = $(this).data('saved');
-			var msg = 'Delete the goal "' + name + '"?\n\nThis only removes the goal. The $' + saved +
+			var msg = 'Delete the goal "' + name + '"?\n\nThis only removes the goal. The ' + saved +
 				' you saved stays in your savings account - no money will be moved.';
 			if (!window.confirm(msg)) e.preventDefault();
 		});

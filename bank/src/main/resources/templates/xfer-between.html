@@ -28,7 +28,7 @@
 	                                <div class="card-body">
 	                                    <div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="transfer-error" th:if="${errorMsg}">
 	                                        <i class="fa fa-exclamation-circle mr-1"></i>
-	                                        <span th:text="${errorMsg}"></span>
+	                                        <span th:text="${@money.localize(errorMsg)}"></span>
 	                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 	                                    </div>
 
@@ -58,9 +58,9 @@
 	                                    </div>
 
 	                                    <div class="form-group mb-0">
-	                                        <label for="amount">Transfer Amount</label><small class="db-fx-note ml-2" id="fx-input-note" th:if="${@money.converted}">Enter in USD &middot; <span th:text="${@money.rateLabel()}"></span></small>
+	                                        <label for="amount">Transfer Amount</label><small class="db-fx-note ml-2" id="fx-input-note" th:if="${@money.converted}">Amount in <span th:text="${@money.code()}"></span> &middot; processed in USD at <span th:text="${@money.rateLabel()}"></span></small>
 	                                        <div class="input-group bk-amount-input" style="max-width:320px;">
-	                                            <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+	                                            <div class="input-group-prepend"><span class="input-group-text" th:text="${@money.symbol()}">$</span></div>
 	                                            <input type="text" inputmode="decimal" class="form-control" th:field="${transaction.amount}" placeholder="0.00"
 	                                                   autocomplete="off" required th:pattern="${patternTransactionAmount}">
 	                                        </div>
@@ -139,8 +139,8 @@
 			var bal = $("#fromAccount option:selected").attr('data-balance');
 			var msg = '';
 			if (v !== '' && !/^\d+(\.\d{1,2})?$/.test(v)) msg = 'Enter an amount like 25.00 (max 2 decimals).';
-			else if (v !== '' && Number(v) <= 0) msg = 'Amount must be greater than $0.00.';
-			else if (v !== '' && bal !== undefined && Number(v) > Number(bal)) msg = 'This is more than the available balance.';
+			else if (v !== '' && Number(v) <= 0) msg = 'Amount must be greater than ' + (window.dbMoney ? dbMoney.formatLocal(0) : '$0.00') + '.';
+			else if (v !== '' && bal !== undefined && Number(v) > dbMoney.convert(bal)) msg = 'This is more than the available balance.';
 			$('#amount-inline-error').text(msg);
 		}
 		$(function () {
@@ -148,7 +148,7 @@
 			$('.bk-chip[data-amount]').on('click', function () { $('#amount').val($(this).data('amount')); validate(); });
 			$('#chip-all').on('click', function () {
 				var bal = $("#fromAccount option:selected").attr('data-balance');
-				if (bal !== undefined && Number(bal) > 0) { $('#amount').val(Number(bal).toFixed(2)); }
+				if (bal !== undefined && Number(bal) > 0) { $('#amount').val(dbMoney.input(bal)); }
 				validate();
 			});
 			$('#swap-accounts').on('click', function () {

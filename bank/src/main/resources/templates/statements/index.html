@@ -23,7 +23,7 @@
 							<form id="statement-form" th:action="@{/statements/view}" method="get">
 								<div class="card-body">
 									<div id="statement-error" class="alert alert-danger" role="alert" th:if="${errorMsg}">
-										<i class="fa fa-exclamation-circle mr-2"></i><span id="statement-error-text" th:text="${errorMsg}">Error</span>
+										<i class="fa fa-exclamation-circle mr-2"></i><span id="statement-error-text" th:text="${@money.localize(errorMsg)}">Error</span>
 									</div>
 
 									<div class="db-empty" id="statement-no-accounts" th:if="${#lists.isEmpty(accountList)}">

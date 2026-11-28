@@ -249,7 +249,7 @@
 					                <div class="row form-group">
 						            	<div class="col col-sm-4">
 						                	<label class="form-control-label"><strong>Total Annual Income</strong></label>
-				                            <input type="text" class="form-control" id="annualIncome" th:field="${creditApp.annualIncome}" placeholder="$" required>
+				                            <input type="text" class="form-control" id="annualIncome" th:field="${creditApp.annualIncome}" th:placeholder="${@money.symbol()}" required>
 				                        	
 				                        </div>
 				                        <div class="col col-sm-4">

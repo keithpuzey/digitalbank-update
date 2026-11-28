@@ -11,7 +11,7 @@
 			<div class="animated fadeIn">
 				<link rel="stylesheet" th:href="@{/css/admin.css}">
 
-				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${@money.localize(errorMsg)}"></div>
 
 				<div class="card">
 					<div class="card-body">

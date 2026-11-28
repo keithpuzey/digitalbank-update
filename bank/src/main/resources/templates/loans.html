@@ -20,7 +20,7 @@
 
 				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="loans-error-alert" th:if="${errorMsg}">
 					<span class="badge badge-pill badge-danger">Error</span>
-					<span id="loans-error-msg" th:text="${errorMsg}"></span>
+					<span id="loans-error-msg" th:text="${@money.localize(errorMsg)}"></span>
 					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 

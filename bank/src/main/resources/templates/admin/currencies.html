@@ -11,8 +11,8 @@
 			<div class="animated fadeIn">
 				<link rel="stylesheet" th:href="@{/css/admin.css}">
 
-				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
-				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${@money.localize(successMsg)}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${@money.localize(errorMsg)}"></div>
 
 				<p class="db-subtitle">Accounts and transactions are always held in USD. These demo rates are used only to display amounts in each customer's chosen currency.</p>
 

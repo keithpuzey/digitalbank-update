@@ -28,7 +28,7 @@
 	                                <div class="card-body">
 	                                    <div id="new-account-error-alert" class="sufee-alert alert with-close alert-danger alert-dismissible fade show" th:if="${errorMsg}">
 	                                        <i class="fa fa-exclamation-circle mr-1"></i>
-	                                        <span id="new-account-error-msg" th:text="${errorMsg}"></span>
+	                                        <span id="new-account-error-msg" th:text="${@money.localize(errorMsg)}"></span>
 	                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 	                                    </div>
 
@@ -37,11 +37,11 @@
 	                                        <label class="bk-option" th:each="acctType : ${accountTypeList}" th:for="${acctType.name}">
 	                                            <input type="radio" th:id="${acctType.name}" th:field="*{account.accountType}" th:value="${acctType.id}"
 	                                                   th:attr="data-min-deposit=${acctType.minDeposit}"
-	                                                   th:onclick="|document.getElementById('minDeposit').innerHTML='ex. Minimum opening deposit is $${acctType.minDeposit}';|" required/>
+	                                                   th:data-min-display="${@money.fmt(acctType.minDeposit)}" onclick="document.getElementById('minDeposit').textContent='ex. Minimum opening deposit is ' + this.dataset.minDisplay;" required/>
 	                                            <div class="bk-option-body">
 	                                                <div class="bk-option-title"><span th:text="${acctType.name}"></span><i class="fa fa-check-circle check"></i></div>
 	                                                <div class="bk-option-rate"><span th:text="${acctType.interestRate} + '%'"></span> <small>APY</small></div>
-	                                                <div class="bk-option-sub" th:text="'Minimum opening deposit $' + ${#numbers.formatDecimal(acctType.minDeposit, 1, 'COMMA', 2, 'POINT')}"></div>
+	                                                <div class="bk-option-sub" th:text="'Minimum opening deposit ' + ${@money.fmt(acctType.minDeposit)}"></div>
 	                                            </div>
 	                                        </label>
 	                                    </div>
@@ -67,10 +67,10 @@
 	                                        <div class="form-group col-md-6">
 	                                            <label for="openingBalance">Initial Deposit</label>
 	                                            <div class="input-group">
-	                                                <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+	                                                <div class="input-group-prepend"><span class="input-group-text" th:text="${@money.symbol()}">$</span></div>
 	                                                <input type="text" inputmode="decimal" class="form-control" id="openingBalance" th:field="${account.openingBalance}" required th:pattern="${patternTransactionAmount}" placeholder="0.00">
 	                                            </div>
-	                                            <small class="form-text text-muted" id="minDeposit">ex. Minimum opening deposit is $25.00</small>
+	                                            <small class="form-text text-muted" id="minDeposit" th:text="'ex. Minimum opening deposit is ' + ${@money.fmt(25)}">ex. Minimum opening deposit is $25.00</small>
 	                                            <small class="form-text bk-inline-error" id="opening-inline-error"></small>
 	                                        </div>
 	                                    </div>
@@ -120,7 +120,7 @@
 				var min = $('input[name=accountType]:checked').attr('data-min-deposit');
 				var msg = '';
 				if (v !== '' && !/^\d+(\.\d{1,2})?$/.test(v)) msg = 'Enter an amount like 25.00 (max 2 decimals).';
-				else if (v !== '' && min !== undefined && Number(v) < Number(min)) msg = 'Below the minimum opening deposit of $' + Number(min).toFixed(2) + '.';
+				else if (v !== '' && min !== undefined && Number(v) < Number(dbMoney.input(min))) msg = 'Below the minimum opening deposit of ' + dbMoney.format(min) + '.';
 				$('#opening-inline-error').text(msg);
 			}
 			$('#openingBalance').on('input', check);

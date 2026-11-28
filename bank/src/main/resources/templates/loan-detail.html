@@ -20,12 +20,12 @@
 
 				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="loan-error-alert" th:if="${errorMsg}">
 					<span class="badge badge-pill badge-danger">Error</span>
-					<span id="loan-error-msg" th:text="${errorMsg}"></span>
+					<span id="loan-error-msg" th:text="${@money.localize(errorMsg)}"></span>
 					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 				<div class="sufee-alert alert with-close alert-success alert-dismissible fade show" id="loan-success-alert" th:if="${successMsg}">
 					<span class="badge badge-pill badge-success">Success</span>
-					<span id="loan-success-msg" th:text="${successMsg}"></span>
+					<span id="loan-success-msg" th:text="${@money.localize(successMsg)}"></span>
 					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 				</div>
 
@@ -91,18 +91,18 @@
 									<div class="form-group">
 										<label for="payment-amount"><strong>Amount</strong></label>
 										<div class="input-group">
-											<div class="input-group-addon">$</div>
+											<div class="input-group-addon" th:text="${@money.symbol()}">$</div>
 											<input type="number" class="form-control" name="amount" id="payment-amount" step="0.01" min="0.01"
-												   th:max="${loan.currentBalance}" th:value="${paymentAmount}" required placeholder="0.00">
+												   th:max="${@money.input(loan.currentBalance)}" th:value="${@money.inputText(paymentAmount)}" required placeholder="0.00">
 										</div>
-										<small class="form-text text-muted">Up to <span th:text="${@money.usd(loan.currentBalance)}"></span>. Payments reduce your outstanding balance.</small>
+										<small class="form-text text-muted">Up to <span th:text="${@money.fmt(loan.currentBalance)}"></span>. Payments reduce your outstanding balance.</small>
 									</div>
 									<div class="dbl-pay-shortcuts">
 										<button type="submit" name="preset" value="monthly" formnovalidate class="btn btn-outline-primary btn-sm" id="pay-monthly-button"
-												th:text="|Pay monthly amount (${@money.usd(monthlyDue)})|">Pay monthly amount</button>
+												th:text="|Pay monthly amount (${@money.fmt(monthlyDue)})|">Pay monthly amount</button>
 										<button type="submit" name="preset" value="payoff" formnovalidate class="btn btn-outline-success btn-sm" id="pay-off-button"
 												onclick="return confirm('Pay off the full remaining balance now?');"
-												th:text="|Pay off (${@money.usd(loan.currentBalance)})|">Pay off</button>
+												th:text="|Pay off (${@money.fmt(loan.currentBalance)})|">Pay off</button>
 									</div>
 								</div>
 								<div class="card-footer text-right">

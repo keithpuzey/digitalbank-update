@@ -250,13 +250,42 @@
                     symbol: /*[[${@money.symbol()}]]*/ '$',
                     rate: Number(/*[[${@money.rate().toPlainString()}]]*/ '1'),
                     decimals: /*[[${@money.decimals()}]]*/ 2,
+                    original: /*[[${dbFxOriginal}]]*/ null,
                     convert: function (usd) { return Number(usd) * this.rate; },
-                    format: function (usd) {
-                        var v = this.convert(usd), neg = v < 0;
+                    /* Format a USD amount in the display currency */
+                    format: function (usd) { return this.formatLocal(this.convert(usd)); },
+                    /* Format an amount that is already in the display currency */
+                    formatLocal: function (v) {
+                        v = Number(v);
                         var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: this.decimals, maximumFractionDigits: this.decimals });
-                        return (neg ? '-' : '') + this.symbol + s;
+                        return (v < 0 ? '-' : '') + this.symbol + s;
+                    },
+                    /* USD amount as a plain display-currency number for input fields */
+                    input: function (usd) { return this.convert(usd).toFixed(this.decimals); },
+                    /* Round a converted USD amount to a friendly figure (e.g. $20 -> £15.80 -> £20) */
+                    nice: function (usd) {
+                        var v = this.convert(usd);
+                        if (this.rate === 1 || !(v > 0)) return v;
+                        var p = Math.pow(10, Math.floor(Math.log10(v))), best = v, diff = Infinity;
+                        [1, 2, 2.5, 5, 10].forEach(function (m) { var c = m * p, d = Math.abs(c - v); if (d < diff) { diff = d; best = c; } });
+                        return best;
                     }
                 };
+                document.addEventListener('DOMContentLoaded', function () {
+                    var m = window.dbMoney;
+                    /* Quick-amount buttons are defined in USD; show friendly amounts in the display currency */
+                    document.querySelectorAll('.bk-chip[data-amount]').forEach(function (chip) {
+                        var v = m.nice(chip.getAttribute('data-amount'));
+                        chip.setAttribute('data-amount', v.toFixed(m.decimals));
+                        chip.textContent = m.symbol + v.toLocaleString('en-US', { maximumFractionDigits: m.decimals });
+                    });
+                    /* After a validation error, show the amounts exactly as the user typed them */
+                    if (m.original) Object.keys(m.original).forEach(function (name) {
+                        document.querySelectorAll('input[name="' + name + '"]').forEach(function (el) {
+                            if (el.type !== 'hidden') el.value = m.original[name];
+                        });
+                    });
+                });
             </script>
         </header><!-- /header -->
         <!-- Header-->

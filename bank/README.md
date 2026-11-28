@@ -80,10 +80,12 @@ All features below are in the web UI side menu. Their tables are created automat
 
 Use the currency picker in the top header (it replaces the US flag) to show amounts in USD, EUR, GBP, CAD, AUD, JPY, CHF, INR, MXN or CNY. The choice is saved per user in the `user_currency` table.
 
-* Accounts and transactions are always held and processed in USD. Only displayed balances, transactions, totals and charts are converted. Amount fields are still entered in USD, and a note under them shows the rate when another currency is selected.
+* Accounts and transactions are always held and processed in USD. Balances, transactions, totals, charts, limits and messages are shown in the selected currency.
+* Amounts are also **entered** in the selected currency (deposit, withdraw, transfer, Send Money, opening deposits, goals, budgets, card limits, loans, VISA transfer, credit application income). `DisplayCurrencyFilter` converts those form fields to USD, rounded to the cent, before the controllers see them, so business rules and limits still apply in USD. Because of that rounding, a converted amount can differ by one cent or penny from what was typed.
+* After a validation error, amount fields show the value exactly as the user typed it.
 * Statements and CSV exports always use USD.
 * Rates are fixed demo values (units per 1 USD) in the `fx_rate` table, seeded on startup. Admins can edit them under **Administration > Exchange Rates**. Changes are audited as `ADMIN_FX_RATE`.
-* Templates format money with the `@money` bean: `@money.fmt(amount)`, `@money.signed(amount)` and `@money.usd(amount)`. Page scripts use `window.dbMoney.format(usd)`.
+* Templates format money with the `@money` bean: `@money.fmt(amount)`, `@money.signed(amount)`, `@money.usd(amount)`, `@money.input(amount)` for pre-filling inputs and `@money.localize(message)` for messages containing `$` amounts. Page scripts use `window.dbMoney` (`format`, `formatLocal`, `convert`, `input`). Any new amount field must also be added to `DisplayCurrencyFilter`.
 
 New features that store per-user data implement `UserDataCleanup`, so **Delete Data** and user deletion remove that data too.
 

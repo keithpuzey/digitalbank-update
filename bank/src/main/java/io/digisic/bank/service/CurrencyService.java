@@ -198,6 +198,39 @@ public class CurrencyService {
 		return "1 USD = " + rate(c).stripTrailingZeros().toPlainString() + " " + c.name();
 	}
 
+	/** Plain number in the display currency for pre-filling amount inputs, e.g. "1975.00". */
+	public String input(Number usd) {
+		if (usd == null) return "";
+		return convert(usd).toPlainString();
+	}
+
+	/** Like {@link #input(Number)} for a USD amount held as text; unparsable text is returned unchanged. */
+	public String inputText(String usd) {
+		if (usd == null || usd.isBlank()) return usd;
+		try {
+			return input(new BigDecimal(usd.trim()));
+		} catch (NumberFormatException e) {
+			return usd;
+		}
+	}
+
+	private static final java.util.regex.Pattern USD_IN_TEXT =
+			java.util.regex.Pattern.compile("(-?)\\$\\s?(\\d[\\d,]*(?:\\.\\d+)?)");
+
+	/** Rewrites "$1,234.56" amounts in a user-facing message into the display currency. */
+	public String localize(String message) {
+		if (message == null || current() == Ccy.USD) return message;
+		java.util.regex.Matcher m = USD_IN_TEXT.matcher(message);
+		StringBuilder sb = new StringBuilder();
+		while (m.find()) {
+			BigDecimal v = new BigDecimal(m.group(2).replace(",", ""));
+			if (!m.group(1).isEmpty()) v = v.negate();
+			m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(fmt(v)));
+		}
+		m.appendTail(sb);
+		return sb.toString();
+	}
+
 	private static String number(BigDecimal v, int decimals) {
 		DecimalFormat df = new DecimalFormat(decimals == 0 ? "#,##0" : "#,##0." + "0".repeat(decimals),
 				DecimalFormatSymbols.getInstance(Locale.US));

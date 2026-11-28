@@ -2,10 +2,18 @@
 (function ($) {
 	'use strict';
 
-	var products = window.LOAN_PRODUCTS || [];
-	var fmt = function (n) {
-		return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-	};
+	var fx = window.dbMoney || { rate: 1, convert: function (v) { return Number(v); }, nice: function (v) { return Number(v); },
+		formatLocal: function (n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } };
+	// Product limits are defined in USD; the user enters amounts in their display currency
+	var products = (window.LOAN_PRODUCTS || []).map(function (p) {
+		return $.extend({}, p, {
+			minAmount: Math.ceil(fx.convert(p.minAmount)),
+			maxAmount: Math.floor(fx.convert(p.maxAmount)),
+			defaultAmount: fx.nice(p.defaultAmount)
+		});
+	});
+	var REVIEW_AMOUNT = fx.convert(250000);
+	var fmt = function (n) { return fx.formatLocal(n); };
 
 	function monthlyPayment(principal, annualRate, months) {
 		if (!(principal > 0) || !(months > 0)) return 0;
@@ -70,7 +78,7 @@
 			var dti = (debts + pay) / (income / 12) * 100;
 			$('#calc-dti').text(dti.toFixed(1) + '%');
 			if (dti > 45) $note.text('Above 45% - this application is likely to be declined. Try a smaller amount or longer term.').attr('class', 'dbl-calc-note danger');
-			else if (dti > 36 || amount > 250000) $note.text('Likely to be reviewed by an underwriter.').attr('class', 'dbl-calc-note warning');
+			else if (dti > 36 || amount > REVIEW_AMOUNT) $note.text('Likely to be reviewed by an underwriter.').attr('class', 'dbl-calc-note warning');
 			else $note.text('Looks good - likely to be approved instantly.').attr('class', 'dbl-calc-note success');
 		} else {
 			$('#calc-dti').text('—');
@@ -95,6 +103,8 @@
 		$('#loan-amount').on('input', function () { $('#loan-amount-range').val(this.value); recalc(); markStep(); });
 		$('#loan-term').on('input', function () { $('#loan-term-range').val(this.value); recalc(); markStep(); });
 		$('#loan-income, #loan-debts, #loan-purpose').on('input', function () { recalc(); markStep(); });
+		// A fresh form carries the USD default amount; show the display-currency default instead
+		if (fx.rate !== 1 && !fx.original) $('#loan-amount').val(current().defaultAmount);
 		syncProduct(false, true);
 		markStep();
 	});
