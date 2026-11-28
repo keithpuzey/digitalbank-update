@@ -22,6 +22,92 @@ Digital Bank is a sample application that was developed for exploratory purposes
     * API Test are executed using the Rest Assured Java framework.
   * Use '-Dcucumber.options="--tags {tag}"' maven command line option to filter test execution based on Feature or Scenario tags defined within the [feature files](src/test/resources/features).
 
+## BlazeMeter execution reports
+
+[scripts/blazemeter_report.py](scripts/blazemeter_report.py) uses Python 3.10+
+and the standard library only. Supply BlazeMeter API credentials in one of these ways:
+
+* **JSON file (recommended):** pass `--credentials-file ~/.blazemeter/api-key.json`
+  or set `BLAZEMETER_CREDENTIALS_FILE`. Use the JSON file downloaded when you
+  generate an API key in BlazeMeter (`{"id": "...", "secret": "..."}`), and
+  keep it private (`chmod 600`). The script warns if other users can read it.
+* **Environment:** set `BLAZEMETER_API_KEY` and `BLAZEMETER_API_SECRET`. These
+  are used only when no credentials file is given.
+
+Do not put credentials in the script or commit them to the repository.
+
+```sh
+# Executions created in workspace 1787337 over the last five rolling UTC days,
+# as JSON plus a standalone HTML report.
+python3 scripts/blazemeter_report.py --workspace 1787337 --days 5 \
+  --credentials-file ~/.blazemeter/api-key.json --output report.json \
+  --html-output report.html
+
+# HTML only, written to a file.
+python3 scripts/blazemeter_report.py --workspace 1787337 --format html --output report.html
+
+# CSV output with two sample data rows per associated CSV file.
+python3 scripts/blazemeter_report.py --workspace 1787337 --days 5 \
+  --sample-rows 2 --format csv --output report.csv
+
+# Focused offline tests.
+python3 -m unittest discover -s scripts -p 'test_blazemeter_report.py'
+```
+
+Output formats are `json` (default), `csv` and `html`; `--html-output PATH`
+writes an HTML report in addition to the main output. The HTML report is a
+single self-contained file showing each execution and, for each associated CSV
+file, its header row and first data row as a small table.
+
+The report includes test/execution IDs, their separate names, API-reported duration, elapsed
+wall-clock time, raw status/pass-fail values, users, engines, report links and
+CSV filenames. JSON includes reporting-window metadata. CSV uses one row per
+execution, with associated files/headers/samples encoded as JSON in the
+`csv_files` cell. Explicitly marked functional executions are excluded.
+Executions without an end timestamp remain included with a null elapsed time.
+Multi-test executions have no single `test_id`; they are reported with their
+`collection_id`, and CSV files are not looked up for them. If the execution list
+omits both IDs, the full execution record is read; executions that still have no
+linked test (for example a deleted test or externally reported Taurus/CLI
+results) are listed with a note instead of CSV files. A malformed execution
+record is listed under `errors` (with its execution ID) and the rest of the
+report is still produced.
+
+Progress messages (executions scanned, tests and CSV files being read, files
+written) are printed with timestamps to stderr so they never mix with report
+output on stdout; use `--quiet` to hide them.
+
+The script paginates workspace executions and filters their creation timestamps
+locally for an exact rolling window; large workspace histories may take time.
+Files are retrieved from `/api/v4/tests/{testId}/files` and cached per test ID,
+not matched by name. These are **current test assets**, not proof that a
+historical execution consumed them. `duration_seconds` is the API's duration
+value; `elapsed_seconds` includes startup/teardown when present. Missing API
+metrics remain null.
+
+By default every associated CSV file is downloaded and parsed to show its header
+and first data row (`--sample-rows N` changes the number of data rows). Use
+`--no-csv-preview` to list filenames only without downloading file contents.
+Previews may expose test data such as usernames or passwords, so share
+reports accordingly.
+The first record is assumed to contain column headings; headerless files will
+have their first data row shown as headings. Files that are not valid
+RFC 4180 CSV (for example a quoted value followed by more text, which JMeter
+accepts unless "Allow quoted data" is enabled) are re-read with quotes treated as
+literal characters, and the preview is marked "Non-standard quoting". Use `--delimiter ';'` for
+semicolon-delimited files. Downloads default to a 5 MiB limit per CSV; adjust
+with `--max-csv-bytes`. UTF-8 (including a BOM) or a charset declared by the
+download response is supported. Download links must be HTTPS, and API
+credentials are never sent to external storage hosts.
+
+**Treat sample rows and generated reports as potentially sensitive.** Avoid
+committing or sharing reports without reviewing them. Asset/preview failures
+produce explicit `csv_error` values, diagnostics on stderr and a nonzero exit
+code, rather than claiming the test has no CSVs. Preview failures preserve the
+listed filenames and add a per-file `preview_error`; test-name lookup failures
+produce a null name and a `test_error`. An empty `csv_files` array
+means no `.csv` assets were listed (files inside archives are not inspected).
+
 ## Packaging
 
 * To create a deployment package, execute "mvn clean package -DbuildNumber={###}"

@@ -23,6 +23,7 @@ Digital Credit is a sample application that was developed for exploratory purpos
 ## Packaging
 
 * To create a deployment package, execute "mvn clean package -DbuildNumber={###}"
+  * This creates a versioned WAR for Tomcat 8.5/9 and converts it to `target/credit.war` for Tomcat 10 using the migration tool in `../bank/jakartaee-migration-1.0.10`.
 * To create a new Docker image, update the [Dockerfile](Dockerfile) with the latest build number and then execute "docker build -t {imageName}:{imageTag} ."
 
 ## Deployment
@@ -30,8 +31,7 @@ Digital Credit is a sample application that was developed for exploratory purpos
 Digital Credit can be deployed as a single standalone application service.
 
 * [WAR Package Deployment](https://dl.bintray.com/digisic/digitalbank/)
-  * Apache Tomcat version 8.5 or higher
-     * Deployment does not work with Apache Tomcat 7.x
+  * Use the versioned WAR with Apache Tomcat 8.5 or 9, or the converted `credit.war` with Tomcat 10.
   * Copy the WAR file into an existing Tomcat instance under ${catalina.base}/webapps folder. 
   * (Optional) Copy the digitalcredit.properites file into the ${catalina.base}/conf folder. 
     * Use to customize the configuration of the application.

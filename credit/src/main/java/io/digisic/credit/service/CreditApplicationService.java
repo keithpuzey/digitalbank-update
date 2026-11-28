@@ -6,6 +6,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import io.digisic.credit.jms.CreditProducer;
 import io.digisic.credit.model.Account;
 import io.digisic.credit.model.CreditApplication;
+import io.digisic.credit.model.CreditApplicationHistory;
 import io.digisic.credit.model.CreditCard;
 import io.digisic.credit.model.UserProfile;
 import io.digisic.credit.model.security.Role;
@@ -61,6 +63,16 @@ public class CreditApplicationService {
 	 */
 	public List<CreditApplication> getCreditApplications (){
 		return creditApplicationRepository.findAll();
+	}
+
+	/*
+	 * Get the application history for a user identified by their username.
+	 */
+	public List<CreditApplicationHistory> getCreditApplicationHistory(String emailAddress) {
+		return creditApplicationRepository.findByEmailAddressOrderByApplicationDateDesc(emailAddress)
+				.stream()
+				.map(CreditApplicationHistory::new)
+				.collect(Collectors.toList());
 	}
 	
 	/*

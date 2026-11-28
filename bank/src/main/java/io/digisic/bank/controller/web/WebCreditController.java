@@ -93,6 +93,14 @@ public class WebCreditController extends WebCommonController {
 		    
 		return Constants.VIEW_CREDIT_APP_ST;
 	}
+
+	@GetMapping(Constants.URI_CREDIT_APP_HISTORY)
+	public String getCreditApplicationHistory(Principal principal, Model model) {
+		setDisplayDefaults(principal, model);
+		model.addAttribute(MODEL_CREDIT_APP_HISTORY,
+				ccService.getCreditApplicationHistory(principal.getName()));
+		return Constants.VIEW_CREDIT_APP_HISTORY;
+	}
 	
 	@GetMapping(Constants.URI_CREDIT_VIEW)
 	public String getCreditView(Principal principal, Model model) {

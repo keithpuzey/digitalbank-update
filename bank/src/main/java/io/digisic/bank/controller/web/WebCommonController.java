@@ -96,6 +96,7 @@ abstract class WebCommonController {
 	public static final String MODEL_CREDIT_CC_DETAIL			= "ccDetail";
 	public static final String MODEL_CREDIT_CC_BILLING_DETAIL	= "ccBillingDetail";
 	public static final String MODEL_CREDIT_CC_TRANS_DETAIL		= "ccTransDetailList";
+	public static final String MODEL_CREDIT_APP_HISTORY			= "creditApplicationHistory";
 	
 	// model attribute constants -> Search
 	public static final String MODEL_SEARCH_ZIPCODE				= "zipcode";

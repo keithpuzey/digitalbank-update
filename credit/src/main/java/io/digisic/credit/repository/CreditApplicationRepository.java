@@ -14,4 +14,6 @@ public interface CreditApplicationRepository extends CrudRepository<CreditApplic
 	
 	Optional<CreditApplication> findById(Long id);
 
+	List<CreditApplication> findByEmailAddressOrderByApplicationDateDesc(String emailAddress);
+
 }

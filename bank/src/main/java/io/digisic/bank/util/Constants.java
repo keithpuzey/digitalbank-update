@@ -81,6 +81,7 @@ public class Constants {
 	public static final String URI_CREDIT				= "/credit";
 	public static final String URI_CREDIT_APP			= "/credit-app";
 	public static final String URI_CREDIT_APP_STATUS	= "/credit-app-status";
+	public static final String URI_CREDIT_APP_HISTORY	= "/credit-app-history";
 	public static final String URI_CREDIT_VIEW			= "/credit-view";
 	public static final String URI_CREDIT_DELETE		= "/credit-delete";
 	public static final String URI_SEARCH				= "/search";
@@ -172,6 +173,7 @@ public class Constants {
 	public static final String VIEW_XFER_BETWEEN 	= "xfer-between";
 	public static final String VIEW_CREDIT_APP 		= "credit-app";
 	public static final String VIEW_CREDIT_APP_ST 	= "credit-app-status";
+	public static final String VIEW_CREDIT_APP_HISTORY = "credit-app-history";
 	public static final String VIEW_CREDIT_VIEW 	= "credit-view";
 	public static final String VIEW_PROMOTIONS		= "promotions";
 	public static final String VIEW_SEARCH			= "search";
@@ -308,6 +310,7 @@ public class Constants {
 	public static final String APP_CREDIT_URI_CC_ID					= "/credit/card/{0}";
 	public static final String APP_CREDIT_URI_CC_ID_BILLING			= "/credit/card/{0}/billing";
 	public static final String APP_CREDIT_URI_CC_ID_TRANS			= "/credit/card/{0}/transactions";
+	public static final String APP_CREDIT_URI_APP_HISTORY			= "/credit/application/history";
 	
 	// ATM Location Service API URI
 	public static final String APP_ATM_URI_API_BASE					= "/v3.1/nodes/atms";

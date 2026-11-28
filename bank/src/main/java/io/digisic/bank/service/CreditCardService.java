@@ -25,12 +25,15 @@ import org.springframework.web.util.UriComponentsBuilder;
 import io.digisic.bank.jms.CreditAppProducer;
 import io.digisic.bank.model.CreditCardApplication;
 import io.digisic.bank.model.CreditCardBillingDetail;
+import io.digisic.bank.model.CreditApplicationHistory;
 import io.digisic.bank.model.CreditCardDetail;
 import io.digisic.bank.model.CreditCardReference;
 import io.digisic.bank.model.CreditCardTransaction;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.repository.CreditCardReferenceRepository;
 import io.digisic.bank.util.Constants;
+import io.digisic.bank.util.Messages;
+import io.digisic.bank.exception.RestServiceUnavailableException;
 
 @Service
 @Transactional
@@ -234,6 +237,38 @@ public class CreditCardService {
 		
 		return new ArrayList<CreditCardTransaction>();
 		
+	}
+
+	public List<CreditApplicationHistory> getCreditApplicationHistory(String emailAddress) {
+		if (!isCreditServiceEnabled() || !checkCreditConnection()) {
+			throw new RestServiceUnavailableException(Messages.CREDIT_APP_SVC_UNAVAILABLE);
+		}
+
+		String url = CreditCardService.apiBaseUrl + Constants.APP_CREDIT_URI_APP_HISTORY;
+		UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(url)
+				.queryParam("email", emailAddress)
+				.encode();
+		HttpEntity<?> requestEntity = new HttpEntity<>(requestHeaders);
+
+		try {
+			ResponseEntity<CreditApplicationHistory[]> responseEntity = restTemplate.exchange(
+					uriBuilder.toUriString(), HttpMethod.GET, requestEntity, CreditApplicationHistory[].class);
+
+			if (responseEntity.getStatusCode() == HttpStatus.OK && responseEntity.getBody() != null) {
+				return new ArrayList<>(Arrays.asList(responseEntity.getBody()));
+			}
+
+			LOG.error("Digital Credit: Could not retrieve credit application history.");
+			LOG.error(responseEntity.getStatusCode().toString());
+			throw new RestServiceUnavailableException(Messages.CREDIT_APP_SVC_UNAVAILABLE);
+		} catch (HttpStatusCodeException ex) {
+			LOG.error("Digital Credit: Could not retrieve credit application history (HTTP {}).",
+					ex.getStatusCode());
+			throw new RestServiceUnavailableException(Messages.CREDIT_APP_SVC_UNAVAILABLE);
+		} catch (ResourceAccessException ex) {
+			LOG.error("Digital Credit: Unable to reach Digital Credit endpoint");
+			throw new RestServiceUnavailableException(Messages.CREDIT_APP_SVC_UNAVAILABLE);
+		}
 	}
 	
 	/*

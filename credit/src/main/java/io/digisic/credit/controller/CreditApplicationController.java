@@ -9,6 +9,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.digisic.credit.model.CreditApplication;
@@ -37,6 +38,16 @@ public class CreditApplicationController extends CommonController{
 		LOG.debug("Get All Credit Applications");
 		
 		return ResponseEntity.ok(creditApplicationService.getCreditApplications());
+	}
+
+	/*
+	 * ADMIN role
+	 * Get a user's credit application history
+	 */
+	@PreAuthorize(Constants.HAS_ROLE_ADMIN)
+	@GetMapping(Constants.URI_API_CREDIT_APP_HISTORY)
+	public ResponseEntity<?> getCreditApplicationHistory(@RequestParam("email") String email) {
+		return ResponseEntity.ok(creditApplicationService.getCreditApplicationHistory(email));
 	}
 	
 	/*

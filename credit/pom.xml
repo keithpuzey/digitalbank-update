@@ -47,6 +47,10 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 		<dependency>
@@ -163,13 +167,6 @@
 		    <artifactId>guava</artifactId>
 		    <version>29.0-jre</version>
 		</dependency>
-		<dependency>
-    <groupId>jakarta.servlet</groupId>
-    <artifactId>jakarta.servlet-api</artifactId>
-    <version>6.0.0</version>
-    <scope>provided</scope>
-</dependency>
-
 	</dependencies>
 
 	<build>
@@ -271,8 +268,8 @@
                         <executable>java</executable>
                         <arguments>
                 			    <argument>-jar</argument>
-                            	<argument>/Users/keithpuzey/jakartaee-migration-1.0.8/lib/jakartaee-migration-1.0.8.jar</argument>
-                  				<argument>${project.build.directory}/digitalcredit-2.1.0.20.war</argument>
+                                <argument>${project.basedir}/../bank/jakartaee-migration-1.0.10/lib/jakartaee-migration-1.0.10.jar</argument>
+                                <argument>${project.build.directory}/${contextPathName}##${revision}.war</argument>
    								<argument>${project.build.directory}/credit.war</argument>
                         </arguments>
                     </configuration>

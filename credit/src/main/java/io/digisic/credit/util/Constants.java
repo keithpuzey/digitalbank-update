@@ -112,6 +112,7 @@ public class Constants {
 	public static final String URI_API_USR_PASS_UNEXPIRE	= "/api/v1/user/{id}/password/unexpire";
 	public static final String URI_API_CREDIT_APP			= "/api/v1/credit/application";
 	public static final String URI_API_CREDIT_APP_ID		= "/api/v1/credit/application/{id}";
+	public static final String URI_API_CREDIT_APP_HISTORY	= "/api/v1/credit/application/history";
 	public static final String URI_API_CREDIT_CARD			= "/api/v1/credit/card";
 	public static final String URI_API_CREDIT_CARD_ID		= "/api/v1/credit/card/{id}";
 	public static final String URI_API_BILLING_DETAIL		= "/api/v1/credit/card/{id}/billing";
