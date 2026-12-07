@@ -21,6 +21,8 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import io.digisic.bank.security.JwtTokenFilterConfigurer;
 import io.digisic.bank.security.JwtTokenProvider;
+import io.digisic.bank.security.RoleBasedLoginSuccessHandler;
+import io.digisic.bank.service.AuditService;
 import io.digisic.bank.util.Constants;
 import io.digisic.bank.util.Patterns;
 
@@ -96,7 +98,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
 
  // --- Form Login Security Configuration (Default Order) ---
     @Bean
-    public SecurityFilterChain formFilterChain(HttpSecurity http, 
+    public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService,
                                               @Value("${io.digisic.max.sessions}") String propMaxSessions) throws Exception {
         
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
@@ -126,7 +128,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             .formLogin(form -> form
                 .loginPage(Constants.URI_LOGIN)
                 .failureUrl(Constants.URI_LOGIN_ERR)
-                .defaultSuccessUrl(Constants.URI_HOME)
+                .successHandler(new RoleBasedLoginSuccessHandler(auditService))
                 .permitAll()
             )
             .logout(logout -> logout

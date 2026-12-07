@@ -136,7 +136,7 @@
 					<div class="card-header"><strong class="card-title">Audit trail</strong></div>
 					<div class="table-responsive">
 						<table class="table" id="customer-audit">
-							<thead><tr><th>Time</th><th>By</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+							<thead><tr><th>Time</th><th>By</th><th>Action</th><th>Target</th><th>Details</th><th>IP Address</th><th>Location</th></tr></thead>
 							<tbody>
 								<tr th:each="e : ${auditEvents}">
 									<td th:text="${#dates.format(e.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></td>
@@ -144,8 +144,10 @@
 									<td><span class="db-pill" th:classappend="${e.success} ? 'info' : 'danger'" th:text="${e.action}"></span></td>
 									<td th:text="${e.target}"></td>
 									<td th:text="${e.details}"></td>
+									<td th:text="${e.ipAddress}"></td>
+									<td th:text="${e.location}"></td>
 								</tr>
-								<tr th:if="${#lists.isEmpty(auditEvents)}"><td colspan="5"><div class="db-empty"><i class="fa fa-shield"></i>No audit events for this customer.</div></td></tr>
+								<tr th:if="${#lists.isEmpty(auditEvents)}"><td colspan="7"><div class="db-empty"><i class="fa fa-shield"></i>No audit events for this customer.</div></td></tr>
 							</tbody>
 						</table>
 					</div>

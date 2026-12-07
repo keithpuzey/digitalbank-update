@@ -47,7 +47,7 @@
 					</div>
 					<div class="table-responsive">
 						<table class="table" id="audit-table">
-							<thead><tr><th>Time</th><th>User</th><th>Event</th><th>Target</th><th>Details</th><th>Result</th></tr></thead>
+							<thead><tr><th>Time</th><th>User</th><th>Event</th><th>Target</th><th>Details</th><th>IP Address</th><th>Location</th><th>Result</th></tr></thead>
 							<tbody>
 								<tr th:each="e : ${result.content}">
 									<td th:text="${#dates.format(e.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></td>
@@ -55,9 +55,11 @@
 									<td><span class="db-pill info" th:text="${e.action}"></span></td>
 									<td th:text="${e.target}"></td>
 									<td th:text="${e.details}"></td>
+									<td th:text="${e.ipAddress}"></td>
+									<td th:text="${e.location}"></td>
 									<td><span class="db-pill" th:classappend="${e.success} ? 'success' : 'danger'" th:text="${e.success} ? 'Success' : 'Failed'"></span></td>
 								</tr>
-								<tr th:if="${result.totalElements == 0}"><td colspan="6"><div class="db-empty"><i class="fa fa-shield"></i>No events for these filters.</div></td></tr>
+								<tr th:if="${result.totalElements == 0}"><td colspan="8"><div class="db-empty"><i class="fa fa-shield"></i>No events for these filters.</div></td></tr>
 							</tbody>
 						</table>
 					</div>

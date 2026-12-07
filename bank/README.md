@@ -91,13 +91,21 @@ New features that store per-user data implement `UserDataCleanup`, so **Delete D
 
 ## Administration
 
-Sign in as `admin@demo.io` / `Demo123!` to see the **Administration** menu. `/admin/**` requires `ROLE_ADMIN`; other users get HTTP 403.
+Sign in as `ksmith@demo.io` / `Demo123!` (Keith Smith) to see the **Administration** menu. `/admin/**` requires `ROLE_ADMIN`; other users get HTTP 403.
+
+* `ksmith@demo.io` is the default web administrator. It has `ROLE_USER`, `ROLE_ADMIN` and `ROLE_API`, so it can do everything `admin@demo.io` can do and can also sign in to the web UI. Its avatar is `static/images/avatar/marvin.png`. Users can have their own avatar via `UserProfile.avatar`, a path relative to `/images/`.
+* `admin@demo.io` is API-only by design. It has no `ROLE_USER`, so web sign-in is refused and recorded as a failed sign-in. On startup any `ROLE_USER` left from earlier versions is removed.
+* Admin is a role. Grant or revoke it for any user under **Customers > (customer) > Grant/Revoke admin**.
+* Administrators land on the **Admin Dashboard** after signing in, and the **Administration** menu is shown at the top of the left panel. Customers still land on `/home`.
 
 * **Admin Dashboard** (`/admin`): customers, deposit and loan totals, 24-hour activity, flagged transactions, sign-ins and a 14-day volume chart.
 * **Customers** (`/admin/customers`): search, then view a customer's profile (SSN masked), accounts, transactions, flags and audit trail. Actions are lock/unlock, enable/disable, reset password (shows a one-time temporary password) and grant/revoke admin. Admins cannot change their own account, and the last admin cannot be removed.
 * **Transaction Monitor** (`/admin/transactions`): filter all transactions. Amounts of $5,000 or more and overdraft activity are flagged.
 * **Loan Reviews** (`/admin/loans`): approve or decline loan applications that need manual review. Approval pays out the loan.
-* **Audit Log** (`/admin/audit`): sign-ins, failed sign-ins, admin actions, feature toggles and customer money and card actions, stored in the `audit_event` table.
+* **Audit Log** (`/admin/audit`): sign-ins, failed sign-ins, admin actions, feature toggles and customer money and card actions, stored in the `audit_event` table. Each event records the client IP address and its location.
+  * The IP comes from the first `X-Forwarded-For` (or `X-Real-IP`) hop, so it is correct behind an ingress or proxy. If the app is reachable directly, clients can set that header themselves.
+  * Loopback and private addresses are labelled `Localhost` or `Private network` without a lookup. Public addresses are looked up through [ip-api.com](https://ip-api.com) and cached in memory.
+  * Settings: `io.digisic.audit.geo.enabled` (default `true`; set `false` to record the IP only), `io.digisic.audit.geo.url` (default `http://ip-api.com/json/{ip}?fields=status,city,regionName,country`) and `io.digisic.audit.geo.timeout-ms` (default `1500`). A failed or timed-out lookup is recorded as `Unknown`.
 * **Demo Reports**: the earlier static report pages, now admin-only.
 
 ### Concurrent sessions
@@ -220,7 +228,7 @@ Do not enable global security debug mode or full HTTP header/body logging.
   * Sample user data is created when the application is started. User credentials for these users are as follows:
     * jsmith@demo.io/Demo123!
     * nsmith@demo.io/Demo123!
-  * Administrator (web back office and API): admin@demo.io/Demo123!
+  * Administrator (web back office and API): ksmith@demo.io/Demo123!
 * Swagger UI @ https://{hostname}:{port}/bank/swagger-ui.html
   * The API Admin user credentials are as follows:
     * admin@demo.io/Demo123!

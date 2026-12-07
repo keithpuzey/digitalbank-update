@@ -1,0 +1,10 @@
+# Caddy reverse proxy for Digital Bank (used by docker-compose-ssl.yml).
+# The site address comes from the BANK_DOMAIN environment variable set on the
+# caddy service; Caddy obtains and renews the TLS certificate automatically
+# and redirects HTTP to HTTPS.
+{$BANK_DOMAIN} {
+	# Optional: redirect root "/" to the /bank context path
+	# redir / /bank permanent
+
+	reverse_proxy bank:8080
+}

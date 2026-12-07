@@ -145,7 +145,7 @@ Each signed-in user can switch opt-in UI features (such as **Highlight New Depos
 
 ## Customer Features and Administration
 
-The `bank` web app includes Send Money (P2P), Savings Goals, Budgets & Insights, Statements (print/PDF and CSV), Card Controls and Loans. There is also an admin back office for `admin@demo.io`: dashboard, customer management, transaction monitor, loan reviews, audit log and feature flags. See [bank/README.md](bank/README.md#customer-features) for details.
+The `bank` web app includes Send Money (P2P), Savings Goals, Budgets & Insights, Statements (print/PDF and CSV), Card Controls and Loans. There is also an admin back office for administrators (default `ksmith@demo.io` / `Demo123!`): dashboard, customer management, transaction monitor, loan reviews, audit log and feature flags. See [bank/README.md](bank/README.md#customer-features) for details.
 
 The public landing page ([index.jsp](bank/src/main/resources/templates/index.jsp)) is served from Tomcat's ROOT webapp in the Docker image and links to the Demo Directory pages.
 
@@ -155,6 +155,7 @@ The public landing page ([index.jsp](bank/src/main/resources/templates/index.jsp
   * Sample user data is created when the application is started. User credentials for these users are as follows:
     * jsmith@demo.io/Demo123!
     * nsmith@demo.io/Demo123!
+  * Administrator (web back office and API): ksmith@demo.io/Demo123!
 * Swagger UI @ https://{hostname}:{port}/bank/swagger-ui.html
   * The API Admin user credentials are as follows:
     * admin@demo.io/Demo123!

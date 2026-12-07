@@ -18,10 +18,14 @@ import org.springframework.security.authentication.event.AuthenticationSuccessEv
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import io.digisic.bank.model.AuditEvent;
 import io.digisic.bank.repository.AuditEventRepository;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.servlet.http.HttpServletRequest;
 
 /*
  * Records security-relevant and money-movement events for the admin audit log.
@@ -53,6 +57,9 @@ public class AuditService {
 	@Autowired
 	private AuditEventRepository repository;
 
+	@Autowired
+	private GeoLocationService geoLocation;
+
 	/** Records an event performed by the currently authenticated user. */
 	public void record(String action, String target, String details) {
 		record(currentActor(), action, target, details, true);
@@ -60,7 +67,11 @@ public class AuditService {
 
 	public void record(String actor, String action, String target, String details, boolean success) {
 		try {
-			repository.save(new AuditEvent(actor, action, target, details, success));
+			AuditEvent event = new AuditEvent(actor, action, target, details, success);
+			String ip = geoLocation.clientIp(currentRequest());
+			event.setIpAddress(ip);
+			event.setLocation(geoLocation.locate(ip));
+			repository.save(event);
 		} catch (RuntimeException e) {
 			LOG.warn("Unable to write audit event {}: {}", action, e.getMessage());
 		}
@@ -100,6 +111,11 @@ public class AuditService {
 	public void onLoginFailure(AbstractAuthenticationFailureEvent event) {
 		record(String.valueOf(event.getAuthentication().getName()), LOGIN_FAILURE, null,
 				event.getException().getClass().getSimpleName(), false);
+	}
+
+	private static HttpServletRequest currentRequest() {
+		RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
+		return attrs instanceof ServletRequestAttributes sra ? sra.getRequest() : null;
 	}
 
 	private static String currentActor() {

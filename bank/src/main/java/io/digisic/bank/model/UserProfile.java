@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.format.annotation.DateTimeFormat;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonProperty.Access;
 
@@ -84,6 +85,9 @@ public class UserProfile {
 	@NotEmpty (message=Messages.USER_COUNTRY_REQUIRED)
 	private String country;
 	
+	// Image path relative to /images/ (e.g. avatar/marvin.png); null falls back to the gender default
+	@JsonIgnore
+	private String avatar;
 	
 	
 	// default constructor
@@ -391,6 +395,14 @@ public class UserProfile {
 	 */
 	public void setCountry(String country) {
 		this.country = country;
+	}
+
+	public String getAvatar() {
+		return avatar;
+	}
+
+	public void setAvatar(String avatar) {
+		this.avatar = avatar;
 	}
 	
 

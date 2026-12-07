@@ -41,6 +41,11 @@ public class DefaultData implements CommandLineRunner, Ordered {
 	private static String ADMIN_API_USER_EMAIL 	= "admin@demo.io";
 	private static String ADMIN_API_USER_PASS 	= "Demo123!";
 	
+	// Web Administrator unique details
+	private static String WEB_ADMIN_USER_EMAIL	= "ksmith@demo.io";
+	private static String WEB_ADMIN_USER_PASS	= "Demo123!";
+	private static String WEB_ADMIN_USER_AVATAR	= "avatar/marvin.png";
+	
 	@Autowired
 	private RoleRepository roleRepository;
 	
@@ -133,13 +138,14 @@ public class DefaultData implements CommandLineRunner, Ordered {
 		
 		}
 
-		// The admin also needs ROLE_USER to sign in to the web back office
+		// By design the API admin cannot sign in to the web UI (no ROLE_USER).
+		// Revoke it in case an earlier version of the app granted it.
 		Users adminUser = userService.findByUsername(ADMIN_API_USER_EMAIL);
-		if (adminUser != null && !userService.hasRole(adminUser, Role.ROLE_USER)) {
-			LOG.info("** Granting web access to Default Admin User ...");
-			userService.addRole(adminUser, Role.ROLE_USER);
+		if (adminUser != null && userService.hasRole(adminUser, Role.ROLE_USER)) {
+			LOG.info("** Revoking web access from Default API Admin User ...");
+			userService.removeRole(adminUser, Role.ROLE_USER);
 		}
-		
+
 		// Load Account Types if they do not exist
 		if (accountTypeRepository.findByCode("SCK") == null) {
 			
@@ -272,8 +278,62 @@ public class DefaultData implements CommandLineRunner, Ordered {
 		}
 		
 
+		// Loaded last so account types exist for the new user's sample accounts
+		loadWebAdminUser();
+
 		LOG.info("*********************************");
 		
+	}
+
+	private void loadWebAdminUser() {
+
+		// Create the Default Web Administrator: same API/admin rights as the API admin, plus web UI access
+		if (!userService.checkEmailAdressExists(WEB_ADMIN_USER_EMAIL)) {
+
+			LOG.info("** Loading Default Web Admin User ...");
+
+			Faker faker = new Faker(new Locale("en-US"));
+			Users user = new Users(WEB_ADMIN_USER_EMAIL, WEB_ADMIN_USER_PASS);
+			UserProfile userProfile = new UserProfile();
+
+			String ssn = faker.numerify("###-##-####");
+			while (userService.checkSsnExists(ssn)) {
+				ssn = faker.numerify("###-##-####");
+			}
+
+			userProfile.setEmailAddress(WEB_ADMIN_USER_EMAIL);
+			userProfile.setFirstName("Keith");
+			userProfile.setLastName("Smith");
+			userProfile.setTitle("Mr.");
+			userProfile.setGender("M");
+			userProfile.setDob(faker.date().birthday());
+			userProfile.setSsn(ssn);
+			userProfile.setAddress(faker.address().streetAddress());
+			userProfile.setCountry("US");
+			userProfile.setLocality(faker.address().city());
+			userProfile.setPostalCode(faker.address().zipCode().split("-")[0]);
+			userProfile.setRegion(faker.address().stateAbbr());
+			userProfile.setHomePhone(faker.numerify("###-###-####"));
+			userProfile.setMobilePhone(faker.numerify("###-###-####"));
+			userProfile.setWorkPhone(faker.numerify("###-###-####"));
+			userProfile.setAvatar(WEB_ADMIN_USER_AVATAR);
+
+			user.setUserProfile(userProfile);
+			userService.createUser(user, Role.ROLE_USER);
+		}
+
+		Users webAdmin = userService.findByUsername(WEB_ADMIN_USER_EMAIL);
+		if (webAdmin != null) {
+			for (String role : new String[] { Role.ROLE_USER, Role.ROLE_ADMIN, Role.ROLE_API }) {
+				if (!userService.hasRole(webAdmin, role)) {
+					userService.addRole(webAdmin, role);
+				}
+			}
+			if (webAdmin.getUserProfile().getAvatar() == null) {
+				webAdmin.getUserProfile().setAvatar(WEB_ADMIN_USER_AVATAR);
+				userService.save(webAdmin);
+			}
+		}
 	}
 	
 }

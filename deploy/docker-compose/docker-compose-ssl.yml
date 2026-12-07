@@ -1,0 +1,184 @@
+version: '3.5'
+
+networks:
+  default:
+    name: bank_default
+services:
+
+# =====================================================================
+# Digital Broker Service Configuration
+# =====================================================================
+  broker:
+    image: keithpuzey/digitalbroker:jan26
+    container_name: broker
+    hostname: broker
+    environment:
+      ARTEMIS_USER: admin
+      ARTEMIS_PASSWORD: admin
+      ANONYMOUS_LOGIN: "false"
+
+    ports:
+      - "8161:8161"
+      - "61616:61616"
+    restart: unless-stopped
+
+# =====================================================================
+# Digital Credit Service Configuration
+# =====================================================================
+  credit:
+    image: keithpuzey/digitalcredit:sep24
+    container_name: credit
+    hostname: credit
+    environment:
+
+      # Debug Options
+      LOGGING_LEVEL_IO_DIGISIC_CREDIT: INFO
+
+      # Digital Broker Connection
+      SPRING_ARTEMIS_MODE: native
+      SPRING_ARTEMIS_HOST: broker
+      SPRING_ARTEMIS_PORT: 61616
+      SPRING_ARTEMIS_USER: admin
+      SPRING_ARTEMIS_PASSWORD: admin
+
+      # Credit Application Process
+      IO_DIGISIC_CREDIT_APP_PROCESS_ENABLED: 'true'
+      IO_DIGISIC_CREDIT_APP_PROCESS_TIME: 20
+
+      # Digital Credit Application Process JMS Queues
+      IO_DIGISIC_PARTNER_CREDIT_APP_REQUEST: CREDIT.APP.REQUEST
+      IO_DIGISIC_PARTNER_CREDIT_APP_RESPONSE: CREDIT.APP.RESPONSE
+
+      # Database Configuration
+      SPRING_DATASOURCE_PLATFORM: mysql
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: CAdemo123!
+      SPRING_DATASOURCE_URL: jdbc:mysql://10.128.0.134:3306/digitalcredit?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQLDialect
+
+
+
+    ports:
+      - "3500:8080"
+    depends_on:
+      - broker
+    restart: unless-stopped
+
+
+# =====================================================================
+# Digital Bank Service Configuration
+# =====================================================================
+  bank:
+#    image: dbank
+#    image: digisic/digitalbank-apm:2
+#    image: digisic/digitalbank:2.1.0.7
+    image:  keithpuzey/digitalbank:nov26-v8
+    container_name: bank
+    hostname: bank
+    environment:
+
+      # Debug Options
+      LOGGING_LEVEL_IO_DIGISIC_BANK: INFO
+
+      # Digital Broker connection
+      SPRING_JMS_ARTEMIS_MODE: native
+      SPRING_JMS_ARTEMIS_HOST: broker
+      SPRING_JMS_ARTEMIS_PORT: 61616
+      SPRING_JMS_ARTEMIS_USER: admin
+      SPRING_JMS_ARTEMIS_PASSWORD: admin
+      SPRING_ARTEMIS_BROKER_URL: tcp://broker:61616
+      SPRING_JMS_ARTEMIS_BROKER_URL: tcp://broker:61616
+
+
+      # Digital Credit Connection
+      IO_DIGISIC_CREDIT_ENABLED: 'true'
+      IO_DIGISIC_CREDIT_PROTOCOL: http
+      IO_DIGISIC_CREDIT_HOST: credit
+      IO_DIGISIC_CREDIT_PORT: 8080
+      IO_DIGISIC_CREDIT_CONTEXT-PATH: /credit
+      IO_DIGISIC_CREDIT_USERNAME: admin@demo.io
+      IO_DIGISIC_CREDIT_PASSWORD: Demo123!
+      IO_DIGISIC_MAX_SESSIONS: 1000
+      SERVER_SERVLET_SESSION_TIMEOUT: 1s
+
+      # Digital Credit Application Process JMS Queues
+      IO_DIGISIC_PARTNER_CREDIT_APP_REQUEST: CREDIT.APP.REQUEST
+      IO_DIGISIC_PARTNER_CREDIT_APP_RESPONSE: CREDIT.APP.RESPONSE
+
+      # ATM Location Service Connection
+      IO_DIGISIC_BANK_ATM_PROTOCOL: https
+      IO_DIGISIC_BANK_ATM_HOST: atmsearchservice30573.mock-eu.blazemeter.com
+      IO_DIGISIC_BANK_ATM_PORT:
+
+      # VISA Direct Payment Service
+      IO_DIGISIC_BANK_VISA_PROTOCOL: https
+      IO_DIGISIC_BANK_VISA_HOST: visapaymentdbankdemo218445-8080-default.mock.blazemeter.com
+      IO_DIGISIC_BANK_VISA_PORT:
+
+      # Open Banking API Service
+      IO_DIGISIC_BANK_OBP_ENABLED: 'true'
+      IO_DIGISIC_BANK_OBP_CONSUMER_KEY: vwfpvwfr1kngt0up2jelebzmvxrhst4vhxvw1jm3
+      IO_DIGISIC_BANK_OBP_VERSION: v4.0.0
+      IO_DIGISIC_BANK_OBP_PROTOCOL: https
+      IO_DIGISIC_BANK_OBP_HOST: 
+      IO_DIGISIC_BANK_OBP_PORT:
+      
+      DB_TYPE: mysql
+      DB_HOST: 10.128.0.134
+      DB_PORT: 3306
+      DB_NAME: digitalbank
+      DB_USER: root
+      DB_PASSWORD: CAdemo123!
+
+      # Database Configuration
+      SPRING_DATASOURCE_PLATFORM: mysql
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: CAdemo123!
+      SPRING_DATASOURCE_URL: jdbc:mysql://10.128.0.134:3306/digitalbank?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SQL_INIT_MODE: always
+      SPRING_SQL_INIT_CONTINUE-ON-ERROR: 'true'
+      SPRING_JPA_DEFER-DATASOURCE-INITIALIZATION: 'true'    
+
+      # Reverse proxy (Caddy) - trust X-Forwarded-* headers so links/redirects use https://
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+
+    # Only reachable on the internal Docker network; Caddy terminates TLS on 80/443
+    expose:
+      - "8080"
+    depends_on:
+      - broker
+      - credit
+    restart: unless-stopped
+
+# =====================================================================
+# Caddy Reverse Proxy (automatic Let's Encrypt / ZeroSSL certificates)
+# =====================================================================
+# Prerequisites:
+#   - DNS A/AAAA record for BANK_DOMAIN pointing to this server's public IP
+#   - Inbound TCP 80 and 443 (and UDP 443 for HTTP/3) open in the firewall
+# Usage:
+#   BANK_DOMAIN=bank.yourdomain.com docker compose -f docker-compose-ssl.yml up -d
+#   docker compose -f docker-compose-ssl.yml logs -f caddy
+#   Browse to https://bank.yourdomain.com/bank
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    hostname: caddy
+    environment:
+      BANK_DOMAIN: ${BANK_DOMAIN:-dev.dbankdemo.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # Enables HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data       # certificates, private keys, ACME account - must persist
+      - caddy_config:/config
+    depends_on:
+      - bank
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

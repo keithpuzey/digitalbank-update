@@ -42,6 +42,12 @@ public class AuditEvent {
 	@Column(name = "success", nullable = false)
 	private boolean success = true;
 
+	@Column(name = "ip_address", length = 45)
+	private String ipAddress;
+
+	@Column(name = "location", length = 128)
+	private String location;
+
 	public AuditEvent() {}
 
 	public AuditEvent(String actor, String action, String target, String details, boolean success) {
@@ -60,4 +66,11 @@ public class AuditEvent {
 	public String getTarget() { return target; }
 	public String getDetails() { return details; }
 	public boolean isSuccess() { return success; }
+	public String getIpAddress() { return ipAddress; }
+	public String getLocation() { return location; }
+
+	public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+	public void setLocation(String location) {
+		this.location = location != null && location.length() > 128 ? location.substring(0, 128) : location;
+	}
 }

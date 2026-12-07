@@ -144,8 +144,10 @@ abstract class WebCommonController {
 		// Add user's notifications for header
 		model.addAttribute(MODEL_ATT_NOTIFICATIONS, user.getNotifications());
 						
-		// Choose male or female avatar
-		if (user.getUserProfile().getGender().equals(Constants.GENDER_MALE)) {
+		// Use the user's own avatar if set, otherwise choose male or female default
+		if (user.getUserProfile().getAvatar() != null && !user.getUserProfile().getAvatar().isBlank()) {
+			model.addAttribute(MODEL_ATT_AVATAR, user.getUserProfile().getAvatar());
+		} else if (user.getUserProfile().getGender().equals(Constants.GENDER_MALE)) {
 			model.addAttribute(MODEL_ATT_AVATAR, MODEL_VAL_AVATAR_MALE);
 		}else {
 			model.addAttribute(MODEL_ATT_AVATAR, MODEL_VAL_AVATAR_FEMALE);
