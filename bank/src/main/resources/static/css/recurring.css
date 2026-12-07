@@ -1,0 +1,5 @@
+/* Recurring charges (/recurring) */
+#recurring-page .card-title .fa { color: var(--db-primary); margin-right: 4px; }
+.rc-change { color: var(--db-danger); font-weight: 600; }
+.rc-change.down { color: var(--db-success); }
+#recurring-page tr.rc-inactive td { color: var(--db-muted); }

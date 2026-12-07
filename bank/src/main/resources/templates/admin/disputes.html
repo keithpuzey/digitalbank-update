@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Dispute Reviews')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/disputes.css}">
+
+				<div class="sufee-alert alert with-close alert-danger alert-dismissible fade show" id="admin-disputes-error-alert" th:if="${errorMsg}">
+					<span class="badge badge-pill badge-danger">Error</span>
+					<span id="admin-disputes-error-msg" th:text="${@money.localize(errorMsg)}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+				<div class="sufee-alert alert with-close alert-success alert-dismissible fade show" id="admin-disputes-success-alert" th:if="${successMsg}">
+					<span class="badge badge-pill badge-success">Success</span>
+					<span id="admin-disputes-success-msg" th:text="${@money.localize(successMsg)}"></span>
+					<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				</div>
+
+				<div class="db-section-title">Transaction disputes</div>
+				<p class="db-subtitle">Customer disputes waiting for a decision. Refunding credits the disputed amount back to the original account; rejecting requires a note that the customer will see.</p>
+
+				<div class="db-grid">
+					<div class="db-stat">
+						<div class="db-stat-icon warning"><i class="fa fa-flag"></i></div>
+						<div><div class="db-stat-label">Awaiting review</div>
+						<div class="db-stat-value" id="admin-disputes-open-count" th:text="${#lists.size(openDisputes)}">0</div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa fa-gavel"></i></div>
+						<div><div class="db-stat-label">Recent decisions</div>
+						<div class="db-stat-value" id="admin-disputes-decision-count" th:text="${#lists.size(decisions)}">0</div></div>
+					</div>
+				</div>
+
+				<div class="card" id="admin-disputes-queue">
+					<div class="card-header"><strong>Awaiting review</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(openDisputes)}" id="admin-disputes-queue-empty">
+							<i class="fa fa-check-circle-o"></i>
+							No open disputes.
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(openDisputes)}">
+							<table class="table mb-0" id="admin-disputes-queue-table">
+								<thead><tr><th>#</th><th>Customer</th><th>Transaction</th><th class="text-right">Amount</th><th>Reason</th><th style="min-width:260px">Decision</th></tr></thead>
+								<tbody>
+									<tr th:each="d : ${openDisputes}" th:id="|open-dispute-row-${d.id}|">
+										<td th:text="${d.id}"></td>
+										<td><strong th:text="${customerNames[d.username]}"></strong><div class="small text-muted" th:text="${d.username}"></div>
+											<div class="small text-muted" th:text="|Filed ${#dates.format(d.createdDate, 'MMM d, yyyy HH:mm')}|"></div></td>
+										<td><span th:text="${d.transactionDescription}"></span>
+											<div class="small text-muted" th:text="|${d.transactionNumber} · ${#dates.format(d.transactionDate, 'MMM d, yyyy')} · ${d.accountName}|"></div></td>
+										<td class="text-right" th:id="|open-dispute-amount-${d.id}|" th:text="${@money.fmt(d.amount)}"></td>
+										<td><span th:text="${d.reason.label}"></span>
+											<div class="small text-muted dp-details" th:if="${d.details}" th:text="${d.details}"></div></td>
+										<td>
+											<form method="post" th:id="|dispute-decision-form-${d.id}|">
+												<input type="text" name="note" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Note (required to reject)" th:id="|dispute-note-${d.id}|">
+												<button type="submit" class="btn btn-success btn-sm" th:formaction="@{/admin/disputes/{id}/refund(id=${d.id})}" th:id="|refund-${d.id}|"
+														onclick="return confirm('Refund this amount to the customer\'s account?');"><i class="fa fa-undo"></i> Refund</button>
+												<button type="submit" class="btn btn-outline-danger btn-sm" th:formaction="@{/admin/disputes/{id}/reject(id=${d.id})}" th:id="|reject-${d.id}|"
+														onclick="return confirm('Reject this dispute?');"><i class="fa fa-times"></i> Reject</button>
+											</form>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+				<div class="card" id="admin-disputes-decisions">
+					<div class="card-header"><strong>Recent decisions</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(decisions)}"><i class="fa fa-history"></i>No decisions yet.</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(decisions)}">
+							<table class="table mb-0" id="admin-disputes-decisions-table">
+								<thead><tr><th>#</th><th>Decided</th><th>Customer</th><th>Transaction</th><th class="text-right">Amount</th><th>Status</th><th>Decided by</th><th>Note</th></tr></thead>
+								<tbody>
+									<tr th:each="d : ${decisions}" th:id="|decided-dispute-row-${d.id}|">
+										<td th:text="${d.id}"></td>
+										<td th:text="${d.resolvedDate != null} ? ${#dates.format(d.resolvedDate, 'MMM d, HH:mm')} : ''"></td>
+										<td th:text="${customerNames[d.username]}"></td>
+										<td th:text="${d.transactionDescription}"></td>
+										<td class="text-right" th:text="${@money.fmt(d.amount)}"></td>
+										<td><span class="db-pill" th:classappend="${d.status.pill}" th:id="|decided-dispute-status-${d.id}|" th:text="${d.status.label}"></span></td>
+										<td th:text="${d.resolvedBy}"></td>
+										<td class="small" th:text="${d.resolutionNote}"></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

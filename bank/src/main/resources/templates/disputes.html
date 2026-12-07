@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Transaction Disputes')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" id="disputes-page">
+				<link rel="stylesheet" th:href="@{/css/disputes.css}">
+
+				<div class="dp-header">
+					<p class="db-subtitle mt-0 mb-0">Don't recognise a charge, or were billed twice? Dispute any debit from the last
+						<span th:text="${disputeWindowDays}">120</span> days. If we find in your favour the amount is refunded to the original account.</p>
+					<button type="button" id="new-dispute-button" class="btn btn-primary" th:if="${!#lists.isEmpty(disputableTransactions)}">
+						<i class="fa fa-flag"></i> Dispute a transaction</button>
+				</div>
+
+				<div id="disputes-error-alert" class="alert alert-danger dp-alert" role="alert" th:if="${errorMsg}">
+					<i class="fa fa-exclamation-circle"></i> <span id="disputes-error-message" th:text="${@money.localize(errorMsg)}"></span>
+				</div>
+				<div id="disputes-success-alert" class="alert alert-success dp-alert" role="alert" th:if="${successMsg}">
+					<i class="fa fa-check-circle"></i> <span id="disputes-success-message" th:text="${@money.localize(successMsg)}"></span>
+				</div>
+
+				<!-- New dispute -->
+				<div class="card" id="dispute-form-card" th:classappend="${showDisputeForm == null} ? 'd-none' : ''">
+					<div class="card-header"><strong class="card-title"><i class="fa fa-flag"></i> Dispute a transaction</strong></div>
+					<div class="card-body">
+						<div class="db-empty" th:if="${#lists.isEmpty(disputableTransactions)}" id="dispute-no-transactions">
+							<i class="fa fa-check-circle-o"></i>
+							<h5>Nothing to dispute</h5>
+							<p>You have no debits in the last <span th:text="${disputeWindowDays}"></span> days that can be disputed.</p>
+						</div>
+						<form th:unless="${#lists.isEmpty(disputableTransactions)}" id="dispute-form" th:action="@{/disputes}" method="post" novalidate>
+							<div class="form-group">
+								<label for="dispute-transaction" class="form-control-label">Transaction</label>
+								<select class="form-control" id="dispute-transaction" name="transactionId" required>
+									<option value="">Choose a transaction…</option>
+									<option th:each="t : ${disputableTransactions}" th:value="${t.id}"
+											th:selected="${formTransactionId != null and formTransactionId == '' + t.id}"
+											th:text="|${#dates.format(t.transactionDate, 'MMM d, yyyy')} · ${t.description} · ${@money.fmt(t.amount.abs())} · ${t.account.name}|"></option>
+								</select>
+								<div class="invalid-feedback" id="dispute-transaction-error">Please choose a transaction.</div>
+							</div>
+							<div class="form-group">
+								<label class="form-control-label">Reason</label>
+								<div class="dp-reasons" id="dispute-reasons">
+									<label class="dp-reason" th:each="r, st : ${reasons}" th:id="|dispute-reason-option-${r.name()}|">
+										<input type="radio" name="reason" th:value="${r.name()}" th:id="|dispute-reason-${r.name()}|"
+											   th:checked="${formReason != null ? formReason == r.name() : st.first}">
+										<span th:text="${r.label}"></span>
+									</label>
+								</div>
+							</div>
+							<div class="form-group">
+								<label for="dispute-details" class="form-control-label">Details <span class="text-muted" id="dispute-details-hint">(optional)</span></label>
+								<textarea class="form-control" id="dispute-details" name="details" rows="3" maxlength="500"
+										  placeholder="Tell us what happened" th:text="${formDetails}"></textarea>
+								<small class="form-text text-muted"><span id="dispute-details-count">0</span>/500 characters</small>
+								<div class="invalid-feedback" id="dispute-details-error">Please describe the problem.</div>
+							</div>
+							<button type="submit" class="btn btn-primary" id="dispute-submit"><i class="fa fa-paper-plane"></i> Submit dispute</button>
+							<button type="button" class="btn btn-link" id="dispute-cancel">Cancel</button>
+						</form>
+					</div>
+				</div>
+
+				<!-- Disputes -->
+				<div class="card" id="disputes-list-card">
+					<div class="card-header"><strong class="card-title"><i class="fa fa-list"></i> Your disputes</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(disputes)}" id="disputes-empty">
+							<i class="fa fa-flag-o"></i>
+							<h5>No disputes</h5>
+							<p>You can also dispute a charge using the <i class="fa fa-flag-o"></i> link next to it on your checking or savings page.</p>
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(disputes)}">
+							<table class="table mb-0" id="disputes-table">
+								<thead><tr><th>#</th><th>Filed</th><th>Transaction</th><th class="text-right">Amount</th><th>Reason</th><th>Status</th><th>Resolution</th><th></th></tr></thead>
+								<tbody>
+									<tr th:each="d : ${disputes}" th:id="|dispute-${d.id}|"
+										th:classappend="${highlightDisputeId != null and highlightDisputeId == d.id} ? 'dp-highlight' : ''">
+										<td th:text="${d.id}"></td>
+										<td class="text-nowrap" th:text="${#dates.format(d.createdDate, 'MMM d, yyyy')}"></td>
+										<td>
+											<strong th:text="${d.transactionDescription}"></strong>
+											<div class="small text-muted" th:text="|${d.transactionNumber} · ${#dates.format(d.transactionDate, 'MMM d, yyyy')} · ${d.accountName}|"></div>
+										</td>
+										<td class="text-right" th:id="|dispute-${d.id}-amount|" th:text="${@money.fmt(d.amount)}"></td>
+										<td>
+											<span th:text="${d.reason.label}"></span>
+											<div class="small text-muted dp-details" th:if="${d.details}" th:text="${d.details}"></div>
+										</td>
+										<td><span class="db-pill" th:classappend="${d.status.pill}" th:id="|dispute-${d.id}-status|"
+												  th:text="${d.open} ? 'Under review' : ${d.status.label}"></span></td>
+										<td class="small">
+											<div th:if="${d.resolutionNote}" th:id="|dispute-${d.id}-note|" th:text="${d.resolutionNote}"></div>
+											<div class="text-muted" th:if="${d.refundTransactionNumber}" th:text="|Refund txn ${d.refundTransactionNumber}|"></div>
+											<div class="text-muted" th:if="${d.resolvedDate != null and d.status.name() != 'WITHDRAWN'}" th:text="${#dates.format(d.resolvedDate, 'MMM d, yyyy')}"></div>
+										</td>
+										<td class="text-right">
+											<form th:if="${d.open}" th:action="@{|/disputes/${d.id}/withdraw|}" method="post" class="dp-withdraw-form">
+												<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|dispute-${d.id}-withdraw|">Withdraw</button>
+											</form>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+	(function ($) {
+		function showError($input, $err, msg) {
+			if (msg) { $err.text(msg); $input.addClass('is-invalid'); }
+			else { $input.removeClass('is-invalid'); }
+			return !msg;
+		}
+		$(document).on('input change', '.is-invalid', function () { $(this).removeClass('is-invalid'); });
+
+		function otherSelected() { return $('input[name=reason]:checked').val() === 'OTHER'; }
+		function updateDetails() {
+			$('#dispute-details-count').text(($('#dispute-details').val() || '').length);
+			$('#dispute-details-hint').text(otherSelected() ? '(required)' : '(optional)');
+		}
+		$('#dispute-details, input[name=reason]').on('input change', updateDetails);
+		updateDetails();
+
+		$('#new-dispute-button').on('click', function () {
+			$('#dispute-form-card').removeClass('d-none');
+			$('#dispute-transaction').focus();
+		});
+		$('#dispute-cancel').on('click', function () { $('#dispute-form-card').addClass('d-none'); });
+
+		$('#dispute-form').on('submit', function (e) {
+			var ok = showError($('#dispute-transaction'), $('#dispute-transaction-error'),
+					$('#dispute-transaction').val() ? null : 'Please choose a transaction.');
+			ok = showError($('#dispute-details'), $('#dispute-details-error'),
+					otherSelected() && !$.trim($('#dispute-details').val()) ? 'Please describe the problem when the reason is "Other".' : null) && ok;
+			if (!ok) e.preventDefault();
+		});
+
+		$('.dp-withdraw-form').on('submit', function (e) {
+			if (!window.confirm('Withdraw this dispute? You can dispute the transaction again later.')) e.preventDefault();
+		});
+	})(jQuery);
+	</script>
+
+</body>
+</html>

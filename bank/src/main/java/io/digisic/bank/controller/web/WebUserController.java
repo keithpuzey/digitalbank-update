@@ -148,8 +148,7 @@ public class WebUserController extends WebCommonController {
 				
 		Users user = userService.findByUsername(principal.getName());
 		
-		sampleDataService.createIndividualSavings(user);
-		sampleDataService.createIndividualChecking(user);
+		sampleDataService.createDemoData(user);
  
 		return Constants.DIR_REDIRECT + Constants.URI_HOME;
 	}

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Bill Pay')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" id="billpay-page">
+				<link rel="stylesheet" th:href="@{/css/billpay.css}">
+
+				<p class="db-subtitle mt-0">Pay your bills from checking — once, or automatically every week, two weeks or month. Payments dated today are sent immediately.</p>
+
+				<div id="billpay-error-alert" class="alert alert-danger bp-alert" role="alert" th:if="${errorMsg}">
+					<i class="fa fa-exclamation-circle"></i> <span id="billpay-error-message" th:text="${@money.localize(errorMsg)}"></span>
+				</div>
+				<div id="billpay-success-alert" class="alert alert-success bp-alert" role="alert" th:if="${successMsg}">
+					<i class="fa fa-check-circle"></i> <span id="billpay-success-message" th:text="${@money.localize(successMsg)}"></span>
+				</div>
+
+				<!-- KPI tiles -->
+				<div class="db-grid">
+					<div class="db-stat" id="billpay-kpi-active">
+						<div class="db-stat-icon"><i class="fa fa-calendar-check-o"></i></div>
+						<div>
+							<div class="db-stat-label">Scheduled payments</div>
+							<div class="db-stat-value" id="billpay-active-count" th:text="${summary.activeCount}">0</div>
+							<div class="db-stat-sub" th:text="${#lists.size(payees) + ' payee' + (#lists.size(payees) == 1 ? '' : 's')}"></div>
+						</div>
+					</div>
+					<div class="db-stat" id="billpay-kpi-due">
+						<div class="db-stat-icon warning"><i class="fa fa-clock-o"></i></div>
+						<div>
+							<div class="db-stat-label">Due in next 30 days</div>
+							<div class="db-stat-value" id="billpay-due-30" th:text="${@money.fmt(summary.dueNext30Days)}">$0.00</div>
+							<div class="db-stat-sub">From your checking accounts</div>
+						</div>
+					</div>
+					<div class="db-stat" id="billpay-kpi-paid">
+						<div class="db-stat-icon success"><i class="fa fa-check"></i></div>
+						<div>
+							<div class="db-stat-label">Paid this month</div>
+							<div class="db-stat-value" id="billpay-paid-month" th:text="${@money.fmt(summary.paidThisMonth)}">$0.00</div>
+							<div class="db-stat-sub">Successful bill payments</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="row">
+					<!-- Make a payment -->
+					<div class="col-lg-7">
+						<div class="card" id="billpay-schedule-card">
+							<div class="card-header"><strong class="card-title"><i class="fa fa-paper-plane"></i> Pay a bill</strong></div>
+							<div class="card-body">
+								<div th:if="${#lists.isEmpty(payees)}" class="db-empty" id="billpay-no-payees">
+									<i class="fa fa-address-book-o"></i>
+									<h5>Add a payee to get started</h5>
+									<p>Add the companies you pay — your utility, internet or phone provider — then schedule payments to them.</p>
+								</div>
+								<div th:if="${!#lists.isEmpty(payees) and #lists.isEmpty(checkingAccounts)}" class="db-empty" id="billpay-no-checking">
+									<i class="fa fa-university"></i>
+									<h5>You need a checking account</h5>
+									<p>Bill payments are made from a checking account.</p>
+									<a class="btn btn-primary" id="billpay-open-checking-link" th:href="@{/account/checking-add}"><i class="fa fa-plus"></i> Open a checking account</a>
+								</div>
+								<form th:if="${!#lists.isEmpty(payees) and !#lists.isEmpty(checkingAccounts)}" id="billpay-schedule-form"
+									  th:action="@{/billpay/payments}" method="post" novalidate>
+									<div class="row">
+										<div class="col-md-6 form-group">
+											<label for="billpay-payee" class="form-control-label">Pay to</label>
+											<select class="form-control" id="billpay-payee" name="payeeId" required>
+												<option th:each="p : ${payees}" th:value="${p.id}" th:selected="${formPayeeId != null and formPayeeId == '' + p.id}"
+														th:text="|${p.name} (${p.maskedReference})|"></option>
+											</select>
+										</div>
+										<div class="col-md-6 form-group">
+											<label for="billpay-from" class="form-control-label">From checking account</label>
+											<select class="form-control" id="billpay-from" name="fromAccountId" required>
+												<option th:each="acct : ${checkingAccounts}" th:value="${acct.id}" th:attr="data-balance=${acct.currentBalance}"
+														th:selected="${formFromAccountId != null and formFromAccountId == '' + acct.id}"
+														th:text="|${acct.name} (…${#numbers.formatInteger(acct.accountNumber % 10000, 4)}) – ${@money.fmt(acct.currentBalance)}|"></option>
+											</select>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-4 form-group">
+											<label for="billpay-amount" class="form-control-label">Amount (<span th:text="${@money.symbol()}">$</span>)</label>
+											<input type="text" inputmode="decimal" class="form-control" id="billpay-amount" name="amount" required
+												   placeholder="120.00" th:value="${formAmount}">
+											<div class="invalid-feedback" id="billpay-amount-error">Enter a valid amount.</div>
+										</div>
+										<div class="col-md-4 form-group">
+											<label for="billpay-date" class="form-control-label">Payment date</label>
+											<input type="date" class="form-control" id="billpay-date" name="paymentDate" required
+												   th:min="${today}" th:max="${maxPaymentDate}" th:value="${formPaymentDate != null ? formPaymentDate : today}">
+											<div class="invalid-feedback" id="billpay-date-error">Choose a date between today and one year from now.</div>
+										</div>
+										<div class="col-md-4 form-group">
+											<label for="billpay-frequency" class="form-control-label">Frequency</label>
+											<select class="form-control" id="billpay-frequency" name="frequency">
+												<option th:each="f : ${frequencies}" th:value="${f.name()}" th:text="${f.label}"
+														th:selected="${formFrequency != null ? formFrequency == f.name() : f.name() == 'ONCE'}"></option>
+											</select>
+										</div>
+									</div>
+									<div class="form-group">
+										<label for="billpay-memo" class="form-control-label">Memo <span class="text-muted">(optional)</span></label>
+										<input type="text" class="form-control" id="billpay-memo" name="memo" maxlength="60" th:value="${formMemo}" placeholder="e.g. December bill">
+									</div>
+									<button type="submit" class="btn btn-primary" id="billpay-schedule-submit"><i class="fa fa-check"></i> <span id="billpay-submit-label">Pay now</span></button>
+								</form>
+							</div>
+						</div>
+					</div>
+
+					<!-- Payees -->
+					<div class="col-lg-5">
+						<div class="card" id="billpay-payees-card">
+							<div class="card-header d-flex justify-content-between align-items-center">
+								<strong class="card-title"><i class="fa fa-address-book-o"></i> Payees</strong>
+								<button type="button" class="btn btn-outline-primary btn-sm" id="billpay-add-payee-toggle"><i class="fa fa-plus"></i> Add payee</button>
+							</div>
+							<div class="card-body">
+								<form id="billpay-payee-form" th:action="@{/billpay/payees}" method="post" novalidate
+									  class="bp-payee-form" th:classappend="${showPayeeForm == null and !#lists.isEmpty(payees)} ? 'd-none' : ''">
+									<div class="form-group">
+										<label for="payee-name" class="form-control-label">Payee name</label>
+										<input type="text" class="form-control form-control-sm" id="payee-name" name="name" maxlength="60" required
+											   placeholder="e.g. City Power &amp; Electric" th:value="${formPayeeName}">
+										<div class="invalid-feedback" id="payee-name-error">Please enter a name (1–60 characters).</div>
+									</div>
+									<div class="form-group">
+										<label for="payee-reference" class="form-control-label">Your account number with this payee</label>
+										<input type="text" class="form-control form-control-sm" id="payee-reference" name="accountReference" maxlength="30" required
+											   placeholder="e.g. 8155-2210-0044" th:value="${formPayeeReference}">
+										<div class="invalid-feedback" id="payee-reference-error">4–30 letters, digits or dashes.</div>
+									</div>
+									<div class="form-group">
+										<label for="payee-category" class="form-control-label">Spending category</label>
+										<select class="form-control form-control-sm" id="payee-category" name="categoryCode">
+											<option th:each="c : ${categories}" th:value="${c.code}" th:text="${c.name}"
+													th:selected="${formPayeeCategory != null ? formPayeeCategory == c.code : c.code == defaultCategory}"></option>
+										</select>
+									</div>
+									<button type="submit" class="btn btn-primary btn-sm" id="payee-submit">Save payee</button>
+									<button type="button" class="btn btn-link btn-sm" id="payee-cancel" th:if="${!#lists.isEmpty(payees)}">Cancel</button>
+									<hr th:if="${!#lists.isEmpty(payees)}">
+								</form>
+
+								<ul class="bp-payee-list" id="billpay-payee-list" th:unless="${#lists.isEmpty(payees)}">
+									<li th:each="p : ${payees}" th:id="|payee-${p.id}|">
+										<div>
+											<div class="bp-payee-name" th:id="|payee-${p.id}-name|" th:text="${p.name}"></div>
+											<div class="small text-muted" th:id="|payee-${p.id}-reference|" th:text="|Account ${p.maskedReference}|"></div>
+										</div>
+										<form th:action="@{|/billpay/payees/${p.id}/delete|}" method="post" class="bp-payee-delete" th:attr="data-name=${p.name}">
+											<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|payee-${p.id}-delete|" title="Delete payee"><i class="fa fa-trash-o"></i></button>
+										</form>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Scheduled payments -->
+				<div class="card" id="billpay-schedules-card">
+					<div class="card-header"><strong class="card-title"><i class="fa fa-calendar"></i> Scheduled payments</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(schedules)}" id="billpay-schedules-empty">
+							<i class="fa fa-calendar-o"></i> No scheduled payments yet.
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(schedules)}">
+							<table class="table mb-0" id="billpay-schedules-table">
+								<thead><tr><th>Payee</th><th>From</th><th class="text-right">Amount</th><th>Frequency</th><th>Next payment</th><th>Status</th><th>Last result</th><th></th></tr></thead>
+								<tbody>
+									<tr th:each="v : ${schedules}" th:with="s=${v.payment}" th:id="|schedule-${s.id}|"
+										th:classappend="${highlightScheduleId != null and highlightScheduleId == s.id} ? 'bp-highlight' : ''">
+										<td><strong th:text="${v.payeeName}"></strong><div class="small text-muted" th:if="${s.memo}" th:text="${s.memo}"></div></td>
+										<td class="small" th:text="${v.accountLabel}"></td>
+										<td class="text-right" th:id="|schedule-${s.id}-amount|" th:text="${@money.fmt(s.amount)}"></td>
+										<td th:text="${s.frequency.label}"></td>
+										<td th:id="|schedule-${s.id}-next|" th:text="${s.nextPaymentDate != null} ? ${#temporals.format(s.nextPaymentDate, 'MMM d, yyyy')} : '—'"></td>
+										<td><span class="db-pill" th:classappend="${v.statusPill}" th:id="|schedule-${s.id}-status|" th:text="${#strings.capitalize(#strings.toLowerCase(s.status.name()))}"></span></td>
+										<td class="small text-muted" th:id="|schedule-${s.id}-result|" th:text="${s.lastResult != null} ? ${@money.localize(s.lastResult)} : ''"></td>
+										<td class="text-right">
+											<form th:if="${s.active}" th:action="@{|/billpay/payments/${s.id}/cancel|}" method="post" class="bp-cancel-form">
+												<button type="submit" class="btn btn-link btn-sm text-danger" th:id="|schedule-${s.id}-cancel|">Cancel</button>
+											</form>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+				<!-- History -->
+				<div class="card" id="billpay-history-card">
+					<div class="card-header"><strong class="card-title"><i class="fa fa-history"></i> Payment history</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(history)}" id="billpay-history-empty">
+							<i class="fa fa-history"></i> No bill payments have been made yet.
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(history)}">
+							<table class="table mb-0" id="billpay-history-table">
+								<thead><tr><th>Date</th><th>Payee</th><th class="text-right">Amount</th><th>Status</th><th>Details</th></tr></thead>
+								<tbody>
+									<tr th:each="h : ${history}" th:id="|payment-${h.id}|">
+										<td th:text="${#dates.format(h.paymentDate, 'MMM d, yyyy HH:mm')}"></td>
+										<td th:text="${h.payeeName}"></td>
+										<td class="text-right" th:text="${@money.fmt(h.amount)}"></td>
+										<td><span class="db-pill" th:classappend="${h.paid} ? 'success' : 'danger'" th:id="|payment-${h.id}-status|" th:text="${h.paid} ? 'Paid' : 'Failed'"></span></td>
+										<td class="small text-muted" th:text="${h.transactionNumber != null} ? |${h.message} · Txn ${h.transactionNumber}| : ${h.message}"></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+	(function ($) {
+		var AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
+		var fx = window.dbMoney;
+
+		function showError($input, $err, msg) {
+			if (msg) { $err.text(msg); $input.addClass('is-invalid'); }
+			else { $input.removeClass('is-invalid'); }
+			return !msg;
+		}
+		$(document).on('input change', '.is-invalid', function () { $(this).removeClass('is-invalid'); });
+
+		function updateSubmitLabel() {
+			var today = $('#billpay-date').attr('min');
+			var d = $('#billpay-date').val();
+			var once = $('#billpay-frequency').val() === 'ONCE';
+			$('#billpay-submit-label').text(d === today ? (once ? 'Pay now' : 'Pay now & repeat') : 'Schedule payment');
+		}
+		$('#billpay-date, #billpay-frequency').on('change input', updateSubmitLabel);
+		updateSubmitLabel();
+
+		$('#billpay-add-payee-toggle').on('click', function () {
+			$('#billpay-payee-form').toggleClass('d-none');
+			$('#payee-name').focus();
+		});
+		$('#payee-cancel').on('click', function () { $('#billpay-payee-form').addClass('d-none'); });
+
+		$('#billpay-payee-form').on('submit', function (e) {
+			var ok = true;
+			var name = $.trim($('#payee-name').val());
+			ok = showError($('#payee-name'), $('#payee-name-error'),
+					name.length < 1 || name.length > 60 ? 'Please enter a name (1–60 characters).' : null) && ok;
+			ok = showError($('#payee-reference'), $('#payee-reference-error'),
+					/^[A-Za-z0-9-]{4,30}$/.test($.trim($('#payee-reference').val())) ? null : '4–30 letters, digits or dashes.') && ok;
+			if (!ok) e.preventDefault();
+		});
+
+		$('#billpay-schedule-form').on('submit', function (e) {
+			var ok = true;
+			var v = $.trim($('#billpay-amount').val() || '').replace(/[,$]/g, '');
+			var msg = null;
+			if (!v) msg = 'Amount is required.';
+			else if (!AMOUNT_RE.test(v)) msg = 'Enter a valid amount with up to 2 decimal places (e.g. 25.00).';
+			else if (parseFloat(v) <= 0) msg = 'Amount must be greater than ' + fx.formatLocal(0) + '.';
+			else if (parseFloat(v) > fx.convert(25000)) msg = 'Amount cannot exceed ' + fx.format(25000) + '.';
+			ok = showError($('#billpay-amount'), $('#billpay-amount-error'), msg) && ok;
+			var d = $('#billpay-date').val();
+			ok = showError($('#billpay-date'), $('#billpay-date-error'),
+					!d || d < $('#billpay-date').attr('min') || d > $('#billpay-date').attr('max')
+						? 'Choose a date between today and one year from now.' : null) && ok;
+			if (!ok) e.preventDefault();
+		});
+
+		$('.bp-payee-delete').on('submit', function (e) {
+			if (!window.confirm('Delete the payee "' + $(this).data('name') + '"?')) e.preventDefault();
+		});
+		$('.bp-cancel-form').on('submit', function (e) {
+			if (!window.confirm('Cancel this scheduled payment? Future payments will not be made.')) e.preventDefault();
+		});
+	})(jQuery);
+	</script>
+
+</body>
+</html>

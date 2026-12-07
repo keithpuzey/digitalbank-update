@@ -1,0 +1,12 @@
+/* Bill Pay (/billpay) */
+.bp-alert { border-radius: var(--db-radius); border: none; }
+#billpay-page .card-title .fa { color: var(--db-primary); margin-right: 4px; }
+.bp-payee-list { list-style: none; margin: 0; padding: 0; }
+.bp-payee-list li {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 0; border-bottom: 1px solid var(--db-border);
+}
+.bp-payee-list li:last-child { border-bottom: none; }
+.bp-payee-name { font-weight: 600; color: var(--db-text); }
+.bp-payee-delete { margin: 0; }
+#billpay-page tr.bp-highlight td { background: var(--db-primary-soft); }

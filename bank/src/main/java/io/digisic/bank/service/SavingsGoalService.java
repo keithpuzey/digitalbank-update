@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import io.digisic.bank.model.Account;
 import io.digisic.bank.model.AccountTransaction;
 import io.digisic.bank.model.SavingsGoal;
+import io.digisic.bank.model.enums.NotificationType;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.repository.SavingsGoalRepository;
 import io.digisic.bank.util.MoneyInput;
@@ -44,6 +45,9 @@ public class SavingsGoalService implements UserDataCleanup {
 		ICONS.put("heart", "Wedding & Family");
 		ICONS.put("shield", "Emergency Fund");
 	}
+
+	@Autowired
+	private NotificationService notificationService;
 
 	@Autowired
 	private SavingsGoalRepository goalRepository;
@@ -196,6 +200,10 @@ public class SavingsGoalService implements UserDataCleanup {
 			goal.setStatus(SavingsGoal.Status.COMPLETED);
 		}
 		goal = goalRepository.save(goal);
+		if (goal.isCompleted() && !wasCompleted) {
+			notificationService.notify(user, NotificationType.GOAL, "You reached your \"" + goal.getName()
+					+ "\" savings goal of $" + money(goal.getTargetAmount()) + ". Congratulations!", "/goals");
+		}
 
 		auditService.record(AuditService.SAVINGS_GOAL, "goal:" + goal.getId(),
 				"Contributed $" + amount + " from account " + checking.getAccountNumber()

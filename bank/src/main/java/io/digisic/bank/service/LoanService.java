@@ -1,5 +1,7 @@
 package io.digisic.bank.service;
 
+import io.digisic.bank.model.enums.NotificationType;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -217,7 +219,7 @@ public class LoanService implements UserDataCleanup {
 
 		if (LoanApplication.STATUS_APPROVED.equals(app.getStatus())) fund(app, user);
 		else if (LoanApplication.STATUS_PENDING_REVIEW.equals(app.getStatus()))
-			userService.addNotification(user, "Your " + productName(app) + " application is being reviewed by an underwriter");
+			userService.addNotification(user, NotificationType.LOAN, "Your " + productName(app) + " application is being reviewed by an underwriter", "/loans");
 		return applicationRepository.save(app);
 	}
 
@@ -290,8 +292,8 @@ public class LoanService implements UserDataCleanup {
 		app.setStatus(LoanApplication.STATUS_FUNDED);
 		auditService.record(AuditService.LOAN_APPLICATION, appTarget(app),
 				"Funded " + money(app.getAmountRequested()) + " to checking " + mask(checking.getAccountNumber()));
-		userService.addNotification(applicant, "Your " + type.getName() + " of " + money(app.getAmountRequested())
-				+ " was approved and deposited to " + checking.getName());
+		userService.addNotification(applicant, NotificationType.LOAN, "Your " + type.getName() + " of " + money(app.getAmountRequested())
+				+ " was approved and deposited to " + checking.getName(), "/loans");
 	}
 
 	public List<LoanApplication> getApplications(Users user) {
@@ -349,7 +351,7 @@ public class LoanService implements UserDataCleanup {
 		auditService.record(AuditService.LOAN_APPLICATION, appTarget(app), "Declined by " + admin + noteSuffix(note));
 		Users applicant = userService.findByUsername(app.getUsername());
 		if (applicant != null)
-			userService.addNotification(applicant, "Your " + productName(app) + " application was declined after review");
+			userService.addNotification(applicant, NotificationType.LOAN, "Your " + productName(app) + " application was declined after review", "/loans");
 		return applicationRepository.save(app);
 	}
 
@@ -440,7 +442,7 @@ public class LoanService implements UserDataCleanup {
 				"Paid " + money(amount) + " from checking " + mask(from.getAccountNumber()) + "; remaining " + money(remaining)
 						+ (paidOff ? " (paid off)" : ""));
 		if (paidOff) {
-			userService.addNotification(user, "Congratulations! Your " + loan.getName() + " is paid off");
+			userService.addNotification(user, NotificationType.LOAN, "Congratulations! Your " + loan.getName() + " is paid off", "/loans");
 			return "Payment of " + money(amount) + " received. Congratulations - your " + loan.getName() + " is paid off!";
 		}
 		return "Payment of " + money(amount) + " received. Remaining balance: " + money(remaining) + ".";

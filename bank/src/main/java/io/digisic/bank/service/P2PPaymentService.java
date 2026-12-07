@@ -207,6 +207,8 @@ public class P2PPaymentService implements UserDataCleanup {
 		notification.setNotificationType(NotificationType.PAYMENT_RECEIVED);
 		notification.setTimestamp(now);
 		notification.setContent("You received " + money(draft.getAmount()) + " from " + senderDisplay);
+		notification.setLink("/payments/history");
+		notification.setRead(false);
 		notificationRepository.save(notification);
 
 		auditService.record(AuditService.P2P_TRANSFER, draft.getRecipient().getUsername(),

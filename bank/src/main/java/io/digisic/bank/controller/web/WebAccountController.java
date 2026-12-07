@@ -1,5 +1,7 @@
 package io.digisic.bank.controller.web;
 
+import io.digisic.bank.model.enums.NotificationType;
+
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.text.MessageFormat;
@@ -87,7 +89,7 @@ public class WebAccountController extends WebCommonController {
 			accountService.createNewAccount(newAccount);
 			
 			// Add notification to user
-			userService.addNotification(user, "New "+accountType+" account named "+accountName+" created");
+			userService.addNotification(user, NotificationType.NEW_ACCOUNT, "New "+accountType+" account named "+accountName+" created", "/account/checking-view");
 			
 			// Add "Flash" attribute, which survives a redirect initially and then automatically cleared (see PRG)
 			redirectAttrs.addFlashAttribute(MODEL_NEW_ACCT_CONF_MSG, MessageFormat.format(Messages.ACCT_CREATE_MSG_FORMAT, accountType, accountName));
@@ -164,7 +166,7 @@ public class WebAccountController extends WebCommonController {
 			newAccount = accountService.createNewAccount(newAccount);
 			
 			// Add notification to user
-			userService.addNotification(user, "New "+accountType+" account named "+accountName+" created");
+			userService.addNotification(user, NotificationType.NEW_ACCOUNT, "New "+accountType+" account named "+accountName+" created", "/account/savings-view");
 			
 			// Add "Flash" attribute, which survives a redirect initially and then automatically cleared (see PRG)
 			redirectAttrs.addFlashAttribute(MODEL_NEW_ACCT_CONF_MSG, MessageFormat.format(Messages.ACCT_CREATE_MSG_FORMAT, accountType, accountName));
@@ -255,7 +257,7 @@ public class WebAccountController extends WebCommonController {
 				} // end for
 			} // end if a selected switch
 
-			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, transactionList);
+			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, newestFirst(transactionList));
 		} // end if account list
 		else {
 			model.addAttribute(MODEL_ATT_ACCT_NONE, true);
@@ -314,7 +316,7 @@ public class WebAccountController extends WebCommonController {
 				} // end for
 			} // end if a selected switch
 
-			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, transactionList);
+			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, newestFirst(transactionList));
 		} // end if account list
 		else {
 			model.addAttribute(MODEL_ATT_ACCT_NONE, true);
@@ -636,5 +638,15 @@ public class WebAccountController extends WebCommonController {
 			if (a.getId() != null && a.getId() == selectId) return a;
 		}
 		return accountList.isEmpty() ? null : accountList.get(0);
+	}
+
+	/* Newest transactions first, so new activity is on the first page of the table. */
+	private static List<AccountTransaction> newestFirst(List<AccountTransaction> transactions) {
+		List<AccountTransaction> sorted = new ArrayList<>(transactions == null ? List.of() : transactions);
+		sorted.sort(java.util.Comparator.comparing(AccountTransaction::getTransactionDate,
+						java.util.Comparator.nullsLast(java.util.Comparator.<java.util.Date>reverseOrder()))
+				.thenComparing(AccountTransaction::getTransactionNumber,
+						java.util.Comparator.nullsLast(java.util.Comparator.<Long>reverseOrder())));
+		return sorted;
 	}
 }

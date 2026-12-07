@@ -34,6 +34,33 @@ public class Notification {
 	@ManyToOne (fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
     private Users users;
+
+	/* Null for notifications created before read tracking existed; treated as unread. */
+	@Column(name = "is_read")
+	private Boolean read;
+
+	/* Optional in-app path (relative to the context path) the notification opens, e.g. "/billpay". */
+	@Column(name = "link", length = 200)
+	private String link;
+
+	public boolean isRead() {
+		return Boolean.TRUE.equals(read);
+	}
+	public void setRead(boolean read) {
+		this.read = read;
+	}
+
+	public String getLink() {
+		return link;
+	}
+	public void setLink(String link) {
+		this.link = link;
+	}
+
+	/* Type with a fallback so old rows without a type still render. */
+	public NotificationType getDisplayType() {
+		return notificationType == null ? NotificationType.ALERT : notificationType;
+	}
 	
 	public Users getUsers() {
 		return users;

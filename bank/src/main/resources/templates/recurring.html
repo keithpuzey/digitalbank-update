@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Recurring Charges')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" id="recurring-page">
+				<link rel="stylesheet" th:href="@{/css/recurring.css}">
+
+				<p class="db-subtitle mt-0">Subscriptions and repeating bills we found in the last <span th:text="${lookbackMonths}">12</span> months of your checking and savings activity —
+					the same merchant charging a similar amount every week, two weeks, month or quarter.</p>
+
+				<!-- KPI tiles -->
+				<div class="db-grid">
+					<div class="db-stat" id="recurring-kpi-count">
+						<div class="db-stat-icon"><i class="fa fa-refresh"></i></div>
+						<div>
+							<div class="db-stat-label">Active recurring charges</div>
+							<div class="db-stat-value" id="recurring-active-count" th:text="${summary.activeCount}">0</div>
+							<div class="db-stat-sub" th:text="${#lists.size(summary.charges) - summary.activeCount} + ' no longer charging'"></div>
+						</div>
+					</div>
+					<div class="db-stat" id="recurring-kpi-monthly">
+						<div class="db-stat-icon warning"><i class="fa fa-calendar"></i></div>
+						<div>
+							<div class="db-stat-label">Per month</div>
+							<div class="db-stat-value" id="recurring-monthly-total" th:text="${@money.fmt(summary.monthlyTotal)}">$0.00</div>
+							<div class="db-stat-sub" th:text="${@money.fmt(summary.annualTotal)} + ' per year'"></div>
+						</div>
+					</div>
+					<div class="db-stat" id="recurring-kpi-increases">
+						<div class="db-stat-icon" th:classappend="${summary.priceIncreaseCount > 0} ? 'danger' : 'success'"><i class="fa fa-line-chart"></i></div>
+						<div>
+							<div class="db-stat-label">Price increases</div>
+							<div class="db-stat-value" id="recurring-increase-count" th:text="${summary.priceIncreaseCount}">0</div>
+							<div class="db-stat-sub">Latest charge higher than the one before</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="card" id="recurring-list-card">
+					<div class="card-header"><strong class="card-title"><i class="fa fa-refresh"></i> Detected recurring charges</strong></div>
+					<div class="card-body p-0">
+						<div class="db-empty" th:if="${#lists.isEmpty(summary.charges)}" id="recurring-empty">
+							<i class="fa fa-search"></i>
+							<h5>No recurring charges found</h5>
+							<p>A charge shows up here once the same merchant has billed you at least three times at a regular interval.</p>
+						</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(summary.charges)}">
+							<table class="table mb-0" id="recurring-table">
+								<thead><tr><th>Merchant</th><th>Frequency</th><th class="text-right">Last charge</th><th class="text-right">Per year</th><th>Last charged</th><th>Next expected</th><th>Status</th><th></th></tr></thead>
+								<tbody>
+									<tr th:each="c, st : ${summary.charges}" th:id="|recurring-${st.index}|" th:classappend="${c.active} ? '' : 'rc-inactive'">
+										<td>
+											<strong th:id="|recurring-${st.index}-name|" th:text="${c.name}"></strong>
+											<div class="small text-muted" th:text="|${c.categoryName != null ? c.categoryName : 'Uncategorized'} · ${c.accountName} · ${c.occurrences} charges since ${#temporals.format(c.firstDate, 'MMM yyyy')}|"></div>
+										</td>
+										<td th:id="|recurring-${st.index}-frequency|" th:text="${c.frequency.label}"></td>
+										<td class="text-right">
+											<span th:id="|recurring-${st.index}-amount|" th:text="${@money.fmt(c.lastAmount)}"></span>
+											<div class="small rc-change" th:if="${c.priceIncreased}" th:id="|recurring-${st.index}-increase|">
+												<i class="fa fa-arrow-up"></i> <span th:text="${@money.fmt(c.priceChange)}"></span></div>
+											<div class="small rc-change down" th:if="${c.priceDecreased}" th:id="|recurring-${st.index}-decrease|">
+												<i class="fa fa-arrow-down"></i> <span th:text="${@money.fmt(c.priceChange.abs())}"></span></div>
+										</td>
+										<td class="text-right" th:id="|recurring-${st.index}-annual|" th:text="${@money.fmt(c.annualCost)}"></td>
+										<td class="text-nowrap" th:text="${#temporals.format(c.lastDate, 'MMM d, yyyy')}"></td>
+										<td class="text-nowrap" th:id="|recurring-${st.index}-next|"
+											th:text="${c.active} ? ${#temporals.format(c.nextExpectedDate, 'MMM d, yyyy')} : '—'"></td>
+										<td>
+											<span class="db-pill" th:if="${c.active and c.priceIncreased}" th:classappend="'danger'" th:id="|recurring-${st.index}-status|">Price increased</span>
+											<span class="db-pill info" th:if="${c.active and !c.priceIncreased}" th:id="|recurring-${st.index}-status|">Active</span>
+											<span class="db-pill" th:unless="${c.active}" th:id="|recurring-${st.index}-status|">Stopped</span>
+										</td>
+										<td class="text-right text-nowrap">
+											<a class="btn btn-link btn-sm" th:if="${c.active}" th:href="@{/disputes(transactionId=${c.lastTransactionId})}" th:id="|recurring-${st.index}-dispute|"
+											   title="Dispute the most recent charge"><i class="fa fa-flag-o"></i> Dispute last charge</a>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+</body>
+</html>

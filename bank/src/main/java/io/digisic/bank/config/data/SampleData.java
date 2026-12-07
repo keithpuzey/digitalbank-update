@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.digisic.bank.model.security.Users;
-import io.digisic.bank.repository.AccountRepository;
 import io.digisic.bank.service.SampleDataService;
 import io.digisic.bank.service.UserService;
 
@@ -25,15 +24,11 @@ public class SampleData implements CommandLineRunner, Ordered {
     @Autowired
     private SampleDataService sampleDataService;
 
-    @Autowired
-    private AccountRepository accountRepository;
-
     @Override
     public int getOrder() {
         return 1;
     }
-   		
-    
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -41,9 +36,6 @@ public class SampleData implements CommandLineRunner, Ordered {
         LOG.info("*********************************");
         LOG.info("***** Checking Sample Data ******");
 
-        // -------------------------------------------------
-        // 1. Ensure Users Exist (FK parents)
-        // -------------------------------------------------
         Users owner;
         Users coowner;
 
@@ -61,24 +53,8 @@ public class SampleData implements CommandLineRunner, Ordered {
             coowner = userService.findByUsername(SampleDataService.SMPL_FEMALE_EMAIL);
         }
 
-        // -------------------------------------------------
-        // 2. Create Accounts ONLY if none exist
-        // -------------------------------------------------
-        if (accountRepository.count() == 0) {
-
-            LOG.info("** Initializing Sample Accounts...");
-
-            sampleDataService.createIndividualSavings(owner);
-            sampleDataService.createIndividualSavings(coowner);
-            sampleDataService.createIndividualChecking(coowner);
-            sampleDataService.createJointSavings(owner, coowner);
-            sampleDataService.createJointChecking(owner, coowner);
-
-            LOG.info("** Sample Data Load Complete.");
-
-        } else {
-            LOG.info("** Accounts already exist. Skipping to prevent FK / unique key conflicts.");
-        }
+        // Each step only adds what is missing, so existing databases are upgraded without duplicates.
+        sampleDataService.seedSampleData(owner, coowner);
 
         LOG.info("*********************************");
     }

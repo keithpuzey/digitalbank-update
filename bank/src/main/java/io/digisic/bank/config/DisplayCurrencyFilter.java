@@ -39,6 +39,7 @@ public class DisplayCurrencyFilter extends OncePerRequestFilter {
         AMOUNT_FIELDS.put(Pattern.compile("/goals"), Set.of("targetAmount"));
         AMOUNT_FIELDS.put(Pattern.compile("/goals/\\d+/(contribute|withdraw)"), Set.of("amount"));
         AMOUNT_FIELDS.put(Pattern.compile("/budgets"), Set.of("monthlyLimit"));
+        AMOUNT_FIELDS.put(Pattern.compile("/billpay/payments"), Set.of("amount"));
         AMOUNT_FIELDS.put(Pattern.compile("/cards/\\d+/limits"), Set.of("dailySpendLimit", "dailyAtmLimit"));
         AMOUNT_FIELDS.put(Pattern.compile("/loans/apply"), Set.of("amount", "annualIncome", "monthlyDebts"));
         AMOUNT_FIELDS.put(Pattern.compile("/loans/\\d+/pay"), Set.of("amount"));

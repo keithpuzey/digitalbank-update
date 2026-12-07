@@ -50,6 +50,8 @@ public class AuditService {
 	public static final String LOAN_PAYMENT      = "LOAN_PAYMENT";
 	public static final String SAVINGS_GOAL      = "SAVINGS_GOAL";
 	public static final String BUDGET            = "BUDGET";
+	public static final String BILL_PAY          = "BILL_PAY";
+	public static final String DISPUTE           = "TRANSACTION_DISPUTE";
 	public static final String STATEMENT_EXPORT  = "STATEMENT_EXPORT";
 	public static final String CURRENCY_PREFERENCE = "CURRENCY_PREFERENCE";
 	public static final String ADMIN_FX_RATE     = "ADMIN_FX_RATE";

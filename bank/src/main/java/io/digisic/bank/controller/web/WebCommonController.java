@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.service.CreditCardService;
 import io.digisic.bank.service.ObpService;
+import io.digisic.bank.service.NotificationService;
 import io.digisic.bank.service.UserService;
 import io.digisic.bank.util.Constants;
 import io.digisic.bank.util.Patterns;
@@ -29,6 +30,9 @@ abstract class WebCommonController {
 	
 	@Autowired
 	private UserService userService;
+
+	@Autowired
+	private NotificationService notificationService;
 	
 	@Autowired
 	private CreditCardService ccService;
@@ -39,6 +43,7 @@ abstract class WebCommonController {
 	// private model attribute constants
 	private static final String MODEL_ATT_FIRST_NAME 			= "firstName";
 	private static final String MODEL_ATT_NOTIFICATIONS 		= "notifications";
+	private static final String MODEL_ATT_UNREAD_NOTIFICATIONS	= "unreadNotificationCount";
 	private static final String MODEL_ATT_AVATAR				= "avatar";
 	private static final String MODEL_ATT_APP_VERSION			= "appVersion";
 	private static final String MODEL_ATT_APP_NAME				= "appName";
@@ -141,8 +146,9 @@ abstract class WebCommonController {
 		// Add name for Welcome header
 		model.addAttribute(MODEL_ATT_FIRST_NAME, user.getUserProfile().getFirstName());
 		
-		// Add user's notifications for header
-		model.addAttribute(MODEL_ATT_NOTIFICATIONS, user.getNotifications());
+		// Header bell: latest notifications and the unread badge count
+		model.addAttribute(MODEL_ATT_NOTIFICATIONS, notificationService.recent(user));
+		model.addAttribute(MODEL_ATT_UNREAD_NOTIFICATIONS, notificationService.unreadCount(user));
 						
 		// Use the user's own avatar if set, otherwise choose male or female default
 		if (user.getUserProfile().getAvatar() != null && !user.getUserProfile().getAvatar().isBlank()) {

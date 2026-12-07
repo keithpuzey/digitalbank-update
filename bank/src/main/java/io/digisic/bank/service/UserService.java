@@ -70,6 +70,9 @@ public class UserService {
 	private SampleDataService sampleDataService;
 
 	@Autowired
+	private NotificationService notificationService;
+
+	@Autowired
 	private AccountService accountService;
 
 	@Autowired
@@ -340,20 +343,11 @@ public class UserService {
 	
 	
 	public void addNotification(Users user, String content) {
-		
-		Notification notif = new Notification();
-		
-		notif.setUsers(user);
-		notif.setContent(content);
-		notif.setTimestamp(new Date());
-		notif.setNotificationType(NotificationType.NEW_ACCOUNT);
-		
-		List<Notification> notifications = user.getNotifications();
-		notifications.add(notif);
-		user.setNotifications(notifications);
-		
-		userRepository.save(user);
-		
+		addNotification(user, NotificationType.NEW_ACCOUNT, content, null);
+	}
+
+	public void addNotification(Users user, NotificationType type, String content, String link) {
+		notificationService.notify(user, type, content, link);
 	}
 	
 	/*

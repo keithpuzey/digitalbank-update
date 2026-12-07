@@ -39,7 +39,8 @@ public class AdminController extends WebCommonController {
             AuditService.ADMIN_UNLOCK_USER, AuditService.ADMIN_RESET_PASS, AuditService.ADMIN_ROLE_CHANGE,
             AuditService.ADMIN_FEATURE, AuditService.FEATURE_TOGGLE, AuditService.P2P_TRANSFER,
             AuditService.CARD_CONTROL, AuditService.LOAN_APPLICATION, AuditService.LOAN_PAYMENT,
-            AuditService.SAVINGS_GOAL, AuditService.BUDGET, AuditService.STATEMENT_EXPORT,
+            AuditService.SAVINGS_GOAL, AuditService.BUDGET, AuditService.BILL_PAY, AuditService.DISPUTE,
+            AuditService.STATEMENT_EXPORT,
             AuditService.CURRENCY_PREFERENCE, AuditService.ADMIN_FX_RATE);
 
     @Autowired private AdminService adminService;

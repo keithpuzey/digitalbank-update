@@ -25,6 +25,7 @@
                     <li><a id="admin-customers-menu-item" th:href="@{/admin/customers}"><i class="menu-icon fa fa-users"></i>Customers</a></li>
                     <li><a id="admin-transactions-menu-item" th:href="@{/admin/transactions}"><i class="menu-icon fa fa-exchange"></i>Transaction Monitor</a></li>
                     <li><a id="admin-loans-menu-item" th:href="@{/admin/loans}"><i class="menu-icon fa fa-gavel"></i>Loan Reviews</a></li>
+                    <li><a id="admin-disputes-menu-item" th:href="@{/admin/disputes}"><i class="menu-icon fa fa-flag"></i>Dispute Reviews</a></li>
                     <li><a id="admin-audit-menu-item" th:href="@{/admin/audit}"><i class="menu-icon fa fa-shield"></i>Audit Log</a></li>
                     <li><a id="admin-features-menu-item" th:href="@{/admin/features}"><i class="menu-icon fa fa-toggle-on"></i>Feature Flags</a></li>
                     <li><a id="admin-currencies-menu-item" th:href="@{/admin/currencies}"><i class="menu-icon fa fa-globe"></i>Exchange Rates</a></li>
@@ -90,10 +91,13 @@
 
                     <li><a id="send-money-menu-item" th:href="@{/payments/send}"><i class="menu-icon fa fa-paper-plane"></i>Send Money</a></li>
                     <li><a id="payment-history-menu-item" th:href="@{/payments/history}"><i class="menu-icon fa fa-history"></i>Payment History</a></li>
+                    <li><a id="bill-pay-menu-item" th:href="@{/billpay}"><i class="menu-icon fa fa-calendar-check-o"></i>Bill Pay</a></li>
+                    <li><a id="disputes-menu-item" th:href="@{/disputes}"><i class="menu-icon fa fa-flag-o"></i>Disputes</a></li>
 
                     <h3 class="menu-title">Plan &amp; Save</h3>
                     <li><a id="savings-goals-menu-item" th:href="@{/goals}"><i class="menu-icon fa fa-bullseye"></i>Savings Goals</a></li>
                     <li><a id="budgets-menu-item" th:href="@{/budgets}"><i class="menu-icon fa fa-pie-chart"></i>Budgets &amp; Insights</a></li>
+                    <li><a id="recurring-menu-item" th:href="@{/recurring}"><i class="menu-icon fa fa-refresh"></i>Recurring Charges</a></li>
                     <li><a id="statements-menu-item" th:href="@{/statements}"><i class="menu-icon fa fa-file-text-o"></i>Statements</a></li>
 
                     <h3 class="menu-title">Cards &amp; Loans</h3>
@@ -130,48 +134,50 @@
                             	</form>
                         	</div>
 						
-                        <div class="dropdown for-notification">
-                          <button class="btn btn-secondary dropdown-toggle" type="button" id="notification" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="fa fa-bell"></i>
-                            
-                            <span class="count bg-danger" th:text="${#lists.size(notifications)}">[Num Notifications]</span>
-                            <!--<span class="count bg-danger" th:text="${notificationCount}">[Num Notifications]</span>-->
-                            <!--<span class="count bg-danger">1</span>-->
-                            
+                        <div class="dropdown for-notification db-notify" id="notification-menu"
+                             th:with="unread=${unreadNotificationCount ?: 0}" th:attr="data-unread=${unread}">
+                          <button class="btn btn-secondary dropdown-toggle db-notify-toggle" type="button" id="notification"
+                                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                  th:attr="aria-label=${unread > 0} ? |Notifications, ${unread} unread| : 'Notifications'">
+                            <i class="fa fa-bell-o"></i>
+                            <span class="db-notify-badge" id="notification-count" th:if="${unread > 0}"
+                                  th:text="${unread > 9} ? '9+' : ${unread}">0</span>
                           </button>
-                          <div class="dropdown-menu" aria-labelledby="notification">
-                            
-                            <p style="width: max-content">You have <span th:text="${#lists.size(notifications)}">[Num Notifications]</span> Notification[s]</p>
-                            
-                            <a class="dropdown-item media" th:each="notification : ${notifications}" href="#">
-                                <i class="fa fa-warning"></i>
-                                <p th:text="${notification.content}">[Msg Content]</p>
+                          <div class="dropdown-menu db-notify-panel" aria-labelledby="notification" id="notification-panel">
+                            <div class="db-notify-head">
+                              <div>
+                                <div class="db-notify-title">Notifications</div>
+                                <div class="db-notify-sub" id="notification-summary"
+                                     th:text="${unread > 0} ? |${unread} unread| : 'You\'re all caught up'">You're all caught up</div>
+                              </div>
+                              <button type="button" class="db-notify-link" id="notification-mark-all"
+                                      th:if="${unread > 0}" th:attr="data-url=@{/notifications/read-all}">Mark all as read</button>
+                            </div>
+
+                            <div class="db-notify-list" id="notification-list">
+                              <div class="db-notify-empty" id="notification-empty" th:if="${#lists.isEmpty(notifications)}">
+                                <i class="fa fa-bell-slash-o"></i>
+                                <div>No notifications yet</div>
+                                <small>We'll let you know about payments, bills, loans and disputes here.</small>
+                              </div>
+                              <a th:each="n : ${notifications}" class="db-notify-item" th:classappend="${n.read} ? '' : 'unread'"
+                                 th:id="|notification-item-${n.id}|" th:href="@{/notifications/{id}/open(id=${n.id})}">
+                                <span class="db-notify-icon" th:classappend="${n.displayType.tone}"><i class="fa" th:classappend="${n.displayType.icon}"></i></span>
+                                <span class="db-notify-body">
+                                  <span class="db-notify-text" th:text="${@money.localize(n.content)}">[Msg Content]</span>
+                                  <span class="db-notify-meta">
+                                    <span th:text="${n.displayType.label}"></span> ·
+                                    <span th:text="${@notificationService.ago(n.timestamp)}" th:title="${#dates.format(n.timestamp, 'MMM d, yyyy HH:mm')}"></span>
+                                  </span>
+                                </span>
+                                <span class="db-notify-dot" th:unless="${n.read}" title="Unread"></span>
+                              </a>
+                            </div>
+
+                            <a class="db-notify-foot" id="notification-view-all" th:href="@{/notifications}">
+                              View all notifications <i class="fa fa-angle-right"></i>
                             </a>
-                            <!-- <a class="dropdown-item media" href="#">
-                                <i class="fa fa-warning"></i>
-                                <p>Schedule Maintenance this weekend.</p>
-                            </a> -->
-                            
                           </div>
-                        </div>
-
-                        <div class="dropdown for-message">
-                          <button class="btn btn-secondary dropdown-toggle" type="button"
-                                id="message"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="ti-email"></i>
-                            <span class="count bg-primary">0</span>
-                          </button>
-                       
-
-                          <div class="dropdown-menu" aria-labelledby="message">
-                            <p style="width: max-content">You have 0 Unread Mail[s]</p>
-                            <!-- <a class="dropdown-item media" href="#">
-                                <i class="fa fa-warning"></i>
-                            </a> -->
-                          </div>
-                          
-                          
                         </div>
                     </div>
                 </div>
@@ -246,6 +252,7 @@
 		    	<!--  About Modal End -->
             </div>
             <script th:src="@{/js/features.js}"></script>
+            <script th:src="@{/js/notifications.js}"></script>
             <script th:inline="javascript">
                 /* Display-currency helper for page scripts: amounts in the page are USD; format converts them. */
                 window.dbMoney = {

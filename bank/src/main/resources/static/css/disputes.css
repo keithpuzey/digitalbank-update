@@ -1,0 +1,17 @@
+/* Transaction disputes (/disputes, /admin/disputes) */
+.dp-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.dp-alert { border-radius: var(--db-radius); border: none; }
+#disputes-page .card-title .fa { color: var(--db-primary); margin-right: 4px; }
+.dp-reasons { display: flex; flex-wrap: wrap; gap: 8px; }
+.dp-reason {
+    display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; cursor: pointer;
+    border: 1px solid var(--db-border); border-radius: 10px; background: #fff; font-size: 13px;
+}
+.dp-reason:hover { border-color: var(--db-primary); }
+.dp-reason input { margin: 0; }
+.dp-details { max-width: 280px; white-space: pre-wrap; }
+#disputes-page tr.dp-highlight td { background: var(--db-primary-soft); }
+
+/* "Dispute" link in account transaction tables */
+.dp-txn-link { margin-left: 6px; font-size: 12px; color: var(--db-muted); white-space: nowrap; }
+.dp-txn-link:hover { color: var(--db-danger); text-decoration: none; }

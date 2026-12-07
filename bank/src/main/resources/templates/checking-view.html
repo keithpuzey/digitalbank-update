@@ -102,6 +102,7 @@
 	                        <span class="text-muted" th:if="${selectedAccount != null}" th:text="${selectedAccount.name}"></span>
 	                    </div>
 	                    <div class="card-body">
+	                        <link rel="stylesheet" th:href="@{/css/disputes.css}">
 	                        <table id="transactionTable" class="table">
 	                            <thead>
 	                              <tr>
@@ -123,6 +124,9 @@
 	                                          th:attr="data-event-ms=${trans.transactionDate?.time}"><span class="new-badge"
 	                                            th:if="${@featureFlags.isRecent('new-deposit-badge', trans.transactionDate)}"
 	                                            th:attr="data-remaining-ms=${@featureFlags.remainingMs('new-deposit-badge', trans.transactionDate)}"></span></span>
+	                                    <a class="dp-txn-link" th:if="${@disputeService.isEligible(trans)}"
+	                                       th:href="@{/disputes(transactionId=${trans.id})}" th:id="|dispute-txn-${trans.id}|"
+	                                       title="Dispute this transaction"><i class="fa fa-flag-o"></i> Dispute</a>
 	                                </td>
 	                                <td class="text-right bk-txn-amount" th:classappend="${trans.amount < 0} ? 'db-amount-neg' : 'db-amount-pos'"
 	                                    th:attr="data-order=${trans.amount}"

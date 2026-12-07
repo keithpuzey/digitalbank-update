@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{common/sections :: header-css}"/>
+
+<body>
+
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+
+	<div id="right-panel" class="right-panel">
+
+		<header th:replace="~{common/menus :: rp-header}"/>
+
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Notifications')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn" id="notifications-page">
+				<link rel="stylesheet" th:href="@{/css/notifications.css}">
+
+				<div id="notifications-success-alert" class="alert alert-success nt-alert" role="alert" th:if="${successMsg}">
+					<i class="fa fa-check-circle"></i> <span id="notifications-success-message" th:text="${successMsg}"></span>
+				</div>
+
+				<div class="nt-toolbar">
+					<div class="nt-tabs" role="tablist">
+						<a class="nt-tab" id="notifications-filter-all" th:href="@{/notifications}"
+						   th:classappend="${filter == 'all'} ? 'active'">All <span class="nt-tab-count" th:text="${totalCount}">0</span></a>
+						<a class="nt-tab" id="notifications-filter-unread" th:href="@{/notifications(filter='unread')}"
+						   th:classappend="${filter == 'unread'} ? 'active'">Unread <span class="nt-tab-count" th:text="${unreadNotificationCount}">0</span></a>
+					</div>
+					<div class="nt-actions">
+						<form th:action="@{/notifications/read-all}" method="post" th:if="${unreadNotificationCount > 0}">
+							<button type="submit" class="btn btn-outline-primary btn-sm" id="notifications-mark-all"><i class="fa fa-check"></i> Mark all as read</button>
+						</form>
+						<form th:action="@{/notifications/clear-read}" method="post" th:if="${readCount > 0}" id="notifications-clear-form">
+							<button type="submit" class="btn btn-link btn-sm text-danger" id="notifications-clear-read"><i class="fa fa-trash-o"></i> Clear read</button>
+						</form>
+					</div>
+				</div>
+
+				<!-- Empty states -->
+				<div class="card" th:if="${#maps.isEmpty(groups)}" id="notifications-empty">
+					<div class="card-body db-empty">
+						<i class="fa" th:classappend="${filter == 'unread'} ? 'fa-check-circle-o' : 'fa-bell-slash-o'"></i>
+						<h5 th:text="${filter == 'unread'} ? 'You\'re all caught up' : 'No notifications yet'">No notifications yet</h5>
+						<p th:if="${filter == 'unread'}">There are no unread notifications. <a th:href="@{/notifications}" id="notifications-show-all">Show all</a></p>
+						<p th:unless="${filter == 'unread'}">We'll let you know here when money arrives, bills are paid, loans are decided or disputes are resolved.</p>
+					</div>
+				</div>
+
+				<!-- Grouped list -->
+				<div th:each="g : ${groups}" class="nt-group">
+					<div class="nt-group-label" th:text="${g.key}">Today</div>
+					<div class="card nt-card">
+						<div th:each="n : ${g.value}" class="nt-item" th:classappend="${n.read} ? '' : 'unread'" th:id="|notification-${n.id}|">
+							<span class="db-notify-icon" th:classappend="${n.displayType.tone}"><i class="fa" th:classappend="${n.displayType.icon}"></i></span>
+							<div class="nt-body">
+								<div class="nt-text" th:id="|notification-${n.id}-text|" th:text="${@money.localize(n.content)}"></div>
+								<div class="nt-meta">
+									<span class="nt-type" th:text="${n.displayType.label}"></span>
+									<span th:text="${@notificationService.ago(n.timestamp)}" th:title="${#dates.format(n.timestamp, 'MMM d, yyyy HH:mm')}"></span>
+									<span class="nt-unread-pill" th:unless="${n.read}" th:id="|notification-${n.id}-unread|">New</span>
+								</div>
+							</div>
+							<div class="nt-item-actions">
+								<a class="btn btn-sm btn-primary" th:if="${n.link != null}" th:href="@{/notifications/{id}/open(id=${n.id})}"
+								   th:id="|notification-${n.id}-open|">View <i class="fa fa-angle-right"></i></a>
+								<form th:action="@{/notifications/{id}/read(id=${n.id})}" method="post">
+									<input type="hidden" name="read" th:value="${!n.read}">
+									<input type="hidden" name="filter" th:value="${filter}">
+									<button type="submit" class="btn btn-sm btn-light" th:id="|notification-${n.id}-toggle-read|"
+											th:title="${n.read} ? 'Mark as unread' : 'Mark as read'" th:attr="aria-label=${n.read} ? 'Mark as unread' : 'Mark as read'">
+										<i class="fa" th:classappend="${n.read} ? 'fa-envelope-o' : 'fa-envelope-open-o'"></i>
+									</button>
+								</form>
+								<form th:action="@{/notifications/{id}/delete(id=${n.id})}" method="post">
+									<input type="hidden" name="filter" th:value="${filter}">
+									<button type="submit" class="btn btn-sm btn-light nt-delete" th:id="|notification-${n.id}-delete|" title="Delete" aria-label="Delete notification">
+										<i class="fa fa-trash-o"></i>
+									</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+
+	<script>
+	(function ($) {
+		$('#notifications-clear-form').on('submit', function (e) {
+			if (!window.confirm('Delete all read notifications? This cannot be undone.')) e.preventDefault();
+		});
+	})(jQuery);
+	</script>
+
+</body>
+</html>
