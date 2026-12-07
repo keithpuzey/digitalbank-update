@@ -27,3 +27,7 @@
 .admin-feed li:last-child { border-bottom: none; }
 .admin-feed .meta { color: var(--db-muted); font-size: 12px; }
 .toggle-btn { min-width: 64px; }
+
+/* Audit log channel cell */
+.audit-channel .db-pill { white-space: nowrap; }
+.audit-channel .small { max-width: 220px; overflow-wrap: anywhere; }

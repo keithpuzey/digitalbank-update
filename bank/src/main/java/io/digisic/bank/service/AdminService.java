@@ -235,6 +235,13 @@ public class AdminService {
 
 		m.put("logins24h", auditService.countSince(AuditService.LOGIN_SUCCESS, dayAgo));
 		m.put("failedLogins24h", auditService.countSince(AuditService.LOGIN_FAILURE, dayAgo));
+		Map<String, Long> loginsByChannel = new java.util.LinkedHashMap<>();
+		for (io.digisic.bank.model.AuditChannel c : new io.digisic.bank.model.AuditChannel[] {
+				io.digisic.bank.model.AuditChannel.WEB, io.digisic.bank.model.AuditChannel.ANDROID,
+				io.digisic.bank.model.AuditChannel.IOS, io.digisic.bank.model.AuditChannel.API }) {
+			loginsByChannel.put(c.getLabel(), auditService.countSince(AuditService.LOGIN_SUCCESS, c, dayAgo));
+		}
+		m.put("logins24hByChannel", loginsByChannel);
 		m.put("recentAudit", auditService.search(null, null, null, 0, 8).getContent());
 		m.putAll(dailyVolume(14));
 		return m;

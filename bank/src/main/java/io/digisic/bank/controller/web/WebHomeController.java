@@ -171,6 +171,8 @@ public class WebHomeController extends WebCommonController {
 		LOG.debug("Registering new User: " + newUser);
     
 		userService.createUser(newUser, Role.ROLE_USER);
+		// API role lets web sign-ups also use the mobile app
+		userService.addRole(newUser, Role.ROLE_API);
 		model.addAttribute(MODEL_ATT_USER, newUser);
 		model.addAttribute(MODEL_ATT_SUCCESS_MSG, Messages.USER_REGIST_SUCC);
    

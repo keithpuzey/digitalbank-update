@@ -58,7 +58,10 @@
 						<div class="db-stat-icon" th:classappend="${failedLogins24h > 0} ? 'danger' : 'success'"><i class="fa fa-sign-in"></i></div>
 						<div><div class="db-stat-label">Sign-ins (24h)</div>
 							<div class="db-stat-value" id="stat-logins" th:text="${logins24h}">0</div>
-							<div class="db-stat-sub"><span id="stat-failed-logins" th:text="${failedLogins24h}">0</span> failed attempts</div></div>
+							<div class="db-stat-sub"><span id="stat-failed-logins" th:text="${failedLogins24h}">0</span> failed attempts</div>
+							<div class="db-stat-sub" id="stat-logins-by-channel">
+								<th:block th:each="c, st : ${logins24hByChannel}"><span th:id="|stat-logins-${#strings.toLowerCase(#strings.replace(c.key, ' ', '-'))}|" th:text="|${c.key} ${c.value}|"></span><span th:unless="${st.last}"> · </span></th:block>
+							</div></div>
 					</div>
 				</div>
 
@@ -103,7 +106,8 @@
 									<li th:each="e : ${recentAudit}">
 										<div>
 											<span class="db-pill" th:classappend="${e.success} ? 'info' : 'danger'" th:text="${e.action}"></span>
-											<div class="meta" th:text="${e.actor} + (${e.target} != null ? ' → ' + ${e.target} : '')"></div>
+											<div class="meta"><i class="fa" th:if="${e.channelInfo != null}" th:classappend="${e.channelInfo.icon}" th:title="${e.channelInfo.label}"></i>
+												<span th:text="${e.actor} + (${e.target} != null ? ' → ' + ${e.target} : '')"></span></div>
 										</div>
 										<span class="meta" th:text="${#dates.format(e.timestamp, 'MMM d, HH:mm')}"></span>
 									</li>

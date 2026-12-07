@@ -1,5 +1,11 @@
 package io.digisic.bank.service;
 
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import io.digisic.bank.model.AuditChannel;
+import io.digisic.bank.util.ClientChannel;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -63,14 +69,21 @@ public class AuditService {
 	private GeoLocationService geoLocation;
 
 	/** Records an event performed by the currently authenticated user. */
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void record(String action, String target, String details) {
 		record(currentActor(), action, target, details, true);
 	}
 
+	/* Own transaction, so failures are still audited when the caller's transaction rolls back. */
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void record(String actor, String action, String target, String details, boolean success) {
 		try {
 			AuditEvent event = new AuditEvent(actor, action, target, details, success);
-			String ip = geoLocation.clientIp(currentRequest());
+			HttpServletRequest request = currentRequest();
+			ClientChannel.Result channel = ClientChannel.detect(request);
+			event.setChannel(channel.channel().name());
+			event.setClient(channel.client());
+			String ip = geoLocation.clientIp(request);
 			event.setIpAddress(ip);
 			event.setLocation(geoLocation.locate(ip));
 			repository.save(event);
@@ -80,8 +93,17 @@ public class AuditService {
 	}
 
 	public Page<AuditEvent> search(String actor, String action, Date from, int page, int size) {
+		return search(actor, action, null, from, page, size);
+	}
+
+	/* channel: an AuditChannel name, or "MOBILE" for Android + iOS; null/blank for all. */
+	public Page<AuditEvent> search(String actor, String action, String channel, Date from, int page, int size) {
 		Specification<AuditEvent> spec = (root, query, cb) -> {
 			List<Predicate> p = new ArrayList<>();
+			if ("MOBILE".equals(channel))
+				p.add(root.get("channel").in(AuditChannel.ANDROID.name(), AuditChannel.IOS.name()));
+			else if (AuditChannel.of(channel) != null)
+				p.add(cb.equal(root.get("channel"), AuditChannel.of(channel).name()));
 			if (actor != null && !actor.isBlank())
 				p.add(cb.like(cb.lower(root.get("actor")), "%" + actor.trim().toLowerCase() + "%"));
 			if (action != null && !action.isBlank())
@@ -95,6 +117,10 @@ public class AuditService {
 
 	public long countSince(String action, Date since) {
 		return repository.countByActionAndTimestampAfter(action, since);
+	}
+
+	public long countSince(String action, AuditChannel channel, Date since) {
+		return repository.countByActionAndChannelAndTimestampAfter(action, channel.name(), since);
 	}
 
 	/** Events performed by, or targeting, the given user. */

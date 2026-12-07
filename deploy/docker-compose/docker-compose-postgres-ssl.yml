@@ -1,0 +1,289 @@
+version: "3.5"
+
+# =====================================================================
+# Digital Bank on PostgreSQL behind a Caddy HTTPS reverse proxy
+# =====================================================================
+# Same stack as docker-compose-postgres.yml, plus Caddy, which obtains and
+# renews a Let's Encrypt / ZeroSSL certificate automatically and redirects
+# HTTP to HTTPS. The bank is only reachable through Caddy.
+#
+# Prerequisites:
+#   - DNS A/AAAA record for BANK_DOMAIN pointing to this server's public IP
+#   - Inbound TCP 80 and 443 (and UDP 443 for HTTP/3) open in the firewall
+#
+# Usage:
+#   BANK_DOMAIN=bank.yourdomain.com docker compose -f docker-compose-postgres-ssl.yml up -d
+#   docker compose -f docker-compose-postgres-ssl.yml logs -f caddy
+#   Browse to https://bank.yourdomain.com/bank
+#
+# Optional: POSTGRES_PASSWORD (default Demo123!) sets the database password used by
+# PostgreSQL, Digital Credit and Digital Bank. PostgreSQL only applies it when the
+# postgresdata volume is first created.
+# =====================================================================
+
+services:
+
+# =====================================================================
+# Database Service: PostgreSQL Server
+# =====================================================================
+  postgres:
+    # Pinned: postgres:18+ (now "latest") needs a different volume path and refuses to
+    # start with /var/lib/postgresql/data, which leaves bank/credit unable to connect.
+    image: postgres:17
+    container_name: postgres
+    hostname: postgres
+    privileged: true
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Demo123!}
+    ports:
+      - "5432:5432"
+    networks:
+      - digitalnet
+    volumes:
+      - ./scripts/postgres:/docker-entrypoint-initdb.d
+      - postgresdata:/var/lib/postgresql/data
+    healthcheck:
+      # TCP check: only passes once the real server is up, not the temporary one used during first-time init
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+# =====================================================================
+# One-shot job: create the application databases if they are missing.
+# Runs on every start, so it also repairs volumes that were initialised
+# without them (Postgres only runs docker-entrypoint-initdb.d scripts on an
+# empty volume, and they are skipped if ./scripts/postgres is not present).
+# =====================================================================
+  postgres-init:
+    image: postgres:17
+    container_name: postgres-init
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-Demo123!}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        for db in digitalbank digitalcredit; do
+          if psql -h postgres -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$$db'" | grep -q 1; then
+            echo "Database $$db already exists"
+          else
+            psql -h postgres -U postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE $$db" && echo "Created database $$db"
+          fi
+        done
+    networks:
+      - digitalnet
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+# =====================================================================
+# Digital Broker Service Configuration
+# =====================================================================
+  broker:
+    image: keithpuzey/digitalbroker:jan26
+    container_name: broker
+    hostname: broker
+    environment:
+      ARTEMIS_USER: admin
+      ARTEMIS_PASSWORD: admin
+      ANONYMOUS_LOGIN: "false"
+
+    ports:
+      - "8161:8161"
+      - "61616:61616"
+    networks:
+      - digitalnet
+    restart: unless-stopped
+
+# =====================================================================
+# Digital Credit Service Configuration
+# =====================================================================
+  credit:
+    image: keithpuzey/digitalcredit:sep24
+    container_name: credit
+    hostname: credit
+    environment:
+
+      # Logging Options
+      LOGGING_LEVEL_IO_DIGISIC_CREDIT: INFO
+
+      # Digital Broker Connection
+      SPRING_ARTEMIS_MODE: native
+      SPRING_ARTEMIS_HOST: broker
+      SPRING_ARTEMIS_PORT: 61616
+      SPRING_ARTEMIS_USER: admin
+      SPRING_ARTEMIS_PASSWORD: admin
+
+      # Credit Application Process
+      IO_DIGISIC_CREDIT_APP_PROCESS_ENABLED: 'true'
+      IO_DIGISIC_CREDIT_APP_PROCESS_TIME: 20
+
+      # Digital Credit Application Process JMS Queues
+      IO_DIGISIC_PARTNER_CREDIT_APP_REQUEST: CREDIT.APP.REQUEST
+      IO_DIGISIC_PARTNER_CREDIT_APP_RESPONSE: CREDIT.APP.RESPONSE
+
+      # Database Configuration
+      DB_TYPE: postgresql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: digitalcredit
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-Demo123!}
+      SPRING_DATASOURCE_PLATFORM: postgres
+
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-Demo123!}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/digitalcredit
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+
+    ports:
+      - "3500:8080" # HTTP
+      - "3535:8443" # HTTPS
+    networks:
+      - digitalnet
+    volumes:
+      - digitalcredit:/usr/local/tomcat/conf
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres-init:
+        condition: service_completed_successfully
+      broker:
+        condition: service_started
+    restart: unless-stopped
+
+# =====================================================================
+# Digital Bank Service Configuration
+# =====================================================================
+  bank:
+    image: keithpuzey/digitalbank:feb26
+    container_name: bank
+    hostname: bank
+    environment:
+
+      # Session Management
+      SERVER_SERVLET_SESSION_TIMEOUT: 5m
+      IO_DIGISIC_MAX_SESSIONS: -1 # -1 = unlimited concurrent logins per user; set to 1 for a single session per user
+
+      # Logging Options
+      LOGGING_LEVEL_IO_DIGISIC_BANK: INFO
+
+      # Digital Broker connection
+      SPRING_ARTEMIS_MODE: native
+      SPRING_ARTEMIS_HOST: broker
+      SPRING_ARTEMIS_PORT: 61616
+      SPRING_ARTEMIS_USER: admin
+      SPRING_ARTEMIS_PASSWORD: admin
+      SPRING_ARTEMIS_BROKER_URL: tcp://broker:61616
+      SPRING_JMS_ARTEMIS_BROKER_URL: tcp://broker:61616
+
+
+      # Digital Credit Connection
+      IO_DIGISIC_CREDIT_ENABLED: 'true'
+      IO_DIGISIC_CREDIT_PROTOCOL: http
+      IO_DIGISIC_CREDIT_HOST: credit
+      IO_DIGISIC_CREDIT_PORT: 8080
+      IO_DIGISIC_CREDIT_CONTEXT-PATH: /credit
+      IO_DIGISIC_CREDIT_USERNAME: admin@demo.io
+      IO_DIGISIC_CREDIT_PASSWORD: Demo123!
+
+      # Digital Credit Application Process JMS Queues
+      IO_DIGISIC_PARTNER_CREDIT_APP_REQUEST: CREDIT.APP.REQUEST
+      IO_DIGISIC_PARTNER_CREDIT_APP_RESPONSE: CREDIT.APP.RESPONSE
+
+      # ATM Location Service Connection
+      IO_DIGISIC_BANK_ATM_PROTOCOL: https
+      IO_DIGISIC_BANK_ATM_HOST: bankingservices.io # uat-api.synapsefi.com #
+      IO_DIGISIC_BANK_ATM_PORT:
+
+      # VISA Direct Payment Service
+      IO_DIGISIC_BANK_VISA_PROTOCOL: https
+      IO_DIGISIC_BANK_VISA_HOST: creditservices.io
+      IO_DIGISIC_BANK_VISA_PORT:
+
+      # Open Banking API Service
+      IO_DIGISIC_BANK_OBP_ENABLED: 'true'
+      IO_DIGISIC_BANK_OBP_CONSUMER_KEY: vwfpvwfr1kngt0up2jelebzmvxrhst4vhxvw1jm3
+      IO_DIGISIC_BANK_OBP_VERSION: v4.0.0
+      IO_DIGISIC_BANK_OBP_PROTOCOL: https
+      IO_DIGISIC_BANK_OBP_HOST:
+      IO_DIGISIC_BANK_OBP_PORT:
+
+
+      # Database Query Configuration
+      DB_TYPE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: digitalbank
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-Demo123!}
+
+      # Database Configuration
+      SPRING_DATASOURCE_PLATFORM: postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-Demo123!}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/digitalbank
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SQL_INIT_MODE: always
+      SPRING_SQL_INIT_CONTINUE-ON-ERROR: 'true'
+      SPRING_JPA_DEFER-DATASOURCE-INITIALIZATION: 'true'
+
+      # Reverse proxy (Caddy) - trust X-Forwarded-* headers so links/redirects use https://
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+
+    # Only reachable on the internal Docker network; Caddy terminates TLS on 80/443
+    expose:
+      - "8080"
+    networks:
+      - digitalnet
+    volumes:
+      - digitalbank:/usr/local/tomcat/conf
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres-init:
+        condition: service_completed_successfully
+      broker:
+        condition: service_started
+      credit:
+        condition: service_started
+    restart: unless-stopped
+
+# =====================================================================
+# Caddy Reverse Proxy (automatic Let's Encrypt / ZeroSSL certificates)
+# =====================================================================
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    hostname: caddy
+    environment:
+      BANK_DOMAIN: ${BANK_DOMAIN:-dev.dbankdemo.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # Enables HTTP/3
+    networks:
+      - digitalnet
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data       # certificates, private keys, ACME account - must persist
+      - caddy_config:/config
+    depends_on:
+      - bank
+    restart: unless-stopped
+
+# =====================================================================
+# Docker Network and Volume Configuration
+# =====================================================================
+networks:
+  digitalnet:
+volumes:
+  digitalcredit:
+  digitalbank:
+  postgresdata:
+  caddy_data:
+  caddy_config:

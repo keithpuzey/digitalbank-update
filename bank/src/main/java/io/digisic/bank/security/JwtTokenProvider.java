@@ -49,6 +49,10 @@ public class JwtTokenProvider {
     /*
      * Create Token
      */
+    public long getValidityInMilliseconds() {
+        return validityInMilliseconds;
+    }
+
     public String createToken(String username, List<Role> roles) {
         
         // Convert roles to a simple list of strings for the JWT claim

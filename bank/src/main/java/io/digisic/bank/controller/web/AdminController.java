@@ -259,16 +259,20 @@ public class AdminController extends WebCommonController {
     public String audit(Principal principal, Model model,
                         @RequestParam(required = false) String actor,
                         @RequestParam(required = false) String action,
+                        @RequestParam(required = false) String channel,
                         @RequestParam(defaultValue = "7") int days,
                         @RequestParam(defaultValue = "0") int page) {
         setDisplayDefaults(principal, model);
         Date since = days > 0 ? new Date(System.currentTimeMillis() - days * 24L * 60 * 60 * 1000) : null;
+        String channelFilter = "MOBILE".equals(channel) || io.digisic.bank.model.AuditChannel.of(channel) != null ? channel : null;
         Page<AuditEvent> result = auditService.search(actor, action != null && AUDIT_ACTIONS.contains(action) ? action : null,
-                since, Math.max(page, 0), 50);
+                channelFilter, since, Math.max(page, 0), 50);
         model.addAttribute("result", result);
         model.addAttribute("actions", AUDIT_ACTIONS);
         model.addAttribute("actor", actor);
         model.addAttribute("action", action);
+        model.addAttribute("channel", channelFilter);
+        model.addAttribute("channels", io.digisic.bank.model.AuditChannel.values());
         model.addAttribute("days", days);
         return "admin/audit";
     }

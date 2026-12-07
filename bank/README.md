@@ -110,6 +110,9 @@ Sign in as `ksmith@demo.io` / `Demo123!` (Keith Smith) to see the **Administrati
 * **Loan Reviews** (`/admin/loans`): approve or decline loan applications that need manual review. Approval pays out the loan.
 * **Dispute Reviews** (`/admin/disputes`): refund or reject customer transaction disputes. Rejecting requires a note, which the customer sees.
 * **Audit Log** (`/admin/audit`): sign-ins, failed sign-ins, admin actions, feature toggles and customer money and card actions, stored in the `audit_event` table. Each event records the client IP address and its location.
+  * Each event also records its **channel**: Web, Android app, iOS app, API client, or System (scheduled jobs). It also records the client: browser and OS for web, the app version for mobile, or the User-Agent for other API clients. The log can be filtered by channel, including a combined "Mobile apps" option. The Admin Dashboard splits 24-hour sign-ins by channel.
+  * Mobile apps identify themselves with the headers `X-Client-Platform: android` or `ios` and `X-Client-Version: <app version>`, sent on every API call including `/api/v1/auth`. Without these headers, `/api/v1` calls are classified by User-Agent: OkHttp/Dalvik → Android, CFNetwork/Darwin/Alamofire → iOS, anything else → API client.
+  * Failed API sign-ins are audited too. Audit events are written in their own transaction, so they're kept even when the action they record fails.
   * The IP comes from the first `X-Forwarded-For` (or `X-Real-IP`) hop, so it is correct behind an ingress or proxy. If the app is reachable directly, clients can set that header themselves.
   * Loopback and private addresses are labelled `Localhost` or `Private network` without a lookup. Public addresses are looked up through [ip-api.com](https://ip-api.com) and cached in memory.
   * Settings: `io.digisic.audit.geo.enabled` (default `true`; set `false` to record the IP only), `io.digisic.audit.geo.url` (default `http://ip-api.com/json/{ip}?fields=status,city,regionName,country`) and `io.digisic.audit.geo.timeout-ms` (default `1500`). A failed or timed-out lookup is recorded as `Unknown`.
@@ -239,6 +242,33 @@ Do not enable global security debug mode or full HTTP header/body logging.
 * Swagger UI @ https://{hostname}:{port}/bank/swagger-ui.html
   * The API Admin user credentials are as follows:
     * admin@demo.io/Demo123!
+
+## Mobile / Customer REST API
+
+Everything a customer can do on the web (except administration) is also available under `/bank/api/v1`, for the Android app and API demos. Administration stays web-only (and on the existing `ROLE_ADMIN` APIs).
+
+* **Session:**
+  * `POST /api/v1/auth` takes a JSON body `{"username","password"}`. Query parameters still work for older clients. It returns `{authToken, tokenType, expiresIn, expiresAt}`; tokens last 1 hour.
+  * `POST /api/v1/auth/refresh` exchanges a valid token for a new one.
+  * Public `POST /api/v1/register` takes the same body as the admin create-user API.
+  * `POST /api/v1/user/data/create` and `/delete` are the API equivalents of Create Data and Delete Data for the signed-in user.
+* **Roles:** customers need the `API` role. Mobile and web sign-ups get it automatically, as do the sample users.
+* **Feature endpoints:**
+  * `me/summary`
+  * `currencies` and `user/currency`
+  * Send Money: `p2p`, `p2p/limits`, `p2p/preview`
+  * Bill Pay: `billpay/payees`, `billpay/payments`, `billpay/history`, `billpay/summary`
+  * `goals`
+  * `insights`, `budgets` and `recurring`
+  * `account/{id}/statement`, as JSON or CSV
+  * `cards`
+  * Loans: `loans/products`, `loans/quote`, `loans/applications`, `loans/{id}/payments`
+  * `notifications`
+  * `disputes`
+* **How the endpoints work:** each one calls the same service as the web page (`controller/mobile`), so the rules and limits are identical. Amounts are always USD; the display currency is only a preference.
+* **Errors:** JSON `{status, error, message}`. 400 for validation and business rules, 403 for not allowed (including admin-only endpoints), 404 for not found or not yours, 409 for state conflicts.
+* **Idempotency:** money-moving POSTs accept an `Idempotency-Key` header. Repeating a key within 24 hours returns the first result without moving money again. The keys are kept in memory, so they're lost on restart.
+* **Account endpoints:** non-admin callers can only use accounts they own or co-own. `POST /account/{id}/transfer` only moves money between the caller's own accounts; use Send Money to pay someone else. Transactions are returned newest first, with optional `?page=&size=`.
 
 ## Built With
 

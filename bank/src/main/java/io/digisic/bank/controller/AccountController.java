@@ -1,5 +1,10 @@
 package io.digisic.bank.controller;
 
+import io.digisic.bank.util.TransactionOrder;
+
+import java.util.List;
+import java.util.Objects;
+
 import java.math.BigDecimal;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -72,11 +77,7 @@ public class AccountController extends CommonController {
 		Account account = getAccountById(id);
 		
 		// If this is not an ADMIN user, then make sure the account belongs to the user
-		if (!hasRole(authUser, Role.ROLE_ADMIN)) {
-			if (!(account.getOwner().getId() == authUser.getId() || account.getCoowner().getId() == authUser.getId())) {
-				throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
-			}
-		}
+		requireAccountAccess(authUser, account);
 		
 		return ResponseEntity.ok(account);
 	}
@@ -286,11 +287,7 @@ public class AccountController extends CommonController {
 		Account account = getAccountById(id);
 		
 		// If this is not an ADMIN user, then make sure the account belongs to the user
-		if (!hasRole(authUser, Role.ROLE_ADMIN)) {
-			if (!(account.getOwner().getId() == authUser.getId() || account.getCoowner().getId() == authUser.getId())) {
-				throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
-			}
-		}
+		requireAccountAccess(authUser, account);
 		
 		account.setName(newName);
 
@@ -304,19 +301,31 @@ public class AccountController extends CommonController {
 	 * Get Current User's Savings Accounts
 	 */
 	@GetMapping(Constants.URI_API_ACCT_TRAN)
-	public ResponseEntity<?> getAccountTransactions(@PathVariable(Constants.PATH_VARIABLE_ID) Long id) {		
+	public ResponseEntity<?> getAccountTransactions(@PathVariable(Constants.PATH_VARIABLE_ID) Long id,
+													@RequestParam(required = false) Integer page,
+													@RequestParam(required = false) Integer size) {
 		
 		Users authUser = getAuthenticatedUser();
 		Account account = getAccountById(id);
 		
 		// If this is not an ADMIN user, then make sure the account belongs to the user
-		if (!hasRole(authUser, Role.ROLE_ADMIN)) {
-			if (!(account.getOwner().getId() == authUser.getId() || account.getCoowner().getId() == authUser.getId())) {
-				throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
-			}
-		}
+		requireAccountAccess(authUser, account);
 		
-		return ResponseEntity.ok(account.getAccountTransactionList());
+		// Newest first; optional paging (page is 0-based, size 1-200, default 50)
+		List<AccountTransaction> transactions = TransactionOrder.newestFirst(account.getAccountTransactionList());
+		if (page != null) {
+			if (page < 0) {
+				throw new RestBadRequestException("page must be 0 or greater.");
+			}
+			int pageSize = size == null ? 50 : size;
+			if (pageSize < 1 || pageSize > 200) {
+				throw new RestBadRequestException("size must be between 1 and 200.");
+			}
+			int from = (int) Math.min((long) page * pageSize, transactions.size());
+			int to = Math.min(from + pageSize, transactions.size());
+			transactions = transactions.subList(from, to);
+		}
+		return ResponseEntity.ok(transactions);
 	}
 	
 	/*
@@ -334,11 +343,7 @@ public class AccountController extends CommonController {
 		Account account = getAccountById(id);
 		
 		// If this is not an ADMIN user, then make sure the account belongs to the user
-		if (!hasRole(authUser, Role.ROLE_ADMIN)) {
-			if (!(account.getOwner().getId() == authUser.getId() || account.getCoowner().getId() == authUser.getId())) {
-				throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
-			}
-		}
+		requireAccountAccess(authUser, account);
 		
 		AccountTransaction transaction = new AccountTransaction();
 		TransactionType transactionType = accountService.getTransactionTypeByCode(newTransaction.getTransactionTypeCode());
@@ -425,10 +430,13 @@ public class AccountController extends CommonController {
 		transaction.setAmount(transfer.getAmount());
 		
 		// If this is not an ADMIN user, then make sure the account belongs to the user
-		if (!hasRole(authUser, Role.ROLE_ADMIN)) {
-			if (!(fromAccount.getOwner().getId() == authUser.getId() || fromAccount.getCoowner().getId() == authUser.getId())) {
-				throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
-			}
+		requireAccountAccess(authUser, fromAccount);
+		if (!hasRole(authUser, Role.ROLE_ADMIN) && !isAccountHolder(authUser, toAccount)) {
+			// Transfers are between the caller's own accounts; paying other customers uses Send Money (/api/v1/p2p)
+			throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
+		}
+		if (Objects.equals(fromAccount.getId(), toAccount.getId())) {
+			throw new RestBadRequestException("From and to accounts must be different.");
 		}
 		
 		accountService.transfer(fromAccount, toAccount, transaction);
@@ -436,6 +444,21 @@ public class AccountController extends CommonController {
 		return ResponseEntity.ok(accountService.getLastTwoAccountTransactions(fromAccount));
 	}
 	
+	/*
+	 * Non-admin callers may only use accounts they own or co-own.
+	 */
+	private void requireAccountAccess(Users authUser, Account account) {
+		if (!hasRole(authUser, Role.ROLE_ADMIN) && !isAccountHolder(authUser, account)) {
+			throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
+		}
+	}
+
+	static boolean isAccountHolder(Users user, Account account) {
+		Long id = user.getId();
+		return (account.getOwner() != null && Objects.equals(account.getOwner().getId(), id))
+				|| (account.getCoowner() != null && Objects.equals(account.getCoowner().getId(), id));
+	}
+
 	/*
 	 * Find the Account by Id
 	 */

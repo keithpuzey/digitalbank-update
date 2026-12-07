@@ -26,6 +26,14 @@
 								</select>
 							</div>
 							<div class="form-group">
+								<label for="audit-channel">Channel</label>
+								<select class="form-control" id="audit-channel" name="channel">
+									<option value="">All channels</option>
+									<option value="MOBILE" th:selected="${channel == 'MOBILE'}">Mobile apps (Android + iOS)</option>
+									<option th:each="c : ${channels}" th:value="${c.name()}" th:text="${c.label}" th:selected="${c.name() == channel}"></option>
+								</select>
+							</div>
+							<div class="form-group">
 								<label for="audit-days">Period</label>
 								<select class="form-control" id="audit-days" name="days">
 									<option value="1" th:selected="${days == 1}">Last 24 hours</option>
@@ -47,11 +55,16 @@
 					</div>
 					<div class="table-responsive">
 						<table class="table" id="audit-table">
-							<thead><tr><th>Time</th><th>User</th><th>Event</th><th>Target</th><th>Details</th><th>IP Address</th><th>Location</th><th>Result</th></tr></thead>
+							<thead><tr><th>Time</th><th>User</th><th>Channel</th><th>Event</th><th>Target</th><th>Details</th><th>IP Address</th><th>Location</th><th>Result</th></tr></thead>
 							<tbody>
 								<tr th:each="e : ${result.content}">
 									<td th:text="${#dates.format(e.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></td>
 									<td th:text="${e.actor}"></td>
+									<td><span class="audit-channel" th:with="ci=${e.channelInfo}" th:id="|audit-channel-${e.id}|">
+										<span class="db-pill" th:if="${ci != null}" th:classappend="${ci.pill}"><i class="fa" th:classappend="${ci.icon}"></i> <span th:text="${ci.label}"></span></span>
+										<span class="text-muted" th:if="${ci == null}">—</span>
+										<div class="small text-muted" th:if="${e.client != null}" th:text="${e.client}"></div>
+									</span></td>
 									<td><span class="db-pill info" th:text="${e.action}"></span></td>
 									<td th:text="${e.target}"></td>
 									<td th:text="${e.details}"></td>
@@ -59,7 +72,7 @@
 									<td th:text="${e.location}"></td>
 									<td><span class="db-pill" th:classappend="${e.success} ? 'success' : 'danger'" th:text="${e.success} ? 'Success' : 'Failed'"></span></td>
 								</tr>
-								<tr th:if="${result.totalElements == 0}"><td colspan="8"><div class="db-empty"><i class="fa fa-shield"></i>No events for these filters.</div></td></tr>
+								<tr th:if="${result.totalElements == 0}"><td colspan="9"><div class="db-empty"><i class="fa fa-shield"></i>No events for these filters.</div></td></tr>
 							</tbody>
 						</table>
 					</div>
@@ -67,9 +80,9 @@
 						<span th:text="'Page ' + ${result.number + 1} + ' of ' + ${result.totalPages}"></span>
 						<div>
 							<a id="audit-prev" class="btn btn-sm btn-light" th:classappend="${result.first} ? 'disabled'"
-							   th:href="@{/admin/audit(actor=${actor}, action=${action}, days=${days}, page=${result.number - 1})}">Previous</a>
+							   th:href="@{/admin/audit(actor=${actor}, action=${action}, channel=${channel}, days=${days}, page=${result.number - 1})}">Previous</a>
 							<a id="audit-next" class="btn btn-sm btn-light" th:classappend="${result.last} ? 'disabled'"
-							   th:href="@{/admin/audit(actor=${actor}, action=${action}, days=${days}, page=${result.number + 1})}">Next</a>
+							   th:href="@{/admin/audit(actor=${actor}, action=${action}, channel=${channel}, days=${days}, page=${result.number + 1})}">Next</a>
 						</div>
 					</div>
 				</div>

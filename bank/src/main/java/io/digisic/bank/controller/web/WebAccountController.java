@@ -1,5 +1,7 @@
 package io.digisic.bank.controller.web;
 
+import io.digisic.bank.util.TransactionOrder;
+
 import io.digisic.bank.model.enums.NotificationType;
 
 import java.math.BigDecimal;
@@ -257,7 +259,7 @@ public class WebAccountController extends WebCommonController {
 				} // end for
 			} // end if a selected switch
 
-			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, newestFirst(transactionList));
+			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, TransactionOrder.newestFirst(transactionList));
 		} // end if account list
 		else {
 			model.addAttribute(MODEL_ATT_ACCT_NONE, true);
@@ -316,7 +318,7 @@ public class WebAccountController extends WebCommonController {
 				} // end for
 			} // end if a selected switch
 
-			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, newestFirst(transactionList));
+			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, TransactionOrder.newestFirst(transactionList));
 		} // end if account list
 		else {
 			model.addAttribute(MODEL_ATT_ACCT_NONE, true);
@@ -638,15 +640,5 @@ public class WebAccountController extends WebCommonController {
 			if (a.getId() != null && a.getId() == selectId) return a;
 		}
 		return accountList.isEmpty() ? null : accountList.get(0);
-	}
-
-	/* Newest transactions first, so new activity is on the first page of the table. */
-	private static List<AccountTransaction> newestFirst(List<AccountTransaction> transactions) {
-		List<AccountTransaction> sorted = new ArrayList<>(transactions == null ? List.of() : transactions);
-		sorted.sort(java.util.Comparator.comparing(AccountTransaction::getTransactionDate,
-						java.util.Comparator.nullsLast(java.util.Comparator.<java.util.Date>reverseOrder()))
-				.thenComparing(AccountTransaction::getTransactionNumber,
-						java.util.Comparator.nullsLast(java.util.Comparator.<Long>reverseOrder())));
-		return sorted;
 	}
 }

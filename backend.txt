@@ -1,0 +1,35 @@
+=== BACKEND: recent commits ===
+ceeced3 Additional Features
+982561c Add Default Admin user and SSL Configuration
+b6c427c Fix Currency Issue and Registration bug
+b5e8d5f Merge pull request #1 from keithpuzey/NextGen
+9a9da0b V3 Update
+6c3db50 Credit Update
+259b6ec Merge branch 'main' of https://github.com/keithpuzey/digitalbank-update
+49ea720 Final version with Deposit Update Badge
+2132ab6 Delete .github/results directory
+b012129 Delete .github/results/MetLife_HERO_Report_Customer_Apr2026.html
+0077ed8 added new feature flag system
+b45413b Add Secure Portal Demo Page
+f86333a Add BlazeMeter Test
+63329b8 Add Github Action
+ad57037 Fix DB Issues
+e4f9df5 Fix Hibernate issues
+2a5dac2 Update Docker Compose Configuration
+fdaefd3 Refresh UI
+7bc28f6 Revert "Update home.html"
+1005f0f Update home.html
+3c2334e Update login.html to match new landing page
+ea07f8d Update for ThymeLeaf - spring boot
+fff52de Fix DB Issues
+28feecb Multi DB update
+84dffa3 Working Hibernate Update
+4e5c50b Hibernate Migration issue - MySQL
+77dc218 refactor hibernate 6
+ad9bae5 Issue with Sequence
+72f5825 Spring Boot updates and fixes
+b17fb6a Spring Boot Update
+
+=== BACKEND: API endpoints ===
+
+=== BACKEND: feature toggle references ===

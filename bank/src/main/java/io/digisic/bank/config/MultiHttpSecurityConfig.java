@@ -1,5 +1,7 @@
 package io.digisic.bank.config;
 
+import io.digisic.bank.controller.UserController;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +10,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -82,6 +86,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             // 1. Specific Public Endpoints
             .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
             .requestMatchers(HttpMethod.POST, Constants.URI_API_AUTH).permitAll()
+            .requestMatchers(HttpMethod.POST, UserController.URI_API_REGISTER).permitAll()
             .requestMatchers(HttpMethod.GET, Constants.URI_API_HEALTHCHECK).permitAll()
             
             // 2. Specific Role Requirements
@@ -90,7 +95,19 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             // 3. Catch-all (MUST BE LAST)
             .anyRequest().authenticated()
         )
-        .exceptionHandling(ex -> ex.accessDeniedPage(Constants.URI_API_AUTH))
+        // JSON 403 instead of forwarding to the auth URL (which answered GETs with a confusing 405)
+        .exceptionHandling(ex -> ex
+            // No token: 401 so clients know to sign in
+            .authenticationEntryPoint((request, response, authException) -> {
+                response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentication required.\"}");
+            })
+            .accessDeniedHandler((request, response, denied) -> {
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Access denied.\"}");
+        }))
         .with(new JwtTokenFilterConfigurer(jwtTokenProvider), Customizer.withDefaults());
 
     return http.build();

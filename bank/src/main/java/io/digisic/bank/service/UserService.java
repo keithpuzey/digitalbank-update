@@ -19,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.digisic.bank.exception.RestForbiddenException;
 import io.digisic.bank.exception.RestInvalidArguementException;
 import io.digisic.bank.feature.FeatureFlagService;
 import io.digisic.bank.model.Notification;
@@ -73,6 +74,9 @@ public class UserService {
 	private NotificationService notificationService;
 
 	@Autowired
+	private AuditService auditService;
+
+	@Autowired
 	private AccountService accountService;
 
 	@Autowired
@@ -107,9 +111,29 @@ public class UserService {
 		    return jwtTokenProvider.createToken(username, roles);
 		
 		} catch (AuthenticationException e) {
-		      
+			// The API authentication manager doesn't publish failure events, so audit it here
+			auditService.record(username, AuditService.LOGIN_FAILURE, null, e.getClass().getSimpleName(), false);
 			throw new RestInvalidArguementException(Messages.API_INVALID_CRED);
 		}
+	}
+
+	/*
+	 * New token for an already authenticated user (token refresh). Refused if the user has
+	 * since been locked, disabled or expired.
+	 */
+	public String issueToken(Users user) {
+		if (user == null || !user.isEnabled() || !user.isAccountNonLocked() || !user.isAccountNonExpired()) {
+			throw new RestForbiddenException(Messages.ACCESS_FORBIDDEN);
+		}
+		List<Role> roles = new ArrayList<Role>();
+		for (UserRole r : user.getUserRoles()) {
+			roles.add(r.getRole());
+		}
+		return jwtTokenProvider.createToken(user.getUsername(), roles);
+	}
+
+	public long getTokenValiditySeconds() {
+		return jwtTokenProvider.getValidityInMilliseconds() / 1000;
 	}
 	
 	/*

@@ -26,6 +26,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import io.digisic.bank.exception.RestNotAcceptableException;
 import io.digisic.bank.model.UserProfile;
+import io.digisic.bank.model.security.Role;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.service.AccountService;
 import io.digisic.bank.service.SampleDataService;
@@ -38,6 +39,11 @@ import io.digisic.bank.util.Patterns;
 @Validated
 @RestController
 public class UserController extends CommonController{
+
+	public static final String URI_API_REGISTER				= "/api/v1/register";
+	public static final String URI_API_USR_DATA_CREATE_CURR	= "/api/v1/user/data/create";
+	public static final String URI_API_USR_DATA_DELETE_CURR	= "/api/v1/user/data/delete";
+
 	
 	private static final Logger LOG = LoggerFactory.getLogger(UserController.class);
 	
@@ -122,6 +128,53 @@ public class UserController extends CommonController{
 	}
 	
 	/*
+	 * Public
+	 * Self-registration for the mobile app. Same body and rules as the admin create-user API;
+	 * the new user gets the USER and API roles (so they can use the web UI and this API) and
+	 * starter accounts.
+	 */
+	@PostMapping(URI_API_REGISTER)
+	public ResponseEntity<?> register(@RequestBody @Valid NewUser newUser) {
+
+		if (userService.checkEmailAdressExists(newUser.getEmailAddress())) {
+			throw new RestNotAcceptableException (Messages.USER_EMAIL_EXISTS);
+		}
+		if (userService.checkSsnExists(newUser.getSsn())) {
+			throw new RestNotAcceptableException (Messages.USER_SSN_EXISTS);
+		}
+
+		Users user = this.getUserFromNewUser(newUser);
+		userService.createUser(user, Role.ROLE_USER);
+		userService.addRole(user, Role.ROLE_API);
+
+		URI location = ServletUriComponentsBuilder.fromCurrentServletMapping()
+												  .path(Constants.URI_API_USR + "/{id}").build()
+												  .expand(user.getId())
+												  .toUri();
+		return ResponseEntity.created(location).body(java.util.Map.of("id", user.getId(), "username", user.getUsername()));
+	}
+
+	/*
+	 * API Role
+	 * Rebuild the full demo data set for the current user (same as the web "Create Data")
+	 */
+	@PostMapping(URI_API_USR_DATA_CREATE_CURR)
+	public ResponseEntity<?> createCurrentUserData() {
+		sampleDataService.createDemoData(getAuthenticatedUser());
+		return ResponseEntity.noContent().build();
+	}
+
+	/*
+	 * API Role
+	 * Delete the current user's accounts and feature data (same as the web "Delete Data")
+	 */
+	@PostMapping(URI_API_USR_DATA_DELETE_CURR)
+	public ResponseEntity<?> deleteCurrentUserData() {
+		accountService.deleteAllAccounts(getAuthenticatedUser());
+		return ResponseEntity.noContent().build();
+	}
+
+	/*
 	 * ADMIN role
 	 * Get a User
 	 */
@@ -142,7 +195,7 @@ public class UserController extends CommonController{
 		Users user = getUserById(id);
 		
 		// Prevent the user from deleting their own account
-		if (getAuthenticatedUser().getId() == user.getId()) {
+		if (java.util.Objects.equals(getAuthenticatedUser().getId(), user.getId())) {
 			throw new RestNotAcceptableException (Messages.USER_DELETE_SELF);
 		}
 		

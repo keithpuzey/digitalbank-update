@@ -48,6 +48,14 @@ public class AuditEvent {
 	@Column(name = "location", length = 128)
 	private String location;
 
+	/* AuditChannel name: WEB, ANDROID, IOS, API or SYSTEM. Null for events recorded before channels existed. */
+	@Column(name = "channel", length = 16)
+	private String channel;
+
+	/* Browser/OS summary for web, app name and version for mobile, or the API client's User-Agent. */
+	@Column(name = "client", length = 160)
+	private String client;
+
 	public AuditEvent() {}
 
 	public AuditEvent(String actor, String action, String target, String details, boolean success) {
@@ -73,4 +81,10 @@ public class AuditEvent {
 	public void setLocation(String location) {
 		this.location = location != null && location.length() > 128 ? location.substring(0, 128) : location;
 	}
+
+	public String getChannel() { return channel; }
+	public void setChannel(String channel) { this.channel = channel; }
+	public String getClient() { return client; }
+	public void setClient(String client) { this.client = client; }
+	public io.digisic.bank.model.AuditChannel getChannelInfo() { return io.digisic.bank.model.AuditChannel.of(channel); }
 }

@@ -47,9 +47,15 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 	    	
 	      // this is very important, since it guarantees the user is not authenticated at all
 	      SecurityContextHolder.clearContext();
-	      LOG.debug("JWT rejected: invalid or expired token; returning HTTP 400");
+	      LOG.debug("JWT rejected: invalid or expired token; returning HTTP 401");
 	      
-	      httpServletResponse.sendError(HttpStatus.BAD_REQUEST.value(), ex.getMessage());
+	      // 401 tells clients to sign in again (403 is reserved for "signed in but not allowed")
+	      
+	      httpServletResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
+	      
+	      httpServletResponse.setContentType("application/json");
+	      
+	      httpServletResponse.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Invalid or expired token. Please sign in again.\"}");
 	      
 	      return;
 	    }
