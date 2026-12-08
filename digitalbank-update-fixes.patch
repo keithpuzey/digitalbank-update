@@ -1,0 +1,341 @@
+--- a/bank/src/main/java/io/digisic/bank/service/UserService.java	2026-12-08 14:59:25.188194996 +0000
++++ b/bank/src/main/java/io/digisic/bank/service/UserService.java	2026-12-08 14:56:12.552425706 +0000
+@@ -64,6 +64,8 @@
+ 	@Autowired
+ 	private AccountService accountService;
+ 	@Autowired
++	private CardService cardService;
++	@Autowired
+ 	private FeatureFlagService featureFlagService;
+ 	@Autowired
+ 	private ObjectProvider<UserDataCleanup> userDataCleanups;
+@@ -178,21 +180,34 @@
+ 	    // Save the User to the data store
+ 	    newUser = userRepository.save(newUser);	    
+ 	    LOG.debug("Create User: New User Created.");		
+-		 // Only generate accounts if the account types exist
++		 // Provision the same complete demo dataset used by the avatar "Create Data"
++		 // action. Persist cards immediately so their defaults exist before the user
++		 // opens Card Controls or changes a setting.
+ 	    if (accountService.getAccoutTypeByCode(Constants.ACCT_SAV_MMA_CODE) != null &&
+ 	        accountService.getAccoutTypeByCode(Constants.ACCT_CHK_STD_CODE) != null) {
+-	        sampleDataService.createIndividualSavings(newUser);
+-	        sampleDataService.createIndividualChecking(newUser);
+-	        LOG.debug("Sample individual accounts created for new user.");
++	        sampleDataService.createDemoData(newUser);
++	        cardService.issueMissingCards(newUser);
++	        LOG.debug("Sample data and debit cards created for new user.");
+ 	    } else {
+ 	        LOG.warn("Account types not initialized. Sample accounts skipped.");
+ 	        }
+ 	    }	
++
++	/*
++	 * Deletes all data owned by a user while retaining the login/profile. Feature
++	 * data must be removed before accounts so PostgreSQL foreign-key checks cannot
++	 * roll the transaction back. Keep this orchestration in the transactional
++	 * service layer rather than in a web controller.
++	 */
++	public void deleteUserData(Users user) {
++		userDataCleanups.orderedStream().forEach(cleanup -> cleanup.deleteUserData(user));
++		accountService.deleteAllAccounts(user);
++	}
+ 	/*
+ 	 * Delete the user
+ 	 */
+ 	public void deleteUser (Users user) {
+-		userDataCleanups.orderedStream().forEach(c -> c.deleteUserData(user));
++		deleteUserData(user);
+ 		featureFlagService.deleteAllForUser(user.getUsername());
+ 		currencyService.deletePreference(user.getUsername());
+ 		userRepository.delete(user);
+--- a/bank/src/main/java/io/digisic/bank/service/CardService.java	2026-12-08 14:59:25.186194894 +0000
++++ b/bank/src/main/java/io/digisic/bank/service/CardService.java	2026-12-08 14:56:12.552425706 +0000
+@@ -138,6 +138,9 @@
+ @Override
+ public void deleteUserData(Users user) {
+ cardRepository.deleteByUsername(user.getUsername());
++// Execute the delete before account removal. This is important on PostgreSQL,
++// where the debit-card foreign key is checked when the account delete runs.
++cardRepository.flush();
+ }
+ /** Generates a Luhn-valid 16 digit demo Visa number (prefix 4). */
+ static String generateCardNumber() {
+@@ -168,6 +171,31 @@
+ }
+ Calendar cal = Calendar.getInstance();
+ cal.add(Calendar.YEAR, 3);
++
++DebitCard card = new DebitCard();
++card.setUsername(user.getUsername());
++card.setAccountId(accountId);
++card.setLastFour(number.substring(number.length() - 4));
++card.setNetwork(copyFrom == null ? "VISA" : copyFrom.getNetwork());
++card.setExpiryMonth(cal.get(Calendar.MONTH) + 1);
++card.setExpiryYear(cal.get(Calendar.YEAR));
++card.setCardholderName(cardholderName(user));
++card.setStatus(DebitCard.STATUS_ACTIVE);
++card.setOnlinePurchases(copyFrom == null || copyFrom.isOnlinePurchases());
++card.setInternationalUse(copyFrom != null && copyFrom.isInternationalUse());
++card.setAtmWithdrawals(copyFrom == null || copyFrom.isAtmWithdrawals());
++card.setContactless(copyFrom == null || copyFrom.isContactless());
++card.setDailySpendLimit(copyFrom == null || copyFrom.getDailySpendLimit() == null
++        ? DEFAULT_SPEND_LIMIT : copyFrom.getDailySpendLimit());
++card.setDailyAtmLimit(copyFrom == null || copyFrom.getDailyAtmLimit() == null
++        ? DEFAULT_ATM_LIMIT : copyFrom.getDailyAtmLimit());
++Date now = new Date();
++card.setCreatedDate(now);
++card.setStatusChangedDate(now);
++
++// Saving here (rather than waiting for the first controls/limits update) makes
++// card details and their defaults visible immediately after account creation.
++return cardRepository.save(card);
+ }
+ private DebitCard requireOwned(Users user, Long cardId) {
+ DebitCard card = getOwnedCard(user, cardId);
+--- a/bank/src/main/java/io/digisic/bank/controller/web/WebUserController.java	2026-12-08 14:59:25.178194489 +0000
++++ b/bank/src/main/java/io/digisic/bank/controller/web/WebUserController.java	2026-12-08 14:56:12.552425706 +0000
+@@ -11,7 +11,6 @@
+ import org.springframework.web.bind.annotation.RequestMapping;
+ import io.digisic.bank.model.UserProfile;
+ import io.digisic.bank.model.security.Users;
+-import io.digisic.bank.service.AccountService;
+ import io.digisic.bank.service.SampleDataService;
+ import io.digisic.bank.service.UserService;
+ import io.digisic.bank.util.Constants;
+@@ -25,8 +24,6 @@
+ 	@Autowired
+ 	private UserService userService;	
+ 	@Autowired
+-	private AccountService accountService;	
+-	@Autowired
+ 	private SampleDataService sampleDataService;		
+ 	@GetMapping(Constants.URI_USR_PASSWORD)
+ 	public String password(Principal principal, Model model) {    
+@@ -107,7 +104,7 @@
+ 		// Set Display Defaults
+ 		setDisplayDefaults(principal, model);				
+ 		Users user = userService.findByUsername(principal.getName());		
+-		accountService.deleteAllAccounts(user);		
++		userService.deleteUserData(user);		
+ 		return Constants.DIR_REDIRECT + Constants.URI_HOME;
+ 	}
+ }
+\ No newline at end of file
+--- /dev/null	2026-12-08 14:44:41.409628540 +0000
++++ b/bank/src/test/java/io/digisic/bank/service/CardServiceTest.java	2026-12-08 14:56:12.553425757 +0000
+@@ -0,0 +1,98 @@
++package io.digisic.bank.service;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyCollection;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++import java.math.BigDecimal;
++import java.util.Collections;
++import java.util.List;
++
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.mockito.ArgumentCaptor;
++import org.mockito.InjectMocks;
++import org.mockito.Mock;
++import org.mockito.junit.jupiter.MockitoExtension;
++
++import io.digisic.bank.model.Account;
++import io.digisic.bank.model.DebitCard;
++import io.digisic.bank.model.UserProfile;
++import io.digisic.bank.model.security.Users;
++import io.digisic.bank.repository.DebitCardRepository;
++
++@ExtendWith(MockitoExtension.class)
++class CardServiceTest {
++
++    @Mock
++    private DebitCardRepository cardRepository;
++    @Mock
++    private AccountService accountService;
++    @Mock
++    private AuditService auditService;
++    @InjectMocks
++    private CardService cardService;
++
++    private Users user;
++    private Account checking;
++
++    @BeforeEach
++    void setUp() {
++        user = mock(Users.class);
++        UserProfile profile = mock(UserProfile.class);
++        checking = mock(Account.class);
++
++        when(user.getUsername()).thenReturn("new.user@demo.io");
++        when(user.getUserProfile()).thenReturn(profile);
++        when(profile.getFirstName()).thenReturn("New");
++        when(profile.getLastName()).thenReturn("User");
++        when(checking.getId()).thenReturn(42L);
++        when(checking.getAccountNumber()).thenReturn(123456789L);
++        when(accountService.getCheckingAccounts(user)).thenReturn(List.of(checking));
++    }
++
++    @Test
++    void issueMissingCardsPersistsCompleteDefaultsImmediately() {
++        when(cardRepository.findByUsernameAndAccountIdAndStatusIn(
++                any(), any(), anyCollection())).thenReturn(Collections.emptyList());
++        when(cardRepository.save(any(DebitCard.class))).thenAnswer(invocation -> invocation.getArgument(0));
++
++        List<DebitCard> issued = cardService.issueMissingCards(user);
++
++        ArgumentCaptor<DebitCard> saved = ArgumentCaptor.forClass(DebitCard.class);
++        verify(cardRepository).save(saved.capture());
++        DebitCard card = saved.getValue();
++
++        assertEquals(1, issued.size());
++        assertEquals("new.user@demo.io", card.getUsername());
++        assertEquals(42L, card.getAccountId());
++        assertNotNull(card.getLastFour());
++        assertEquals(4, card.getLastFour().length());
++        assertEquals("VISA", card.getNetwork());
++        assertEquals(DebitCard.STATUS_ACTIVE, card.getStatus());
++        assertEquals("NEW USER", card.getCardholderName());
++        assertTrue(card.isOnlinePurchases());
++        assertFalse(card.isInternationalUse());
++        assertTrue(card.isAtmWithdrawals());
++        assertTrue(card.isContactless());
++        assertEquals(new BigDecimal("2500.00"), card.getDailySpendLimit());
++        assertEquals(new BigDecimal("500.00"), card.getDailyAtmLimit());
++        assertNotNull(card.getCreatedDate());
++        assertNotNull(card.getStatusChangedDate());
++    }
++
++    @Test
++    void deleteUserDataFlushesCardsBeforeAccountDeletionCanRun() {
++        cardService.deleteUserData(user);
++
++        verify(cardRepository).deleteByUsername("new.user@demo.io");
++        verify(cardRepository).flush();
++    }
++}
+\ No newline at end of file
+--- /dev/null	2026-12-08 14:44:41.409628540 +0000
++++ b/bank/src/test/java/io/digisic/bank/service/UserServiceDataLifecycleTest.java	2026-12-08 14:56:12.553425757 +0000
+@@ -0,0 +1,80 @@
++package io.digisic.bank.service;
++
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.inOrder;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++import java.util.stream.Stream;
++
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.mockito.InOrder;
++import org.mockito.InjectMocks;
++import org.mockito.Mock;
++import org.mockito.junit.jupiter.MockitoExtension;
++import org.springframework.beans.factory.ObjectProvider;
++import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
++
++import io.digisic.bank.model.AccountType;
++import io.digisic.bank.model.UserProfile;
++import io.digisic.bank.model.security.Role;
++import io.digisic.bank.model.security.Users;
++import io.digisic.bank.repository.RoleRepository;
++import io.digisic.bank.repository.UserProfileRepository;
++import io.digisic.bank.repository.UserRepository;
++import io.digisic.bank.repository.UserRoleRepository;
++import io.digisic.bank.util.Constants;
++
++@ExtendWith(MockitoExtension.class)
++class UserServiceDataLifecycleTest {
++
++    @Mock private UserRepository userRepository;
++    @Mock private RoleRepository roleRepository;
++    @Mock private UserProfileRepository userProfileRepository;
++    @Mock private UserRoleRepository userRoleRepository;
++    @Mock private BCryptPasswordEncoder encoder;
++    @Mock private SampleDataService sampleDataService;
++    @Mock private CardService cardService;
++    @Mock private AccountService accountService;
++    @Mock private ObjectProvider<UserDataCleanup> userDataCleanups;
++    @InjectMocks private UserService userService;
++
++    @Test
++    void createUserSeedsDemoDataThenPersistsCards() {
++        Users user = mock(Users.class);
++        UserProfile profile = mock(UserProfile.class);
++        Role role = mock(Role.class);
++        AccountType accountType = mock(AccountType.class);
++
++        when(user.getPassword()).thenReturn("Demo123!");
++        when(user.getUserProfile()).thenReturn(profile);
++        when(profile.getSsn()).thenReturn("123-45-6789");
++        when(profile.getEmailAddress()).thenReturn("new.user@demo.io");
++        when(encoder.encode("Demo123!")).thenReturn("encoded");
++        when(roleRepository.findByName(Role.ROLE_USER)).thenReturn(role);
++        when(userRepository.save(user)).thenReturn(user);
++        when(accountService.getAccoutTypeByCode(Constants.ACCT_SAV_MMA_CODE)).thenReturn(accountType);
++        when(accountService.getAccoutTypeByCode(Constants.ACCT_CHK_STD_CODE)).thenReturn(accountType);
++
++        userService.createUser(user, Role.ROLE_USER);
++
++        InOrder order = inOrder(sampleDataService, cardService);
++        order.verify(sampleDataService).createDemoData(user);
++        order.verify(cardService).issueMissingCards(user);
++    }
++
++    @Test
++    void deleteUserDataRemovesFeatureRowsBeforeAccounts() {
++        Users user = mock(Users.class);
++        UserDataCleanup cleanup = mock(UserDataCleanup.class);
++        when(userDataCleanups.orderedStream()).thenReturn(Stream.of(cleanup));
++
++        userService.deleteUserData(user);
++
++        InOrder order = inOrder(cleanup, accountService);
++        order.verify(cleanup).deleteUserData(user);
++        order.verify(accountService).deleteAllAccounts(user);
++    }
++}
+\ No newline at end of file
+--- /dev/null	2026-12-08 14:44:41.409628540 +0000
++++ b/MODIFICATIONS.md	2026-12-08 14:56:12.553425757 +0000
+@@ -0,0 +1,27 @@
++# New-user sample data, card persistence, and PostgreSQL Delete Data fix
++
++## Changes
++
++- `UserService.createUser` now invokes `SampleDataService.createDemoData` so an interactive registration receives the same individual demo dataset as the built-in demo users.
++- New-user provisioning immediately invokes `CardService.issueMissingCards` after checking accounts are created.
++- `CardService.newCard` now populates all card details and default controls/limits and saves the card before returning it.
++- `UserService.deleteUserData` centralizes deletion in one transaction: feature-owned rows are deleted first, then core account rows.
++- The avatar `Delete Data` action now uses that service method instead of directly deleting accounts.
++- Card deletion explicitly flushes before account deletion, avoiding PostgreSQL foreign-key failures.
++
++## Default card values
++
++- Network: `VISA`
++- Status: `ACTIVE`
++- Expiry: three years from creation
++- Online purchases: enabled
++- International use: disabled
++- ATM withdrawals: enabled
++- Contactless: enabled
++- Daily spend limit: `2500.00`
++- Daily ATM limit: `500.00`
++
++## Regression tests
++
++- `CardServiceTest` verifies that card defaults are persisted immediately and deletion is flushed.
++- `UserServiceDataLifecycleTest` verifies full demo provisioning followed by card issuance, and feature-data cleanup before account deletion.
+\ No newline at end of file

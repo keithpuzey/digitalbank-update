@@ -38,6 +38,8 @@ import io.digisic.bank.util.Patterns;
 import io.digisic.bank.config.data.SampleData;
 import io.digisic.bank.util.Constants;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.transaction.annotation.Transactional;
+
 
 @Service
 @Transactional
@@ -78,6 +80,9 @@ public class UserService {
 
 	@Autowired
 	private AccountService accountService;
+
+	@Autowired
+	private CardService cardService;
 
 	@Autowired
 	private FeatureFlagService featureFlagService;
@@ -240,21 +245,38 @@ public class UserService {
 
 	        sampleDataService.createIndividualSavings(newUser);
 	        sampleDataService.createIndividualChecking(newUser);
-	        LOG.debug("Sample individual accounts created for new user.");
+
+	        // Provision the debit-card row in the same transaction as the user and
+	        // checking account. The card controllers retain their idempotent call to
+	        // issueMissingCards as a repair path for users created by older releases.
+	        int issuedCards = cardService.issueMissingCards(newUser).size();
+	        LOG.debug("Sample individual accounts created for new user; {} card(s) issued.", issuedCards);
 	    } else {
 	        LOG.warn("Account types not initialized. Sample accounts skipped.");
 	        }
 	    }
 	
-	/*
-	 * Delete the user
-	 */
-	public void deleteUser (Users user) {
-		userDataCleanups.orderedStream().forEach(c -> c.deleteUserData(user));
-		featureFlagService.deleteAllForUser(user.getUsername());
-		currencyService.deletePreference(user.getUsername());
-		userRepository.delete(user);
-	}
+/*
+ * Delete sample data but preserve the user account.
+ */
+@Transactional
+public void deleteUserData(Users user) {
+    userDataCleanups.orderedStream()
+        .forEach(c -> c.deleteUserData(user));
+}
+
+/*
+ * Delete the entire user account.
+ */
+@Transactional
+public void deleteUser(Users user) {
+    deleteUserData(user);
+
+    featureFlagService.deleteAllForUser(user.getUsername());
+    currencyService.deletePreference(user.getUsername());
+
+    userRepository.delete(user);
+}
 	
 	/*
 	 * Updates an existing user profile with new profile data
