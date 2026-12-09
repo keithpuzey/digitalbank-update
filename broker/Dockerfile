@@ -1,20 +1,3 @@
-# Licensed to the Apache Software Foundation (ASF) under one
-# or more contributor license agreements.  See the NOTICE file
-# distributed with this work for additional information
-# regarding copyright ownership.  The ASF licenses this file
-# to you under the Apache License, Version 2.0 (the
-# "License"); you may not use this file except in compliance
-# with the License.  You may obtain a copy of the License at
-#
-#   http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing,
-# software distributed under the License is distributed on an
-# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-# KIND, either express or implied.  See the License for the
-# specific language governing permissions and limitations
-# under the License.
-
 # ActiveMQ Artemis
 
 FROM eclipse-temurin:17-jdk-jammy
@@ -23,24 +6,26 @@ LABEL maintainer="Apache ActiveMQ Team"
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 WORKDIR /opt
 
+ARG ARTEMIS_VERSION=2.57.0
+
 ENV ARTEMIS_USER artemis
 ENV ARTEMIS_PASSWORD artemis
 ENV ANONYMOUS_LOGIN false
 ENV CREATE_ARGUMENTS --user ${ARTEMIS_USER} --password ${ARTEMIS_PASSWORD} --silent --http-host 0.0.0.0 --relax-jolokia
 
-# add user and group for artemis
-RUN apt-get update && apt-get install -y libaio1
-RUN groupadd -g 1000 -r artemis && useradd -r -u 1000 -g artemis artemis 
+# Patch OS packages, install dependencies, add user and group for artemis
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends libaio1 wget \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 1000 -r artemis \
+    && useradd -r -u 1000 -g artemis artemis
 
 # Download Apache Artemis
-RUN apt-get update && apt-get install -y wget
-
-RUN wget -O amq.tar.gz https://downloads.apache.org/activemq/activemq-artemis/2.44.0/apache-artemis-2.44.0-bin.tar.gz
-RUN tar -xvf amq.tar.gz
-RUN mv apache-artemis-2.44.0 activemq-artemis
-
-
-USER artemis
+RUN wget -q -O amq.tar.gz https://archive.apache.org/dist/artemis/artemis/${ARTEMIS_VERSION}/apache-artemis-${ARTEMIS_VERSION}-bin.tar.gz \
+    && tar -xf amq.tar.gz \
+    && mv apache-artemis-${ARTEMIS_VERSION} activemq-artemis \
+    && rm amq.tar.gz
 
 # Web Server
 EXPOSE 8161 \
@@ -57,9 +42,7 @@ EXPOSE 8161 \
 #Port for STOMP
     61613
 
-USER root
-
-RUN mkdir /var/lib/artemis-instance && chown -R artemis.artemis /var/lib/artemis-instance
+RUN mkdir /var/lib/artemis-instance && chown -R artemis:artemis /var/lib/artemis-instance
 
 COPY docker-run.sh /
 
