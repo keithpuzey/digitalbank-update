@@ -1,5 +1,9 @@
 package io.digisic.bank.controller.web;
 
+import io.digisic.bank.util.TransactionOrder;
+
+import io.digisic.bank.model.enums.NotificationType;
+
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.text.MessageFormat;
@@ -11,7 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +36,22 @@ import io.digisic.bank.util.Patterns;
 @Controller
 @RequestMapping(Constants.URI_ACCOUNT)
 public class WebAccountController extends WebCommonController {
+
+	/*
+	 * The account selector on the deposit/withdraw/transfer forms posts a request
+	 * parameter named "id" (the selected account id). Spring binds that parameter to
+	 * EVERY @ModelAttribute, so it was also being copied into AccountTransaction.id.
+	 * Saving that transaction then updated (overwrote) the existing transaction row
+	 * with that id instead of inserting a new one. Never allow form input to set the
+	 * database-generated fields of a transaction.
+	 */
+	@InitBinder(MODEL_ATT_ACCT_TRANS)
+	public void initTransactionBinder(WebDataBinder binder) {
+		binder.setDisallowedFields("id", "transactionNumber", "runningBalance", "account");
+	}
+
+
+	private static final String MODEL_ATT_ACCT_SELECTED = "selectedAccount";
 	
 	private static final Logger LOG = LoggerFactory.getLogger(WebAccountController.class);
 	
@@ -85,7 +107,7 @@ public class WebAccountController extends WebCommonController {
 			accountService.createNewAccount(newAccount);
 			
 			// Add notification to user
-			userService.addNotification(user, "New "+accountType+" account named "+accountName+" created");
+			userService.addNotification(user, NotificationType.NEW_ACCOUNT, "New "+accountType+" account named "+accountName+" created", "/account/checking-view");
 			
 			// Add "Flash" attribute, which survives a redirect initially and then automatically cleared (see PRG)
 			redirectAttrs.addFlashAttribute(MODEL_NEW_ACCT_CONF_MSG, MessageFormat.format(Messages.ACCT_CREATE_MSG_FORMAT, accountType, accountName));
@@ -162,7 +184,7 @@ public class WebAccountController extends WebCommonController {
 			newAccount = accountService.createNewAccount(newAccount);
 			
 			// Add notification to user
-			userService.addNotification(user, "New "+accountType+" account named "+accountName+" created");
+			userService.addNotification(user, NotificationType.NEW_ACCOUNT, "New "+accountType+" account named "+accountName+" created", "/account/savings-view");
 			
 			// Add "Flash" attribute, which survives a redirect initially and then automatically cleared (see PRG)
 			redirectAttrs.addFlashAttribute(MODEL_NEW_ACCT_CONF_MSG, MessageFormat.format(Messages.ACCT_CREATE_MSG_FORMAT, accountType, accountName));
@@ -253,13 +275,14 @@ public class WebAccountController extends WebCommonController {
 				} // end for
 			} // end if a selected switch
 
-			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, transactionList);
+			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, TransactionOrder.newestFirst(transactionList));
 		} // end if account list
 		else {
 			model.addAttribute(MODEL_ATT_ACCT_NONE, true);
 		}
 		
 		model.addAttribute(MODEL_ATT_ACCT_SEL_ID, selectId);
+		model.addAttribute(MODEL_ATT_ACCT_SELECTED, findSelected(accountList, selectId));
 		model.addAttribute(MODEL_ATT_ACCT_SEL_SWITCH, new ArrayList<String>());
 	
 		return Constants.VIEW_CHK_VIEW;
@@ -311,13 +334,14 @@ public class WebAccountController extends WebCommonController {
 				} // end for
 			} // end if a selected switch
 
-			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, transactionList);
+			model.addAttribute(MODEL_ATT_ACCT_TRANS_LIST, TransactionOrder.newestFirst(transactionList));
 		} // end if account list
 		else {
 			model.addAttribute(MODEL_ATT_ACCT_NONE, true);
 		}
 		
 		model.addAttribute(MODEL_ATT_ACCT_SEL_ID, selectId);
+		model.addAttribute(MODEL_ATT_ACCT_SELECTED, findSelected(accountList, selectId));
 		model.addAttribute(MODEL_ATT_ACCT_SEL_SWITCH, new ArrayList<String>());
 		
 		return Constants.VIEW_SAV_VIEW;
@@ -623,4 +647,14 @@ public class WebAccountController extends WebCommonController {
 	}
 	
 
+
+	/*
+	 * Account shown in the summary header of the checking/savings views (falls back to the first account).
+	 */
+	private static Account findSelected(List<Account> accountList, long selectId) {
+		for (Account a : accountList) {
+			if (a.getId() != null && a.getId() == selectId) return a;
+		}
+		return accountList.isEmpty() ? null : accountList.get(0);
+	}
 }
