@@ -417,6 +417,8 @@ public class AccountService {
 	 */
 
 public void creditTransaction(Account account, AccountTransaction accountTransaction) {
+    // Always insert a NEW row: never let a caller-supplied id overwrite an existing transaction
+    accountTransaction.setId(null);
     LOG.debug("Credit Transaction to Account:");
 
     // 1. GET THE NEXT NUMBER FIRST 
@@ -463,6 +465,8 @@ public void creditTransaction(Account account, AccountTransaction accountTransac
 }
 
 public void debitTransaction(Account account, AccountTransaction accountTransaction) {
+    // Always insert a NEW row: never let a caller-supplied id overwrite an existing transaction
+    accountTransaction.setId(null);
     LOG.debug("Debit Transaction from Account:");
 
     // 1. GET THE NEXT NUMBER FIRST

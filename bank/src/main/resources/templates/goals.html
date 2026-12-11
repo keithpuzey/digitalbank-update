@@ -213,7 +213,7 @@
 										<label class="form-control-label" th:for="|goal-${g.id}-contribute-from|">From checking account</label>
 										<select class="form-control form-control-sm" name="checkingAccountId" th:id="|goal-${g.id}-contribute-from|" required>
 											<option th:each="acct : ${checkingAccounts}" th:value="${acct.id}" th:attr="data-balance=${acct.currentBalance}"
-													th:text="|${acct.name} – ${@money.fmt(acct.currentBalance)} available|"></option>
+													th:text="|${acct.name} (...${acct.lastFour}) – ${@money.fmt(acct.currentBalance)} available|"></option>
 										</select>
 									</div>
 									<div class="form-group">
@@ -237,7 +237,7 @@
 									<div class="form-group">
 										<label class="form-control-label" th:for="|goal-${g.id}-withdraw-to|">To checking account</label>
 										<select class="form-control form-control-sm" name="checkingAccountId" th:id="|goal-${g.id}-withdraw-to|" required>
-											<option th:each="acct : ${checkingAccounts}" th:value="${acct.id}" th:text="${acct.name}"></option>
+											<option th:each="acct : ${checkingAccounts}" th:value="${acct.id}" th:text="|${acct.name} (...${acct.lastFour})|"></option>
 										</select>
 									</div>
 									<div class="form-group">

@@ -37,7 +37,7 @@
 	                                        <select class="form-control" id="fromAccount" name="fromAccount" required onChange="showFromBalance()">
 	                                            <option value="">Select Account</option>
 	                                            <option th:each="acct : ${accountList}" th:selected="${acct.id == fromAccount}" th:attr="data-balance=${acct.currentBalance}"
-	                                                    th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
+	                                                    th:text="|${acct.name} (${acct.AccountType.name}) ...${acct.lastFour}|" th:value="${acct.id}"></option>
 	                                        </select>
 	                                        <small id="fromAccountBalance" class="bk-balance-hint"></small>
 	                                    </div>
@@ -51,7 +51,7 @@
 	                                        <select class="form-control" id="toAccount" name="toAccount" required onChange="showToBalance()">
 	                                            <option value="">Select Account</option>
 	                                            <option th:each="acct : ${accountList}" th:selected="${acct.id == toAccount}" th:attr="data-balance=${acct.currentBalance}"
-	                                                    th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
+	                                                    th:text="|${acct.name} (${acct.AccountType.name}) ...${acct.lastFour}|" th:value="${acct.id}"></option>
 	                                        </select>
 	                                        <small id="toAccountBalance" class="bk-balance-hint"></small>
 	                                        <small class="form-text bk-inline-error" id="account-inline-error"></small>

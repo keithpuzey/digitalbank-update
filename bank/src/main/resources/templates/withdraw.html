@@ -37,7 +37,7 @@
 	                                        <select class="form-control" th:field="*{account.id}" id="selectedAccount" name="selectedAccount" required onchange="showSelectedBalance()">
 	                                            <option value="">Select Account</option>
 	                                            <option th:each="acct : ${accountList}" th:attr="data-balance=${acct.currentBalance}"
-	                                                    th:text="|${acct.name} (${acct.AccountType.name})|" th:value="${acct.id}"></option>
+	                                                    th:text="|${acct.name} (${acct.AccountType.name}) ...${acct.lastFour}|" th:value="${acct.id}"></option>
 	                                        </select>
 	                                        <small id="selectedAccountBalance" class="bk-balance-hint"></small>
 	                                    </div>

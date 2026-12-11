@@ -95,6 +95,14 @@ public class Account {
     
     public void setAccountNumber(Long accountNumber) { this.accountNumber = accountNumber; }
 
+    /* Last four digits of the account number (zero-padded), for account pickers and labels. */
+    @JsonIgnore
+    public String getLastFour() {
+        if (accountNumber == null) return "";
+        String n = accountNumber.toString();
+        return n.length() <= 4 ? n : n.substring(n.length() - 4);
+    }
+
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 

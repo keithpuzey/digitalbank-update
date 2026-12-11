@@ -15,7 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +36,20 @@ import io.digisic.bank.util.Patterns;
 @Controller
 @RequestMapping(Constants.URI_ACCOUNT)
 public class WebAccountController extends WebCommonController {
+
+	/*
+	 * The account selector on the deposit/withdraw/transfer forms posts a request
+	 * parameter named "id" (the selected account id). Spring binds that parameter to
+	 * EVERY @ModelAttribute, so it was also being copied into AccountTransaction.id.
+	 * Saving that transaction then updated (overwrote) the existing transaction row
+	 * with that id instead of inserting a new one. Never allow form input to set the
+	 * database-generated fields of a transaction.
+	 */
+	@InitBinder(MODEL_ATT_ACCT_TRANS)
+	public void initTransactionBinder(WebDataBinder binder) {
+		binder.setDisallowedFields("id", "transactionNumber", "runningBalance", "account");
+	}
+
 
 	private static final String MODEL_ATT_ACCT_SELECTED = "selectedAccount";
 	
