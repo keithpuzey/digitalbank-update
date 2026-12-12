@@ -7,6 +7,7 @@ import io.digisic.bank.model.AuditChannel;
 import io.digisic.bank.util.ClientChannel;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
@@ -30,6 +31,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import io.digisic.bank.model.AuditEvent;
 import io.digisic.bank.repository.AuditEventRepository;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -113,6 +116,61 @@ public class AuditService {
 			return cb.and(p.toArray(new Predicate[0]));
 		};
 		return repository.findAll(spec, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "timestamp")));
+	}
+
+	/*
+	 * Full audit log filter. Each include/exclude list is a set of values for one column:
+	 * actions are action names, channels are AuditChannel names (or MOBILE for Android + iOS),
+	 * locations are location strings. UNKNOWN matches rows with no channel or location. Empty lists are ignored.
+	 */
+	public record AuditQuery(String actor, List<String> actions, List<String> channels, List<String> locations,
+			List<String> excludeActions, List<String> excludeChannels, List<String> excludeLocations,
+			Date from, Date until) {}
+
+	public Page<AuditEvent> search(AuditQuery q, int page, int size) {
+		Specification<AuditEvent> spec = (root, query, cb) -> {
+			List<Predicate> p = new ArrayList<>();
+			if (q.actor() != null && !q.actor().isBlank())
+				p.add(cb.like(cb.lower(root.get("actor")), "%" + q.actor().trim().toLowerCase() + "%"));
+			addMatch(p, cb, root.get("action"), q.actions(), true);
+			addMatch(p, cb, root.get("channel"), expandMobile(q.channels()), true);
+			addMatch(p, cb, root.get("location"), q.locations(), true);
+			addMatch(p, cb, root.get("action"), q.excludeActions(), false);
+			addMatch(p, cb, root.get("channel"), expandMobile(q.excludeChannels()), false);
+			addMatch(p, cb, root.get("location"), q.excludeLocations(), false);
+			if (q.from() != null) p.add(cb.greaterThanOrEqualTo(root.get("timestamp"), q.from()));
+			if (q.until() != null) p.add(cb.lessThan(root.get("timestamp"), q.until()));
+			return cb.and(p.toArray(new Predicate[0]));
+		};
+		return repository.findAll(spec, PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "timestamp")));
+	}
+
+	private static List<String> expandMobile(List<String> channels) {
+		if (channels == null) return List.of();
+		List<String> out = new ArrayList<>();
+		for (String c : channels) {
+			if ("MOBILE".equals(c)) { out.add(AuditChannel.ANDROID.name()); out.add(AuditChannel.IOS.name()); }
+			else out.add(c);
+		}
+		return out;
+	}
+
+	/* include: column is one of the values; exclude: column is none of them. Rows with no value count as UNKNOWN. */
+	private static void addMatch(List<Predicate> p, CriteriaBuilder cb, Path<String> path, Collection<String> values, boolean include) {
+		if (values == null || values.isEmpty()) return;
+		boolean unknown = values.contains(AuditActivityService.UNKNOWN);
+		List<String> real = values.stream().filter(v -> !AuditActivityService.UNKNOWN.equals(v)).toList();
+		Predicate in = real.isEmpty() ? cb.disjunction() : path.in(real);
+		if (include) p.add(unknown ? cb.or(in, cb.isNull(path)) : in);
+		else p.add(unknown ? cb.and(cb.isNotNull(path), cb.not(in)) : cb.or(cb.isNull(path), cb.not(in)));
+	}
+
+	public long countAllSince(Date since) {
+		return repository.countByTimestampAfter(since);
+	}
+
+	public long countFailedSince(Date since) {
+		return repository.countBySuccessAndTimestampAfter(false, since);
 	}
 
 	public long countSince(String action, Date since) {

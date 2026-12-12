@@ -3,11 +3,14 @@ package io.digisic.bank.controller.web;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,13 +19,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import io.digisic.bank.feature.Feature;
 import io.digisic.bank.feature.FeatureFlagService;
 import io.digisic.bank.model.AccountTransaction;
+import io.digisic.bank.model.AuditChannel;
 import io.digisic.bank.model.AuditEvent;
 import io.digisic.bank.model.TransactionType;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.service.AccountService;
 import io.digisic.bank.service.AdminService;
 import io.digisic.bank.service.AdminService.TransactionFilter;
+import io.digisic.bank.service.AuditActivityService;
 import io.digisic.bank.service.AuditService;
+import io.digisic.bank.service.AuditService.AuditQuery;
 import io.digisic.bank.service.CurrencyService;
 import io.digisic.bank.service.UserService;
 
@@ -47,6 +53,7 @@ public class AdminController extends WebCommonController {
     @Autowired private UserService userService;
     @Autowired private AccountService accountService;
     @Autowired private AuditService auditService;
+    @Autowired private AuditActivityService auditActivity;
     @Autowired private FeatureFlagService featureFlags;
     @Autowired private CurrencyService currencyService;
 
@@ -260,21 +267,133 @@ public class AdminController extends WebCommonController {
                         @RequestParam(required = false) String actor,
                         @RequestParam(required = false) String action,
                         @RequestParam(required = false) String channel,
+                        @RequestParam(required = false) String location,
+                        @RequestParam(name = "exclude_action", required = false) String excludeAction,
+                        @RequestParam(name = "exclude_channel", required = false) String excludeChannel,
+                        @RequestParam(name = "exclude_location", required = false) String excludeLocation,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                        @RequestParam(name = "from_time", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fromTime,
+                        @RequestParam(name = "until_time", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime untilTime,
                         @RequestParam(defaultValue = "7") int days,
                         @RequestParam(defaultValue = "0") int page) {
         setDisplayDefaults(principal, model);
-        Date since = days > 0 ? new Date(System.currentTimeMillis() - days * 24L * 60 * 60 * 1000) : null;
-        String channelFilter = "MOBILE".equals(channel) || io.digisic.bank.model.AuditChannel.of(channel) != null ? channel : null;
-        Page<AuditEvent> result = auditService.search(actor, action != null && AUDIT_ACTIONS.contains(action) ? action : null,
-                channelFilter, since, Math.max(page, 0), 50);
+        ZoneId zone = ZoneId.systemDefault();
+        Date since;
+        Date until = null;
+        if (fromTime != null) {
+            since = Date.from(fromTime.atZone(zone).toInstant());
+            if (untilTime != null && untilTime.isAfter(fromTime)) until = Date.from(untilTime.atZone(zone).toInstant());
+        } else if (from != null) {
+            since = Date.from(from.atStartOfDay(zone).toInstant());
+            if (to != null && !to.isBefore(from)) until = Date.from(to.plusDays(1).atStartOfDay(zone).toInstant());
+        } else {
+            since = days > 0 ? new Date(System.currentTimeMillis() - days * 24L * 60 * 60 * 1000) : null;
+        }
+        List<String> actions = validActions(csv(action)), excludeActions = validActions(csv(excludeAction));
+        List<String> channels = validChannels(csv(channel)), excludeChannels = validChannels(csv(excludeChannel));
+        List<String> locations = csv(location), excludeLocations = csv(excludeLocation);
+        Page<AuditEvent> result = auditService.search(new AuditQuery(actor, actions, channels, locations,
+                excludeActions, excludeChannels, excludeLocations, since, until), Math.max(page, 0), 50);
+
+        List<String> active = new ArrayList<>();
+        if (actions.size() > 1) active.add("Events: " + String.join(", ", actions));
+        if (channels.size() > 1) active.add("Channels: " + String.join(", ", channels));
+        if (!locations.isEmpty()) active.add("Location: " + String.join(", ", locations));
+        if (!excludeActions.isEmpty()) active.add("Excluding events: " + String.join(", ", excludeActions));
+        if (!excludeChannels.isEmpty()) active.add("Excluding channels: " + String.join(", ", excludeChannels));
+        if (!excludeLocations.isEmpty()) active.add("Excluding locations: " + String.join(", ", excludeLocations));
+        if (fromTime != null) active.add("Time: " + fromTime.toString().replace('T', ' ')
+                + (untilTime != null ? " to " + untilTime.toString().replace('T', ' ') : " onwards"));
+        else if (from != null) active.add("Dates: " + from + (to != null ? " to " + to : " onwards"));
+
         model.addAttribute("result", result);
         model.addAttribute("actions", AUDIT_ACTIONS);
         model.addAttribute("actor", actor);
-        model.addAttribute("action", action);
-        model.addAttribute("channel", channelFilter);
-        model.addAttribute("channels", io.digisic.bank.model.AuditChannel.values());
+        model.addAttribute("action", join(actions));
+        model.addAttribute("channel", join(channels));
+        model.addAttribute("location", join(locations));
+        model.addAttribute("excludeAction", join(excludeActions));
+        model.addAttribute("excludeChannel", join(excludeChannels));
+        model.addAttribute("excludeLocation", join(excludeLocations));
+        model.addAttribute("fromTime", fromTime == null ? null : fromTime.toString());
+        model.addAttribute("untilTime", fromTime == null || untilTime == null ? null : untilTime.toString());
+        model.addAttribute("fromDate", fromTime != null || from == null ? null : from.toString());
+        model.addAttribute("toDate", from == null || to == null ? null : to.toString());
+        model.addAttribute("activeFilters", active);
+        model.addAttribute("channels", AuditChannel.values());
         model.addAttribute("days", days);
         return "admin/audit";
+    }
+
+    // ------------------------------------------- dashboard charts (JSON)
+
+    /** Audit events over time for the dashboard's Audit activity card. */
+    @GetMapping("/audit-activity")
+    @ResponseBody
+    public AuditActivityService.Report auditActivity(
+            @RequestParam(defaultValue = "7d") String range,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "event") String groupBy,
+            @RequestParam(defaultValue = "channel") String filterField,
+            @RequestParam(defaultValue = "exclude") String mode,
+            @RequestParam(required = false) String values,
+            @RequestParam(defaultValue = "false") boolean hourly,
+            @RequestParam(defaultValue = "0") int fromHour,
+            @RequestParam(defaultValue = "23") int toHour) {
+        AuditActivityService.Dimension field = AuditActivityService.Dimension.of(filterField, AuditActivityService.Dimension.CHANNEL);
+        List<String> selected = csv(values);
+        if (field == AuditActivityService.Dimension.CHANNEL) selected = validChannels(selected);
+        return auditActivity.report(AuditActivityService.Span.of(range), from, to,
+                AuditActivityService.Dimension.of(groupBy, AuditActivityService.Dimension.EVENT), field,
+                !"exclude".equalsIgnoreCase(mode), new LinkedHashSet<>(selected), LocalDate.now(),
+                hourly, fromHour, toHour);
+    }
+
+    /** Credits and debits for the same date range, for the dashboard's transaction volume chart. */
+    @GetMapping("/volume")
+    @ResponseBody
+    public Map<String, Object> volume(
+            @RequestParam(defaultValue = "7d") String range,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "false") boolean hourly,
+            @RequestParam(defaultValue = "0") int fromHour,
+            @RequestParam(defaultValue = "23") int toHour) {
+        return adminService.volume(auditActivity.window(AuditActivityService.Span.of(range), from, to, LocalDate.now(),
+                hourly, fromHour, toHour));
+    }
+
+    /* Comma separated request value -> trimmed, non-empty, de-duplicated list (bounded). */
+    private static List<String> csv(String raw) {
+        if (raw == null || raw.isBlank()) return List.of();
+        Set<String> out = new LinkedHashSet<>();
+        for (String part : raw.split(",")) {
+            String v = part.trim();
+            if (!v.isEmpty() && v.length() <= 128) out.add(v);
+            if (out.size() >= 20) break;
+        }
+        return new ArrayList<>(out);
+    }
+
+    private static List<String> validActions(List<String> in) {
+        List<String> out = new ArrayList<>();
+        for (String a : in) if (a.matches("[A-Za-z0-9_]{1,64}")) out.add(a.toUpperCase(Locale.ROOT));
+        return out;
+    }
+
+    private static List<String> validChannels(List<String> in) {
+        List<String> out = new ArrayList<>();
+        for (String c : in) {
+            String u = c.toUpperCase(Locale.ROOT);
+            if ("MOBILE".equals(u) || AuditActivityService.UNKNOWN.equals(u) || AuditChannel.of(u) != null) out.add(u);
+        }
+        return out;
+    }
+
+    private static String join(List<String> v) {
+        return v.isEmpty() ? null : String.join(",", v);
     }
 
     // ---------------------------------------------- legacy demo report pages

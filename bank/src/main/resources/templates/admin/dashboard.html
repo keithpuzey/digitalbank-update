@@ -61,15 +61,105 @@
 							<div class="db-stat-sub"><span id="stat-failed-logins" th:text="${failedLogins24h}">0</span> failed attempts</div>
 							<div class="db-stat-sub" id="stat-logins-by-channel">
 								<th:block th:each="c, st : ${logins24hByChannel}"><span th:id="|stat-logins-${#strings.toLowerCase(#strings.replace(c.key, ' ', '-'))}|" th:text="|${c.key} ${c.value}|"></span><span th:unless="${st.last}"> · </span></th:block>
-							</div></div>
+							</div>
+							<svg id="stat-logins-spark" class="aa-spark" viewBox="0 0 120 28" preserveAspectRatio="none" role="img" aria-label="Sign-ins per hour, last 24 hours"
+								 th:attr="data-spark=${#strings.listJoin(loginSparkline, ',')}"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points=""></polyline></svg>
+							<button type="button" id="stat-logins-explore" class="btn btn-sm btn-outline-primary mt-1">Explore in Audit activity</button></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon" style="background:#f1e8ff;color:#7a3fe0"><i class="fa fa-gavel"></i></div>
+						<div><div class="db-stat-label">Open disputes <span class="db-pill info">NEW</span></div>
+							<div class="db-stat-value" id="stat-disputes" th:text="${openDisputes}">0</div>
+							<div class="db-stat-sub"><a th:href="@{/admin/disputes}">Awaiting review</a></div></div>
+					</div>
+					<div class="db-stat">
+						<div class="db-stat-icon"><i class="fa fa-shield"></i></div>
+						<div><div class="db-stat-label">Audit events (24h) <span class="db-pill info">NEW</span></div>
+							<div class="db-stat-value" id="stat-audit-24h" th:text="${audit24h}">0</div>
+							<div class="db-stat-sub" th:classappend="${auditFailed24h > 0} ? 'text-danger'"><span id="stat-audit-failed" th:text="${auditFailed24h}">0</span> failed</div></div>
+					</div>
+				</div>
+
+				<div class="aa-toolbar" id="aa-toolbar">
+					<div class="aa-group">
+						<span class="aa-label">Date range <span class="text-muted font-weight-normal">(both charts)</span></span>
+						<div class="btn-group" role="group" aria-label="Date range" id="aa-range">
+							<button type="button" class="btn btn-sm btn-outline-primary" id="aa-range-today" data-range="today">Today</button>
+							<button type="button" class="btn btn-sm btn-outline-primary active" id="aa-range-7d" data-range="7d">Last 7 days</button>
+							<button type="button" class="btn btn-sm btn-outline-primary" id="aa-range-30d" data-range="30d">Last 30 days</button>
+							<button type="button" class="btn btn-sm btn-outline-primary" id="aa-range-custom" data-range="custom">Custom</button>
+						</div>
+						<span class="aa-custom" id="aa-custom" style="display:none">
+							<label class="mb-0">From <input type="date" class="form-control form-control-sm" id="aa-from"></label>
+							<label class="mb-0">To <input type="date" class="form-control form-control-sm" id="aa-to"></label>
+							<button type="button" class="btn btn-sm btn-outline-primary" id="aa-hourly" aria-pressed="false" title="Show hour by hour (up to 3 days)">Hourly</button>
+						</span>
+						<span class="aa-custom" id="aa-hours" style="display:none">
+							<label class="mb-0">Hours from <select class="form-control form-control-sm" id="aa-from-hour"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></label>
+							<label class="mb-0">to <select class="form-control form-control-sm" id="aa-to-hour"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></label>
+						</span>
+					</div>
+					<div class="aa-group">
+						<span class="text-muted small" id="aa-updated"></span>
+						<button type="button" class="btn btn-sm btn-outline-secondary" id="aa-refresh"><i class="fa fa-refresh"></i> Refresh</button>
+						<button type="button" class="btn btn-sm btn-outline-secondary" id="aa-live" aria-pressed="false">Auto-refresh: off</button>
+						<button type="button" class="btn btn-sm btn-outline-secondary" id="aa-export"><i class="fa fa-download"></i> Export CSV</button>
+					</div>
+				</div>
+
+				<div class="card" id="audit-activity-card"
+					 th:attr="data-audit-url=@{/admin/audit},data-activity-url=@{/admin/audit-activity},data-volume-url=@{/admin/volume}">
+					<div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+						<div><strong class="card-title">Audit activity</strong>
+							<div class="text-muted small">Events over time, by channel and where requests came from</div></div>
+						<button type="button" class="btn btn-sm btn-outline-primary" id="aa-open-audit">Open in Audit log</button>
+					</div>
+					<div class="card-body">
+						<div class="aa-filter">
+							<div class="aa-filter-row">
+								<span class="aa-label">Group by</span>
+								<div class="btn-group" role="group" aria-label="Group by" id="aa-group">
+									<button type="button" class="btn btn-sm btn-outline-primary active" id="aa-group-event" data-group="event">Events</button>
+									<button type="button" class="btn btn-sm btn-outline-primary" id="aa-group-channel" data-group="channel">Channels</button>
+									<button type="button" class="btn btn-sm btn-outline-primary" id="aa-group-location" data-group="location">Locations</button>
+								</div>
+								<span class="aa-label ml-3">Filter</span>
+								<div class="btn-group" role="group" aria-label="Include or exclude" id="aa-mode">
+									<button type="button" class="btn btn-sm btn-outline-primary" id="aa-filter-include" data-mode="include">Include</button>
+									<button type="button" class="btn btn-sm btn-outline-primary active" id="aa-filter-exclude" data-mode="exclude">Exclude</button>
+								</div>
+								<span class="text-muted small">values of</span>
+								<div class="btn-group" role="group" aria-label="Filter field" id="aa-field">
+									<button type="button" class="btn btn-sm btn-outline-primary" id="aa-field-event" data-field="event">Events</button>
+									<button type="button" class="btn btn-sm btn-outline-primary active" id="aa-field-channel" data-field="channel">Channels</button>
+									<button type="button" class="btn btn-sm btn-outline-primary" id="aa-field-location" data-field="location">Locations</button>
+								</div>
+							</div>
+							<div class="aa-chips" id="aa-chips"></div>
+							<div class="text-muted small"><span id="aa-summary"></span> <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="aa-clear">Clear</button></div>
+						</div>
+						<div class="aa-kpis">
+							<div class="aa-kpi"><div class="aa-kpi-label">Audit events</div><div class="aa-kpi-value" id="aa-kpi-total">–</div><div class="aa-kpi-sub" id="aa-kpi-total-sub"></div></div>
+							<div class="aa-kpi"><div class="aa-kpi-label">Failed events</div><div class="aa-kpi-value" id="aa-kpi-failed">–</div><div class="aa-kpi-sub" id="aa-kpi-failed-sub"></div></div>
+							<div class="aa-kpi"><div class="aa-kpi-label">Top channel</div><div class="aa-kpi-value" id="aa-kpi-channel">–</div><div class="aa-kpi-sub" id="aa-kpi-channel-sub"></div></div>
+							<div class="aa-kpi"><div class="aa-kpi-label">Top location</div><div class="aa-kpi-value" id="aa-kpi-location">–</div><div class="aa-kpi-sub" id="aa-kpi-location-sub"></div></div>
+						</div>
+						<div class="aa-body">
+							<div class="aa-chart"><canvas id="aa-chart"></canvas></div>
+							<div class="aa-side">
+								<div class="aa-side-title" id="aa-breakdown-title">Events by event type</div>
+								<div id="aa-breakdown"></div>
+							</div>
+						</div>
+						<div class="db-empty" id="aa-empty" style="display:none"><i class="fa fa-shield"></i><span id="aa-empty-text">No audit events for these filters.</span></div>
+						<div class="text-muted small mt-2">Click a point or a row to open the Audit log with that value.</div>
 					</div>
 				</div>
 
 				<div class="card">
-					<div class="card-header"><strong class="card-title">Transaction volume, last 14 days</strong></div>
+					<div class="card-header"><strong class="card-title" id="volume-title">Transaction volume, last 7 days</strong></div>
 					<div class="card-body"><div class="admin-chart"><canvas id="volumeChart"></canvas></div></div>
 				</div>
-
 				<div class="row">
 					<div class="col-lg-7">
 						<div class="card">
@@ -123,31 +213,6 @@
 	</div>
 
 	<div th:replace="~{common/sections :: footer-scripts}"></div>
-	<script th:inline="javascript">
-	/*<![CDATA[*/
-	(function () {
-		var labels = /*[[${chartLabels}]]*/ [];
-		var fx = window.dbMoney || { symbol: '$', convert: function (v) { return Number(v); } };
-		var credits = (/*[[${chartCredits}]]*/ []).map(function (v) { return fx.convert(v); });
-		var debits = (/*[[${chartDebits}]]*/ []).map(function (v) { return fx.convert(v); });
-		new Chart(document.getElementById('volumeChart'), {
-			type: 'bar',
-			data: {
-				labels: labels,
-				datasets: [
-					{ label: 'Credits', data: credits, backgroundColor: 'rgba(18,181,166,.75)' },
-					{ label: 'Debits', data: debits, backgroundColor: 'rgba(20,99,255,.75)' }
-				]
-			},
-			options: {
-				maintainAspectRatio: false,
-				legend: { position: 'bottom' },
-				scales: { yAxes: [{ ticks: { beginAtZero: true, callback: function (v) { return fx.symbol + v.toLocaleString(); } } }],
-				          xAxes: [{ gridLines: { display: false } }] }
-			}
-		});
-	})();
-	/*]]>*/
-	</script>
+	<script th:src="@{/js/admin-audit-activity.js}"></script>
 </body>
 </html>

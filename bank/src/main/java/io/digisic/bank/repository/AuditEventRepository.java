@@ -1,9 +1,12 @@
 package io.digisic.bank.repository;
 
 import java.util.Date;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import io.digisic.bank.model.AuditEvent;
 
@@ -12,4 +15,16 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, Long>, J
 	long countByActionAndTimestampAfter(String action, Date after);
 
 	long countByActionAndChannelAndTimestampAfter(String action, String channel, Date after);
+
+	long countByTimestampAfter(Date after);
+
+	long countBySuccessAndTimestampAfter(boolean success, Date after);
+
+	/*
+	 * Narrow projection for the dashboard's audit activity report, so it does not load whole entities.
+	 * Columns: timestamp, action, channel, location, success.
+	 */
+	@Query("select e.timestamp, e.action, e.channel, e.location, e.success from AuditEvent e "
+			+ "where e.timestamp >= :from and e.timestamp < :to")
+	List<Object[]> findActivity(@Param("from") Date from, @Param("to") Date to);
 }

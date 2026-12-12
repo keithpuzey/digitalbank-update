@@ -42,9 +42,22 @@
 									<option value="0" th:selected="${days == 0}">All time</option>
 								</select>
 							</div>
+							<input type="hidden" name="location" th:if="${location != null}" th:value="${location}">
+							<input type="hidden" name="exclude_action" th:if="${excludeAction != null}" th:value="${excludeAction}">
+							<input type="hidden" name="exclude_channel" th:if="${excludeChannel != null}" th:value="${excludeChannel}">
+							<input type="hidden" name="exclude_location" th:if="${excludeLocation != null}" th:value="${excludeLocation}">
+							<input type="hidden" name="from" th:if="${fromDate != null}" th:value="${fromDate}">
+							<input type="hidden" name="to" th:if="${toDate != null}" th:value="${toDate}">
+							<input type="hidden" name="from_time" th:if="${fromTime != null}" th:value="${fromTime}">
+							<input type="hidden" name="until_time" th:if="${untilTime != null}" th:value="${untilTime}">
 							<button type="submit" id="audit-filter-submit" class="btn btn-primary"><i class="fa fa-filter"></i> Apply</button>
 							<a id="audit-filter-reset" class="btn btn-light" th:href="@{/admin/audit}">Reset</a>
 						</form>
+						<div class="mt-2 text-muted small" id="audit-active-filters" th:if="${!#lists.isEmpty(activeFilters)}">
+							<i class="fa fa-filter"></i> From the dashboard:
+							<span class="db-pill info mr-1" th:each="f : ${activeFilters}" th:text="${f}"></span>
+							<a th:href="@{/admin/audit}">Clear</a>
+						</div>
 					</div>
 				</div>
 
@@ -80,9 +93,9 @@
 						<span th:text="'Page ' + ${result.number + 1} + ' of ' + ${result.totalPages}"></span>
 						<div>
 							<a id="audit-prev" class="btn btn-sm btn-light" th:classappend="${result.first} ? 'disabled'"
-							   th:href="@{/admin/audit(actor=${actor}, action=${action}, channel=${channel}, days=${days}, page=${result.number - 1})}">Previous</a>
+							   th:href="@{/admin/audit(actor=${actor}, action=${action}, channel=${channel}, location=${location}, exclude_action=${excludeAction}, exclude_channel=${excludeChannel}, exclude_location=${excludeLocation}, from=${fromDate}, to=${toDate}, from_time=${fromTime}, until_time=${untilTime}, days=${days}, page=${result.number - 1})}">Previous</a>
 							<a id="audit-next" class="btn btn-sm btn-light" th:classappend="${result.last} ? 'disabled'"
-							   th:href="@{/admin/audit(actor=${actor}, action=${action}, channel=${channel}, days=${days}, page=${result.number + 1})}">Next</a>
+							   th:href="@{/admin/audit(actor=${actor}, action=${action}, channel=${channel}, location=${location}, exclude_action=${excludeAction}, exclude_channel=${excludeChannel}, exclude_location=${excludeLocation}, from=${fromDate}, to=${toDate}, from_time=${fromTime}, until_time=${untilTime}, days=${days}, page=${result.number + 1})}">Next</a>
 						</div>
 					</div>
 				</div>

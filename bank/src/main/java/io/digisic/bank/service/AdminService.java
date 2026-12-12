@@ -16,12 +16,14 @@ import org.springframework.stereotype.Service;
 
 import io.digisic.bank.model.Account;
 import io.digisic.bank.model.AccountTransaction;
+import io.digisic.bank.model.TransactionDispute;
 import io.digisic.bank.model.TransactionType;
 import io.digisic.bank.model.UserProfile;
 import io.digisic.bank.model.security.Role;
 import io.digisic.bank.model.security.Users;
 import io.digisic.bank.repository.AccountRepository;
 import io.digisic.bank.repository.AdminTransactionRepository;
+import io.digisic.bank.repository.TransactionDisputeRepository;
 import io.digisic.bank.util.Constants;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -43,6 +45,8 @@ public class AdminService {
 	@Autowired private AccountRepository accountRepository;
 	@Autowired private AdminTransactionRepository transactionRepository;
 	@Autowired private AuditService auditService;
+	@Autowired private AuditActivityService auditActivity;
+	@Autowired private TransactionDisputeRepository disputeRepository;
 
 	private final SecureRandom random = new SecureRandom();
 
@@ -243,7 +247,39 @@ public class AdminService {
 		}
 		m.put("logins24hByChannel", loginsByChannel);
 		m.put("recentAudit", auditService.search(null, null, null, 0, 8).getContent());
+		m.put("openDisputes", disputeRepository.countByStatus(TransactionDispute.Status.SUBMITTED));
+		m.put("audit24h", auditService.countAllSince(dayAgo));
+		m.put("auditFailed24h", auditService.countFailedSince(dayAgo));
+		m.put("loginSparkline", Arrays.stream(auditActivity.rollingHourly(AuditService.LOGIN_SUCCESS, now)).boxed().collect(Collectors.toList()));
 		m.putAll(dailyVolume(14));
+		return m;
+	}
+
+	/** Credits and debits per bucket (hour or day) for the dashboard's transaction volume chart. */
+	public Map<String, Object> volume(AuditActivityService.Window w) {
+		TransactionFilter f = new TransactionFilter();
+		f.from = w.fromDate;
+		f.to = w.toDate;
+		int n = w.buckets();
+		BigDecimal[] credits = new BigDecimal[n], debits = new BigDecimal[n];
+		Arrays.fill(credits, BigDecimal.ZERO);
+		Arrays.fill(debits, BigDecimal.ZERO);
+		for (AccountTransaction t : transactionRepository.findAll(spec(f))) {
+			if (t.getAmount() == null) continue;
+			int b = w.bucketOf(t.getTransactionDate());
+			if (b < 0) continue;
+			if (t.getAmount().signum() >= 0) credits[b] = credits[b].add(t.getAmount());
+			else debits[b] = debits[b].add(t.getAmount().abs());
+		}
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("labels", w.labels);
+		m.put("credits", Arrays.asList(credits));
+		m.put("debits", Arrays.asList(debits));
+		m.put("hourly", w.hourly);
+		m.put("fromHour", w.fromHour);
+		m.put("toHour", w.toHour);
+		m.put("from", w.fromDate.toString());
+		m.put("to", w.toDate.toString());
 		return m;
 	}
 
