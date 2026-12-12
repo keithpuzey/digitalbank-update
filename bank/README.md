@@ -298,3 +298,35 @@ See the additional list of [contributors](https://github.com/digisic/Digital-Ban
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+
+## Multi-vertical demo platform
+
+The same application now hosts ten demo verticals. Financial is the original digital bank (`/home`); the others live under `/v/{vertical}`:
+
+| Key | Demo | Industry |
+|-----|------|----------|
+| financial | DigiBank | Financial services |
+| retail | DigiShop | Retail (basket, coupons, reviews) |
+| travel | DigiTravel | Travel (flights/hotels, seat inventory) |
+| grocery | DigiGrocer | Retail - groceries (delivery slots) |
+| health | DigiHealth | Healthcare (appointments, prescriptions, labs) |
+| insurance | DigiCover | Insurance (quote, policy, claim) |
+| telecom | DigiMobile | Telecom (plans, devices, top-ups, usage) |
+| logistics | DigiShip | Logistics (shipments, tracking events) |
+| gov | DigiGov | Public sector (applications, appointments) |
+| utilities | DigiPower | Utilities (meter readings, bills, outages) |
+
+* **Admin console** (ROLE_ADMIN): `/admin/platform` (usage per vertical), `/admin/platform/reports` (charts, detail, CSV export), `/admin/platform/settings` (switch verticals on/off, inject latency/errors, reset data, generate usage history, schema status).
+* **REST API**: `/api/v1/verticals/{vertical}/{entity}` using the normal JWT from `/api/v1/auth`.
+* **Schemas**: Flyway migrations in `src/main/resources/db/migration` (history table `platform_schema_history`) run on every start, then `SchemaVerifier` checks every vertical table and column against its definition. Set `io.digisic.platform.schema.fail-on-mismatch=false` to only warn. Works on H2, MySQL, PostgreSQL and SQL Server.
+* **Adding a vertical**: add a migration `V{n}__name.sql`, a `VerticalModule` class in `io.digisic.bank.platform.verticals` (entities, actions, seed data) and it appears in the menus, API, reports and admin console automatically.
+
+### Landing page and direct links
+* `/` is a public landing page describing every demo, with **Launch demo** and **Details** buttons.
+* `/demo/{key}` is a public, shareable page per demo (for example `/demo/retail`, `/demo/insurance`); `/demo/financial` is the bank.
+* `/v/{key}` (and any page below it, such as `/v/retail/product`) is a direct link into the demo. If you are not signed in you are asked to sign in and then returned to that exact page, administrators included.
+* The signed-in bank home is still `/home`.
+
+### Docker / Tomcat notes
+* The server root (`http://host:8080/`) now redirects to the landing page at `/bank/`. The previous marketing page is still available at `/digitalbank.jsp`. Rebuild the image (`mvn package`, then `docker build`) to pick this up.
+* Platform schema migrations are run by `PlatformMigrator` after Hibernate has updated the bank tables, not by Spring Boot's Flyway auto-configuration (`spring.flyway.enabled=false`). This is required for deployments that set `spring.jpa.defer-datasource-initialization=true`, where Boot's own Flyway wiring fails with "Circular depends-on relationship between 'flyway' and 'entityManagerFactory'".

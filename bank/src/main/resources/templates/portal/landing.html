@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${pageTitle} + ' - Demo Environments'">Demo Environments</title>
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+	<link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="portal">
+<nav class="pt-nav"><div class="in">
+	<a class="pt-brand" th:href="@{/}"><span class="logo"><i class="fa fa-cubes"></i></span> Demo Environments</a>
+	<div class="links">
+		<a th:href="@{/#demos}">Demos</a>
+		<a th:href="@{/swagger-ui/index.html}">API docs</a>
+		<a th:if="${signedIn}" th:href="@{/home}">My banking</a>
+		<a th:if="${!signedIn}" th:href="@{/signup}">Register</a>
+		<a class="pt-btn primary" th:if="${!signedIn}" th:href="@{/login}"><i class="fa fa-sign-in"></i> Sign in</a>
+		<a class="pt-btn ghost" th:if="${signedIn}" th:href="@{/logout}">Sign out</a>
+	</div></div></nav>
+<header class="pt-hero"><div class="in">
+	<h1>One platform. Ten industry demo environments.</h1>
+	<p>Explore realistic, database-backed demo applications for banking, retail, travel, groceries, healthcare, insurance, telecom, logistics, government and utilities. Each one has a web UI and a REST API, and every demo has its own direct link you can share.</p>
+	<div class="actions">
+		<a class="pt-btn primary" th:href="@{/#demos}"><i class="fa fa-th-large"></i> Browse the demos</a>
+		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup}"><i class="fa fa-user-plus"></i> Create an account</a>
+		<a class="pt-btn ghost" th:href="@{/swagger-ui/index.html}"><i class="fa fa-code"></i> API documentation</a>
+	</div>
+</div></header>
+
+<div class="pt-stats">
+	<div class="pt-stat"><b th:text="${total}">10</b><span>Demo environments</span></div>
+	<div class="pt-stat"><b>Web + API</b><span>Every scenario, both ways in</span></div>
+	<div class="pt-stat"><b>Live data</b><span>Seeded catalogues and sample data</span></div>
+	<div class="pt-stat"><b>Usage reports</b><span>Per-demo analytics for admins</span></div>
+</div>
+
+<section class="pt-section" id="demos">
+	<h2>Choose a demo</h2>
+	<p class="lead">Select <b>Launch demo</b> to open it (you will be asked to sign in), or <b>Details</b> for a page about that demo that you can bookmark or share.</p>
+	<div class="pt-grid">
+		<div class="pt-card" th:each="c : ${cards}" th:id="|demo-${c.v.key}|" th:style="|--c:${c.v.color};--c2:${c.v.color2}|">
+			<div class="band">
+				<span class="ico"><i class="fa" th:classappend="${c.v.icon}"></i></span>
+				<div><h3 th:text="${c.v.name}">Demo</h3><small th:text="${c.v.industry}">Industry</small></div>
+				<span class="state" th:text="${c.live} ? 'LIVE' : 'OFFLINE'"></span>
+			</div>
+			<div class="body">
+				<div class="tag" th:text="${c.v.tagline}"></div>
+				<p th:text="${c.v.intro}"></p>
+				<div class="pt-chips"><span class="pt-chip" th:each="h : ${c.v.highlights}" th:text="${h}"></span></div>
+			</div>
+			<div class="foot">
+				<a class="pt-btn primary" th:classappend="${!c.live} ? 'disabled'" th:id="|launch-${c.v.key}|" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Launch demo</a>
+				<a class="pt-btn ghost" th:href="@{${c.page}}"><i class="fa fa-info-circle"></i> Details</a>
+				<div class="url">Direct link: <code th:text="${c.page}"></code></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="pt-section">
+	<h2>How it works</h2>
+	<div class="pt-how">
+		<div><span class="n">1</span><h4>Pick a scenario</h4><p>Choose an industry. Each demo is a complete little application with its own catalogue, workflows and data.</p></div>
+		<div><span class="n">2</span><h4>Sign in once</h4><p>One account works across every demo. New here? Register, then load sample data from any demo's start page.</p></div>
+		<div><span class="n">3</span><h4>Use it your way</h4><p>Click through the web UI, or call the REST API with the same login to automate and test it.</p></div>
+		<div><span class="n">4</span><h4>Watch the usage</h4><p>Administrators see traffic, business events and errors per demo, and can inject latency or failures.</p></div>
+	</div>
+</section>
+
+<footer class="pt-foot"><span>Demo application &mdash; not a real business of any kind. All data is fictional.</span>
+	<span><a th:href="@{/login}">Sign in</a> &middot; <a th:href="@{/swagger-ui/index.html}">API docs</a></span></footer>
+</body></html>

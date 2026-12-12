@@ -22,11 +22,11 @@ public class IdempotencyService {
 	static final int MAX_ENTRIES = 10_000;
 	static final int MAX_KEY_LENGTH = 100;
 
-	private record Entry(ResponseEntity<?> response, Instant created) {}
+	private record CachedResponse(ResponseEntity<?> response, Instant created) {}
 
-	private final Map<String, Entry> cache = new LinkedHashMap<>(256, 0.75f, false) {
+	private final Map<String, CachedResponse> cache = new LinkedHashMap<>(256, 0.75f, false) {
 		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, Entry> eldest) {
+		protected boolean removeEldestEntry(Map.Entry<String, CachedResponse> eldest) {
 			return size() > MAX_ENTRIES;
 		}
 	};
@@ -41,7 +41,7 @@ public class IdempotencyService {
 		String cacheKey = username + "\u0000" + key;
 		// One request per key at a time; the lock is per key string instance in the pool.
 		synchronized (cacheKey.intern()) {
-			Entry existing;
+			CachedResponse existing;
 			synchronized (cache) {
 				existing = cache.get(cacheKey);
 				if (existing != null && existing.created().plus(TTL).isBefore(Instant.now())) {
@@ -55,7 +55,7 @@ public class IdempotencyService {
 			ResponseEntity<?> response = action.get();
 			if (response.getStatusCode().is2xxSuccessful()) {
 				synchronized (cache) {
-					cache.put(cacheKey, new Entry(response, Instant.now()));
+					cache.put(cacheKey, new CachedResponse(response, Instant.now()));
 				}
 			}
 			return response;

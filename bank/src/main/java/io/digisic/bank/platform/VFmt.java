@@ -1,0 +1,115 @@
+package io.digisic.bank.platform;
+
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Map;
+
+import org.springframework.stereotype.Component;
+
+/** Formatting helpers for the vertical templates (exposed to Thymeleaf as @vfmt). */
+@Component("vfmt")
+public class VFmt {
+
+    private static final DateTimeFormatter D = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+    private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH);
+
+    public String money(Object o) {
+        if (o == null) return "";
+        BigDecimal b = o instanceof BigDecimal bd ? bd : new BigDecimal(o.toString());
+        return NumberFormat.getCurrencyInstance(Locale.US).format(b);
+    }
+
+    public String num(Object o) {
+        if (o == null) return "";
+        if (o instanceof BigDecimal b) return b.stripTrailingZeros().scale() < 0 ? b.setScale(0).toPlainString() : b.toPlainString();
+        return NumberFormat.getIntegerInstance(Locale.US).format(((Number) o).longValue());
+    }
+
+    public String date(Object o) {
+        LocalDate d = toDate(o);
+        return d == null ? "" : D.format(d);
+    }
+
+    public String datetime(Object o) {
+        LocalDateTime t = toDateTime(o);
+        return t == null ? "" : DT.format(t);
+    }
+
+    /** The value of a field formatted for display according to its type. */
+    public String cell(EntityDef.Field f, Map<String, Object> row) {
+        Object o = row.get(f.column);
+        if (o == null) return "";
+        switch (f.type) {
+            case MONEY: return money(o);
+            case DATE: return date(o);
+            case DATETIME: return datetime(o);
+            case FLAG: return ((Number) o).intValue() == 1 ? "Yes" : "No";
+            case REF: {
+                Object l = row.get(f.getLabelColumn());
+                return l == null ? "#" + o : l.toString();
+            }
+            case INT: return o.toString();
+            case DECIMAL: return o instanceof BigDecimal b ? b.stripTrailingZeros().toPlainString() : o.toString();
+            default: return o.toString();
+        }
+    }
+
+    public String title(EntityDef e, Map<String, Object> row) {
+        Object t = row.get(e.titleField);
+        EntityDef.Field f = e.field(e.titleField);
+        if (f != null && f.isRef() && row.get(f.getLabelColumn()) != null) t = row.get(f.getLabelColumn());
+        return t == null ? e.label + " #" + row.get("id") : t.toString();
+    }
+
+    public String kpi(VerticalDef.Kpi k, Number n) {
+        if (n == null) return "0";
+        return k.format == VerticalDef.Format.MONEY ? money(n) : NumberFormat.getIntegerInstance(Locale.US).format(n.longValue());
+    }
+
+    /** Bootstrap colour class for a status word. */
+    public String statusClass(Object status) {
+        if (status == null) return "secondary";
+        String s = status.toString().toUpperCase();
+        if (s.matches(".*(CANCEL|REJECT|FAIL|EXCEPTION|LAPSED|OVERDUE|NO_SHOW|EXPIRED|DECLINED|RETURNED|SUSPENDED|HIGH).*")) return "danger";
+        if (s.matches(".*(COMPLETE|DELIVER|APPROVED|PAID|ACTIVE|ISSUED|RESOLVED|CONFIRMED|ACCEPTED|NORMAL|AVAILABLE|REFILLED|DONE).*")) return "success";
+        if (s.matches(".*(PENDING|REQUEST|REVIEW|INFO|SUBMITTED|QUOTED|SCHEDULED|BOOKED|CREATED|PLACED|ORDERED|LOW|REPORTED|INVESTIGATING).*")) return "warning";
+        return "info";
+    }
+
+    public String stars(Object rating) {
+        if (rating == null) return "";
+        int n = (int) Math.round(((Number) rating).doubleValue());
+        return "★".repeat(Math.max(0, Math.min(5, n))) + "☆".repeat(Math.max(0, 5 - Math.min(5, n)));
+    }
+
+    public String pretty(String s) {
+        if (s == null) return "";
+        String t = s.replace('_', ' ').toLowerCase();
+        return Character.toUpperCase(t.charAt(0)) + t.substring(1);
+    }
+
+    private static LocalDate toDate(Object o) {
+        if (o == null) return null;
+        if (o instanceof java.sql.Date d) return d.toLocalDate();
+        if (o instanceof Timestamp t) return t.toLocalDateTime().toLocalDate();
+        if (o instanceof LocalDate d) return d;
+        if (o instanceof LocalDateTime t) return t.toLocalDate();
+        if (o instanceof java.util.Date d) return new java.sql.Date(d.getTime()).toLocalDate();
+        return null;
+    }
+
+    private static LocalDateTime toDateTime(Object o) {
+        if (o == null) return null;
+        if (o instanceof Timestamp t) return t.toLocalDateTime();
+        if (o instanceof LocalDateTime t) return t;
+        if (o instanceof java.sql.Date d) return d.toLocalDate().atStartOfDay();
+        if (o instanceof LocalDate d) return d.atStartOfDay();
+        if (o instanceof java.util.Date d) return new Timestamp(d.getTime()).toLocalDateTime();
+        return null;
+    }
+}

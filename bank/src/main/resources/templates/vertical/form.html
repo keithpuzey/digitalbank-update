@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{vertical/shell :: left}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<h3 class="mb-3" th:text="${pageTitle}">Form</h3>
+				<div class="card"><div class="card-body">
+					<form class="vt-form" method="post"
+					      th:action="${editId == null} ? @{/v/{k}/{en}(k=${v.key}, en=${e.key})} : @{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${editId})}">
+						<div class="row"><div class="col-md-6" th:each="f : ${e.formFields()}">
+							<div th:replace="~{vertical/shell :: input(${f}, ${values}, ${refOptions})}"></div>
+						</div></div>
+						<button type="submit" id="save-btn" class="btn btn-vt"><i class="fa fa-check"></i> Save</button>
+						<a class="btn btn-outline-secondary" th:href="@{/v/{k}/{en}(k=${v.key}, en=${e.key})}">Cancel</a>
+					</form></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

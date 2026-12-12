@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{vertical/shell :: left}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="vt-hero">
+					<div>
+						<div class="vt-title"><i class="fa vt-ico" th:classappend="${v.icon}"></i>
+							<div><h2 th:text="${v.name}">Demo</h2><p th:text="${v.tagline}"></p></div></div>
+						<p class="mt-2" th:if="${v.intro != ''}" th:text="${v.intro}"></p>
+						<div class="vt-chips"><span class="vt-chip" th:each="h : ${v.highlights}" th:text="${h}"></span></div>
+					</div>
+					<div>
+						<form th:if="${v.lookup != null}" th:action="@{/v/{k}/lookup(k=${v.key})}" method="get" class="form-inline">
+							<input class="form-control form-control-sm mr-2" name="q" id="lookup-q" th:placeholder="${v.lookup.label}" required>
+							<button class="btn btn-sm" id="lookup-btn"><i class="fa fa-search"></i> Find</button>
+						</form>
+					</div>
+				</div>
+
+				<div class="vt-kpis">
+					<div class="vt-kpi" th:each="k : ${kpis}">
+						<div class="ico"><i class="fa" th:classappend="${k.kpi.icon}"></i></div>
+						<div><div class="lbl" th:text="${k.kpi.label}"></div><div class="val" th:text="${@vfmt.kpi(k.kpi, k.value)}"></div></div>
+					</div>
+				</div>
+
+				<h5 class="mb-2">Explore</h5>
+				<div class="vt-tiles">
+					<a class="vt-tile" th:each="x : ${v.menuEntities()}" th:id="|tile-${x.key}|" th:href="@{/v/{k}/{e}(k=${v.key}, e=${x.key})}">
+						<div class="ico"><i class="fa" th:classappend="${x.icon}"></i></div>
+						<div class="t" th:text="${x.plural}"></div>
+						<div class="s" th:text="${x.intro}"></div>
+					</a>
+					<a class="vt-tile" th:if="${v.hasBasket()}" th:href="@{/v/{k}/basket(k=${v.key})}">
+						<div class="ico"><i class="fa fa-shopping-cart"></i></div>
+						<div class="t">Basket</div><div class="s" th:text="${basketCount} + ' in your basket'"></div>
+					</a>
+				</div>
+
+				<div class="card" th:each="m : ${mine}">
+					<div class="card-header d-flex justify-content-between">
+						<strong>Your recent <span th:text="${m.entity.plural.toLowerCase()}"></span></strong>
+						<a th:href="@{/v/{k}/{e}(k=${v.key}, e=${m.entity.key})}">View all</a>
+					</div>
+					<div class="card-body p-0"><table class="table table-hover mb-0">
+						<thead><tr><th th:each="f : ${m.entity.listFields()}" th:text="${f.label}"></th></tr></thead>
+						<tbody><tr th:each="row : ${m.rows}">
+							<td th:each="f : ${m.entity.listFields()}"><th:block th:replace="~{vertical/shell :: cell(${f}, ${row}, ${m.entity}, ${v})}"></th:block></td>
+						</tr></tbody></table></div>
+				</div>
+
+				<div class="card" th:if="${!hasData}">
+					<div class="card-body vt-empty"><i class="fa fa-database"></i>
+						<p>You have no activity in this demo yet. Use the demo normally, or load a starter set of sample data.</p>
+					</div>
+				</div>
+				<div class="d-flex" style="gap:10px">
+					<form th:action="@{/v/{k}/sample-data(k=${v.key})}" method="post"><button id="sample-data-btn" class="btn btn-outline-vt"><i class="fa fa-magic"></i> Load sample data</button></form>
+					<form th:action="@{/v/{k}/clear-data(k=${v.key})}" method="post" onsubmit="return confirm('Remove all of your data in this demo?')"><button id="clear-data-btn" class="btn btn-outline-secondary"><i class="fa fa-trash"></i> Clear my data</button></form>
+				</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

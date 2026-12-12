@@ -46,6 +46,13 @@ public class RoleBasedLoginSuccessHandler extends SavedRequestAwareAuthenticatio
 			return;
 		}
 		if (hasRole(authentication, Role.ROLE_ADMIN)) {
+			// A direct link to a demo (/v/...) is honoured for administrators too; anything else lands on the dashboard.
+			org.springframework.security.web.savedrequest.SavedRequest saved =
+					new org.springframework.security.web.savedrequest.HttpSessionRequestCache().getRequest(request, response);
+			if (saved != null && saved.getRedirectUrl() != null && (saved.getRedirectUrl().contains("/v/") || saved.getRedirectUrl().contains("/admin/platform"))) {
+				super.onAuthenticationSuccess(request, response, authentication);
+				return;
+			}
 			clearAuthenticationAttributes(request);
 			getRedirectStrategy().sendRedirect(request, response, URI_ADMIN_DASHBOARD);
 			return;

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<!-- Date range picker. action = page URL (already resolved), extra hidden fields passed as the second block -->
+<form th:fragment="range(action)" class="pc-toolbar" method="get" th:action="${action}">
+	<select name="range" id="range-select" class="form-control" onchange="document.getElementById('custom-dates').style.display = this.value=='custom' ? 'inline' : 'none'; if (this.value!='custom') this.form.submit();">
+		<option value="today" th:selected="${range=='today'}">Today</option>
+		<option value="7d" th:selected="${range=='7d'}">Last 7 days</option>
+		<option value="30d" th:selected="${range=='30d'}">Last 30 days</option>
+		<option value="60d" th:selected="${range=='60d'}">Last 60 days</option>
+		<option value="custom" th:selected="${range=='custom'}">Custom</option>
+	</select>
+	<span id="custom-dates" th:style="${range=='custom'} ? '' : 'display:none'">
+		<input type="date" name="from" class="form-control" th:value="${from}"> to <input type="date" name="to" class="form-control" th:value="${to}">
+		<button class="btn btn-sm btn-primary">Apply</button>
+	</span>
+	<th:block th:if="${vertical != null}"><input type="hidden" name="vertical" th:value="${vertical}"></th:block>
+	<span class="text-muted" th:text="${from} + ' – ' + ${to}"></span>
+</form>
+</body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{vertical/shell :: left}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<h3 class="mb-3"><i class="fa fa-shopping-cart"></i> Your basket</h3>
+				<div class="card" th:if="${view.lines.isEmpty()}"><div class="card-body vt-empty"><i class="fa fa-shopping-basket"></i>Your basket is empty.
+					<div class="mt-3"><a class="btn btn-vt" th:href="@{/v/{k}/{en}(k=${v.key}, en=${v.basket.catalogEntity})}">Browse</a></div></div></div>
+				<div class="vt-detail" th:if="${!view.lines.isEmpty()}">
+					<div class="card"><div class="card-body p-0">
+						<table class="table mb-0" id="basket-table">
+							<thead><tr><th>Item</th><th class="pc-num">Price</th><th style="width:130px">Qty</th><th class="pc-num">Total</th></tr></thead>
+							<tbody><tr th:each="l : ${view.lines}">
+								<td><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${v.basket.catalogEntity}, id=${l['id']})}" th:text="${l[v.basket.nameColumn]}"></a></td>
+								<td class="pc-num" th:text="${@vfmt.money(l[v.basket.priceColumn])}"></td>
+								<td><form th:action="@{/v/{k}/basket/update(k=${v.key})}" method="post" class="form-inline">
+									<input type="hidden" name="productId" th:value="${l['id']}">
+									<input type="number" name="qty" th:value="${l['qty']}" min="0" class="form-control form-control-sm" style="width:64px">
+									<button class="btn btn-sm btn-outline-secondary ml-1"><i class="fa fa-refresh"></i></button></form></td>
+								<td class="pc-num" th:text="${@vfmt.money(l['line_total'])}"></td>
+							</tr></tbody></table></div></div>
+					<div class="card"><div class="card-body">
+						<h5>Checkout</h5>
+						<form class="vt-form" th:action="@{/v/{k}/basket/checkout(k=${v.key})}" method="post">
+							<th:block th:each="f : ${extras}"><div th:replace="~{vertical/shell :: input(${f}, ${emptyValues}, ${refOptions})}"></div></th:block>
+							<p class="d-flex justify-content-between"><span>Subtotal (<span th:text="${view.items}"></span> items)</span>
+								<strong id="basket-subtotal" th:text="${@vfmt.money(view.subtotal)}"></strong></p>
+							<button id="checkout-btn" class="btn btn-vt btn-block"><i class="fa fa-lock"></i> Place order</button>
+						</form></div></div>
+				</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

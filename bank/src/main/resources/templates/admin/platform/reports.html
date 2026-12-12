@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+				<div th:replace="~{admin/platform/fragments :: range(@{/admin/platform/reports})}"></div>
+				<form class="pc-toolbar" method="get" th:action="@{/admin/platform/reports}" id="report-filter">
+					<input type="hidden" name="range" th:value="${range}"><input type="hidden" name="from" th:value="${from}"><input type="hidden" name="to" th:value="${to}">
+					<select name="vertical" class="form-control" id="vertical-select" onchange="this.form.submit()">
+						<option value="">All verticals</option>
+						<option th:each="x : ${allVerticals}" th:value="${x.key}" th:text="${x.name}" th:selected="${x.key == vertical}"></option>
+					</select>
+					<select name="metric" class="form-control" id="metric-select" onchange="this.form.submit()">
+						<option th:each="m : ${metrics}" th:value="${m}" th:text="${@vfmt.pretty(m)}" th:selected="${m == metric}"></option>
+					</select>
+					<label class="mb-0"><input type="checkbox" name="split" value="true" th:checked="${split}" onchange="this.form.submit()"> Split by vertical</label>
+					<label class="mb-0"><input type="checkbox" name="hourly" value="true" th:checked="${hourly}" onchange="this.form.submit()"> Hourly (up to 3 days)</label>
+					<a class="btn btn-outline-primary btn-sm" id="export-csv" th:href="@{/admin/platform/reports/export.csv(range=${range}, from=${from}, to=${to}, vertical=${vertical}, hourly=${hourly}, split=${split})}"><i class="fa fa-download"></i> Export CSV</a>
+				</form>
+				<div class="card"><div class="card-body"><div class="pc-chart"><canvas id="chart-report" th:data-metric="${metric}" th:data-split="${split}" th:data-vertical="${vertical}" th:data-hourly="${hourly}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="line"></canvas></div></div></div>
+				<div class="card mt-3"><div class="card-header"><strong>Detail</strong></div><div class="card-body p-0 table-responsive">
+					<table class="table table-sm table-hover mb-0 pc-table" id="report-table">
+						<thead><tr><th>Period</th><th>Vertical</th><th class="pc-num">Requests</th><th class="pc-num">Errors</th><th class="pc-num">Error %</th><th class="pc-num">Avg ms</th><th class="pc-num">Users</th><th class="pc-num">Events</th><th class="pc-num">Revenue</th></tr></thead>
+						<tbody><tr th:each="r : ${rows}"><td th:text="${r.bucket}"></td><td th:text="${r.vertical}"></td><td class="pc-num" th:text="${r.requests}"></td><td class="pc-num" th:text="${r.errors}"></td>
+							<td class="pc-num" th:text="${r.errorRate}"></td><td class="pc-num" th:text="${r.avgMs}"></td><td class="pc-num" th:text="${r.users}"></td><td class="pc-num" th:text="${r.events}"></td><td class="pc-num" th:text="${@vfmt.money(r.revenue)}"></td></tr>
+						<tr th:if="${rows.isEmpty()}"><td colspan="9" class="text-muted p-3">No data for this selection.</td></tr></tbody></table></div></div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Top endpoints</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<tbody><tr th:each="e : ${endpoints}"><td th:text="${e.vertical}"></td><td><code th:text="${e.method} + ' ' + ${e.endpoint}"></code></td><td class="pc-num" th:text="${e.requests}"></td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Business events</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<tbody><tr th:each="e : ${events}"><td th:text="${e.entity}"></td><td th:text="${e.type}"></td><td class="pc-num" th:text="${e.count}"></td><td class="pc-num" th:text="${@vfmt.money(e.amount)}"></td></tr></tbody></table></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/platform-admin.js}"></script>
+</body>
+</html>

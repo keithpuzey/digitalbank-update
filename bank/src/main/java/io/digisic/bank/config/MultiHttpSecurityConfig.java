@@ -47,6 +47,7 @@ public class MultiHttpSecurityConfig {
             Constants.URI_CONTACT_RES, 
             Constants.URI_ERROR_RES,
             Constants.URI_ROOT,
+            "/demo", "/demo/**",
             Constants.URI_SIGNUP,
             Constants.URI_H2_CONSOLE,
             Constants.URI_SWAGGER_UI,

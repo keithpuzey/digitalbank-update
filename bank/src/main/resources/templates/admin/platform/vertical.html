@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+				<div class="d-flex justify-content-between flex-wrap mb-2">
+					<h3><i class="fa mr-2" th:classappend="${v.icon}" th:style="|color:${v.color}|"></i><span th:text="${v.name}"></span> usage</h3>
+					<div><a class="btn btn-outline-secondary" th:href="@{/admin/platform}">All verticals</a>
+						<a class="btn btn-outline-primary" th:href="${v.builtIn} ? @{/home} : @{/v/{k}(k=${v.key})}">Open demo</a>
+						<a class="btn btn-outline-primary" th:href="@{/admin/platform/settings}">Settings</a></div>
+				</div>
+				<div th:replace="~{admin/platform/fragments :: range(@{/admin/platform/verticals/{k}(k=${v.key})})}"></div>
+				<div class="vt-kpis" th:if="${s != null}">
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-exchange"></i></div><div><div class="lbl">Requests</div><div class="val" th:text="${s['requests']}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-users"></i></div><div><div class="lbl">Users</div><div class="val" th:text="${s['users']}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-bolt"></i></div><div><div class="lbl">Events</div><div class="val" th:text="${s['events']}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-money"></i></div><div><div class="lbl">Revenue</div><div class="val" th:text="${@vfmt.money(s['revenue'])}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-clock-o"></i></div><div><div class="lbl">Avg / p95</div><div class="val" th:text="${s['avgMs']} + ' / ' + ${s['p95']} + ' ms'"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-exclamation-triangle"></i></div><div><div class="lbl">Error rate</div><div class="val" th:text="${s['errorRate']} + '%'"></div></div></div>
+				</div>
+				<div class="pc-two">
+					<div class="card"><div class="card-header"><strong>Requests</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-requests" data-metric="requests" data-split="false" th:data-vertical="${v.key}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="line"></canvas></div></div></div>
+					<div class="card"><div class="card-header"><strong>Business events</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-events" data-metric="events" data-split="false" th:data-vertical="${v.key}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="bar"></canvas></div></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Business events</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<thead><tr><th>Entity</th><th>Event</th><th class="pc-num">Count</th><th class="pc-num">Value</th></tr></thead>
+						<tbody><tr th:each="e : ${events}"><td th:text="${e.entity}"></td><td th:text="${e.type}"></td><td class="pc-num" th:text="${e.count}"></td><td class="pc-num" th:text="${@vfmt.money(e.amount)}"></td></tr>
+						<tr th:if="${events.isEmpty()}"><td colspan="4" class="text-muted">No events in this period.</td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Most active users</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<thead><tr><th>User</th><th class="pc-num">Requests</th><th>Last seen</th></tr></thead>
+						<tbody><tr th:each="u : ${users}"><td th:text="${u.username}"></td><td class="pc-num" th:text="${u.requests}"></td><td th:text="${@vfmt.datetime(u.lastSeen)}"></td></tr>
+						<tr th:if="${users.isEmpty()}"><td colspan="3" class="text-muted">No users in this period.</td></tr></tbody></table></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Endpoints</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<thead><tr><th>Endpoint</th><th class="pc-num">Requests</th><th class="pc-num">Avg ms</th><th class="pc-num">Errors</th></tr></thead>
+						<tbody><tr th:each="e : ${endpoints}"><td><code th:text="${e.method} + ' ' + ${e.endpoint}"></code></td><td class="pc-num" th:text="${e.requests}"></td><td class="pc-num" th:text="${e.avgMs}"></td><td class="pc-num" th:text="${e.errors}"></td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Data held</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<tbody><tr th:each="c : ${counts}"><td th:text="${c.entity.plural}"></td><td class="pc-num" th:text="${c.count}"></td></tr></tbody></table></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/platform-admin.js}"></script>
+</body>
+</html>

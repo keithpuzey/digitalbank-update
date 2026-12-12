@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+				<div th:replace="~{admin/platform/fragments :: range(@{/admin/platform})}"></div>
+
+				<div class="vt-kpis">
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-exchange"></i></div><div><div class="lbl">Requests</div><div class="val" id="kpi-requests" th:text="${totals['requests']}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-users"></i></div><div><div class="lbl">Active users</div><div class="val" th:text="${totals['users']}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-bolt"></i></div><div><div class="lbl">Business events</div><div class="val" th:text="${totals['events']}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-money"></i></div><div><div class="lbl">Demo revenue</div><div class="val" th:text="${@vfmt.money(totals['revenue'])}"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-clock-o"></i></div><div><div class="lbl">Avg response</div><div class="val" th:text="${totals['avgMs']} + ' ms'"></div></div></div>
+					<div class="vt-kpi"><div class="ico"><i class="fa fa-exclamation-triangle"></i></div><div><div class="lbl">Error rate</div><div class="val" th:text="${totals['errorRate']} + '%'"></div></div></div>
+				</div>
+
+				<div class="pc-cards">
+					<div class="pc-card" th:each="c : ${cards}" th:style="|--vt:${c.v.color}|">
+						<div class="d-flex justify-content-between">
+							<div><h4><i class="fa mr-1" th:classappend="${c.v.icon}" th:style="|color:${c.v.color}|"></i><span th:text="${c.v.name}"></span></h4>
+								<div class="meta" th:text="${c.v.industry}"></div></div>
+							<div>
+								<span class="badge" th:classappend="${c.setting.enabled} ? 'badge-success' : 'badge-secondary'" th:text="${c.setting.enabled} ? 'Live' : 'Off'"></span>
+								<span class="pc-fault" th:if="${c.setting.faulty}" title="Fault injection active">FAULTS</span>
+							</div>
+						</div>
+						<div class="nums">
+							<div><b th:text="${c.requests}"></b><span>Requests</span></div>
+							<div><b th:text="${c.users}"></b><span>Users</span></div>
+							<div><b th:text="${c.events}"></b><span>Events</span></div>
+							<div><b th:text="${c.avgMs} + ' ms'"></b><span>Avg</span></div>
+							<div><b th:text="${c.p95} + ' ms'"></b><span>p95</span></div>
+							<div><b th:text="${c.errorRate} + '%'"></b><span>Errors</span></div>
+						</div>
+						<a class="btn btn-sm btn-outline-primary" th:href="@{/admin/platform/verticals/{k}(k=${c.v.key}, range=${range}, from=${from}, to=${to})}">Usage detail</a>
+						<a class="btn btn-sm btn-outline-secondary" th:href="${c.v.builtIn} ? @{/home} : @{/v/{k}(k=${c.v.key})}">Open demo</a>
+					</div>
+				</div>
+
+				<div class="pc-two">
+					<div class="card"><div class="card-header"><strong>Requests per vertical</strong></div>
+						<div class="card-body"><div class="pc-chart"><canvas id="chart-requests" data-metric="requests" data-split="true" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="line"></canvas></div></div></div>
+					<div class="card"><div class="card-header"><strong>Business events per vertical</strong></div>
+						<div class="card-body"><div class="pc-chart"><canvas id="chart-events" data-metric="events" data-split="true" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="bar"></canvas></div></div></div>
+				</div>
+
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Busiest endpoints</strong></div>
+						<div class="card-body p-0"><table class="table table-sm pc-table mb-0">
+							<thead><tr><th>Vertical</th><th>Endpoint</th><th class="pc-num">Requests</th><th class="pc-num">Avg ms</th><th class="pc-num">Errors</th></tr></thead>
+							<tbody><tr th:each="e : ${topEndpoints}"><td th:text="${e.vertical}"></td><td><code th:text="${e.method} + ' ' + ${e.endpoint}"></code></td>
+								<td class="pc-num" th:text="${e.requests}"></td><td class="pc-num" th:text="${e.avgMs}"></td><td class="pc-num" th:text="${e.errors}"></td></tr>
+							<tr th:if="${topEndpoints.isEmpty()}"><td colspan="5" class="text-muted">No traffic recorded in this period. Use the demos, or generate history under Platform Settings.</td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Response status mix</strong></div>
+						<div class="card-body"><div class="pc-chart small"><canvas id="chart-status" th:data-labels="${#strings.listJoin(statusMix.![class], ',')}" th:data-values="${#strings.listJoin(statusMix.![count], ',')}"></canvas></div></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/platform-admin.js}"></script>
+</body>
+</html>

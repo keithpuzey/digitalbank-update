@@ -43,16 +43,6 @@ public class WebHomeController extends WebCommonController {
 	private AdminService adminService;
 	
 	/*
-	 * Root of application. Redirects to home.
-	 */
-	@GetMapping(Constants.URI_ROOT)
-	public String root() {
-		
-		
-		return Constants.DIR_REDIRECT + Constants.URI_HOME;
-	}
-  
-	/*
 	 * Login Page
 	 */
 	@GetMapping(Constants.URI_LOGIN)
