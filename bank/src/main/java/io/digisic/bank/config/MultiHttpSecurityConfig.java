@@ -116,7 +116,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
 
  // --- Form Login Security Configuration (Default Order) ---
     @Bean
-    public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService,
+    public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService, io.digisic.bank.platform.VerticalRegistry verticalRegistry,
                                               @Value("${io.digisic.max.sessions}") String propMaxSessions) throws Exception {
         
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
@@ -134,24 +134,28 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
         
         LOG.info("Max Sessions per user: " + (finalMaxSessions > 0 ? finalMaxSessions : "unlimited"));
 
+        final io.digisic.bank.security.VerticalLoginSupport verticals = new io.digisic.bank.security.VerticalLoginSupport(verticalRegistry);
+
         http
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.disable())
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(verticals.entryPoint()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC).permitAll()
+                .requestMatchers("/v/*/login").permitAll()
                 .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )
             .formLogin(form -> form
                 .loginPage(Constants.URI_LOGIN)
-                .failureUrl(Constants.URI_LOGIN_ERR)
-                .successHandler(new RoleBasedLoginSuccessHandler(auditService))
+                .failureHandler(verticals.failureHandler())
+                .successHandler(new RoleBasedLoginSuccessHandler(auditService, verticals))
                 .permitAll()
             )
             .logout(logout -> logout
                 .logoutRequestMatcher(new AntPathRequestMatcher(Constants.URI_LOGOUT))
-                .logoutSuccessUrl(Constants.URI_LOGOUT_SUCC)
+                .logoutSuccessHandler(verticals.logoutHandler())
                 .deleteCookies(Constants.COO_JSESSION_ID)
                 .permitAll()
             )

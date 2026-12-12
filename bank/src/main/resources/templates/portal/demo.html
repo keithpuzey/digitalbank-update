@@ -22,19 +22,21 @@
 	<span class="ico"><i class="fa" th:classappend="${v.icon}"></i></span>
 	<div><div class="ind" th:text="${v.industry}"></div><h1 th:text="${v.name}">Demo</h1><p th:text="${v.tagline}"></p></div>
 	<div class="actions">
-		<a class="pt-btn primary" id="launch-demo" th:classappend="${!c.live} ? 'disabled'" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Launch demo</a>
+		<a class="pt-btn primary" id="launch-demo" th:if="${signedIn}" th:classappend="${!c.live} ? 'disabled'" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Open <span th:text="${v.name}"></span></a>
+		<a class="pt-btn primary" id="signin-demo" th:if="${!signedIn}" th:classappend="${!c.live} ? 'disabled'" th:href="${v.builtIn} ? @{/login} : @{/v/{k}/login(k=${v.key})}"><i class="fa fa-sign-in"></i> Sign in to <span th:text="${v.name}"></span></a>
 		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup}">Create an account</a>
 	</div>
 </div></header>
 
 <section class="pt-section" th:style="|--c:${v.color}|">
+	<div class="pt-alert ok" style="margin:0 0 18px" th:if="${param.logout}"><i class="fa fa-check-circle"></i> You have been signed out.</div>
 	<div class="pt-two">
 		<div>
 			<div class="pt-box">
 				<h3>About this demo</h3>
 				<p th:text="${v.intro}"></p>
 				<div class="pt-chips"><span class="pt-chip" th:each="h : ${v.highlights}" th:text="${h}"></span></div>
-				<p class="mt-2" th:if="${!c.live}" style="color:#b45309"><i class="fa fa-exclamation-triangle"></i> This demo is currently switched off by an administrator.</p>
+				<p class="mt-2" th:if="${!c.live}" style="color:#b45309"><i class="fa fa-exclamation-triangle"></i> This demo is currently unavailable.</p>
 			</div>
 
 			<div class="pt-box" style="margin-top:20px" th:if="${!tiles.isEmpty()}">
@@ -45,7 +47,7 @@
 						<div class="s" th:text="${t['text']}"></div>
 					</a>
 				</div>
-				<p style="color:var(--muted);font-size:13px;margin:12px 0 0">These links go to the demo and ask you to sign in first if needed.</p>
+				<p style="color:var(--muted);font-size:13px;margin:12px 0 0">These links take you into the demo and ask you to sign in to it first if needed.</p>
 			</div>
 			<div class="pt-box" style="margin-top:20px" th:if="${v.builtIn}">
 				<h3>What is inside</h3>

@@ -32,12 +32,12 @@
 	<div class="pt-stat"><b th:text="${total}">10</b><span>Demo environments</span></div>
 	<div class="pt-stat"><b>Web + API</b><span>Every scenario, both ways in</span></div>
 	<div class="pt-stat"><b>Live data</b><span>Seeded catalogues and sample data</span></div>
-	<div class="pt-stat"><b>Usage reports</b><span>Per-demo analytics for admins</span></div>
+	<div class="pt-stat"><b>Ready to demo</b><span>Sign in and start in seconds</span></div>
 </div>
 
 <section class="pt-section" id="demos">
 	<h2>Choose a demo</h2>
-	<p class="lead">Select <b>Launch demo</b> to open it (you will be asked to sign in), or <b>Details</b> for a page about that demo that you can bookmark or share.</p>
+	<p class="lead">Each demo has its own home page that you can bookmark or share. Open one to see what it does and sign in to it.</p>
 	<div class="pt-grid">
 		<div class="pt-card" th:each="c : ${cards}" th:id="|demo-${c.v.key}|" th:style="|--c:${c.v.color};--c2:${c.v.color2}|">
 			<div class="band">
@@ -51,8 +51,7 @@
 				<div class="pt-chips"><span class="pt-chip" th:each="h : ${c.v.highlights}" th:text="${h}"></span></div>
 			</div>
 			<div class="foot">
-				<a class="pt-btn primary" th:classappend="${!c.live} ? 'disabled'" th:id="|launch-${c.v.key}|" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Launch demo</a>
-				<a class="pt-btn ghost" th:href="@{${c.page}}"><i class="fa fa-info-circle"></i> Details</a>
+				<a class="pt-btn primary" th:id="|launch-${c.v.key}|" th:href="@{${c.page}}"><i class="fa fa-arrow-right"></i> Open demo</a>
 				<div class="url">Direct link: <code th:text="${c.page}"></code></div>
 			</div>
 		</div>
@@ -65,7 +64,7 @@
 		<div><span class="n">1</span><h4>Pick a scenario</h4><p>Choose an industry. Each demo is a complete little application with its own catalogue, workflows and data.</p></div>
 		<div><span class="n">2</span><h4>Sign in once</h4><p>One account works across every demo. New here? Register, then load sample data from any demo's start page.</p></div>
 		<div><span class="n">3</span><h4>Use it your way</h4><p>Click through the web UI, or call the REST API with the same login to automate and test it.</p></div>
-		<div><span class="n">4</span><h4>Watch the usage</h4><p>Administrators see traffic, business events and errors per demo, and can inject latency or failures.</p></div>
+		<div><span class="n">4</span><h4>Reset and repeat</h4><p>Load sample data or clear your own data from any demo's start page, then run the scenario again.</p></div>
 	</div>
 </section>
 

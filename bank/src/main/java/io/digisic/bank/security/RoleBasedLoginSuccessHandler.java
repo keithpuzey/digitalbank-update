@@ -25,9 +25,15 @@ public class RoleBasedLoginSuccessHandler extends SavedRequestAwareAuthenticatio
 	public static final String URI_ADMIN_DASHBOARD = "/admin";
 
 	private final AuditService auditService;
+	private final VerticalLoginSupport verticals;
 
 	public RoleBasedLoginSuccessHandler(AuditService auditService) {
+		this(auditService, null);
+	}
+
+	public RoleBasedLoginSuccessHandler(AuditService auditService, VerticalLoginSupport verticals) {
 		this.auditService = auditService;
+		this.verticals = verticals;
 		setDefaultTargetUrl(Constants.URI_HOME);
 	}
 
@@ -42,7 +48,19 @@ public class RoleBasedLoginSuccessHandler extends SavedRequestAwareAuthenticatio
 			SecurityContextHolder.clearContext();
 			HttpSession session = request.getSession(false);
 			if (session != null) session.invalidate();
-			getRedirectStrategy().sendRedirect(request, response, Constants.URI_LOGIN_ERR);
+			String vk = verticals == null ? null : verticals.fromParameter(request);
+			getRedirectStrategy().sendRedirect(request, response, vk != null ? "/v/" + vk + "/login?error" : Constants.URI_LOGIN_ERR);
+			return;
+		}
+		// Signed in from a demo's own sign-in page: stay inside that demo (a deep link that was asked for still wins)
+		String vk = verticals == null ? null : verticals.fromParameter(request);
+		if (vk != null) {
+			if (new org.springframework.security.web.savedrequest.HttpSessionRequestCache().getRequest(request, response) != null) {
+				super.onAuthenticationSuccess(request, response, authentication);
+			} else {
+				clearAuthenticationAttributes(request);
+				getRedirectStrategy().sendRedirect(request, response, "/v/" + vk);
+			}
 			return;
 		}
 		if (hasRole(authentication, Role.ROLE_ADMIN)) {

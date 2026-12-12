@@ -79,7 +79,8 @@ public class BasketService {
             if (p == null) { cart(session, vk).remove(en.getKey()); continue; }
             BigDecimal price = (BigDecimal) p.get(v.basket.priceColumn);
             BigDecimal total = price.multiply(BigDecimal.valueOf(en.getValue()));
-            Map<String, Object> line = new LinkedHashMap<>(p);
+            Map<String, Object> line = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> pe : p.entrySet()) line.put(pe.getKey().toLowerCase(), pe.getValue());
             line.put("qty", en.getValue());
             line.put("line_total", total);
             view.lines.add(line);

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{common/sections :: header-css}"/>
+<head th:replace="${v != null} ? ~{vertical/shell :: head} : ~{common/sections :: header-css}"/>
 <body>
-	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<aside th:replace="${v != null} ? ~{vertical/shell :: left} : ~{common/menus :: left-panel}"></aside>
 	<div id="right-panel" class="right-panel">
-		<header th:replace="~{common/menus :: rp-header}"/>
-		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Sorry')}"/>
+		<header th:replace="${v != null} ? ~{vertical/shell :: header} : ~{common/menus :: rp-header}"/>
+		<div th:replace="${v != null} ? ~{vertical/shell :: crumbs (pageTitle='Sorry')} : ~{common/menus :: rp-breadcrumbs (pageTitle='Sorry')}"/>
 		<div class="content mt-3"><div class="animated fadeIn">
 			<link rel="stylesheet" th:href="@{/css/vertical.css}">
 			<div class="card"><div class="card-body vt-empty">

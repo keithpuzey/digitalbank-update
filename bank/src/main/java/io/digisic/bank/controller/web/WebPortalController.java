@@ -76,6 +76,17 @@ public class WebPortalController {
         return "portal/demo";
     }
 
+    /** The demo's own sign-in page. It posts to the shared /login but carries the vertical so the user stays in it. */
+    @GetMapping("/v/{key}/login")
+    public String verticalLogin(@PathVariable String key, Principal principal, Model model) {
+        VerticalDef v = registry.get(key);
+        if (v == null || v.builtIn) throw new PlatformException("There is no demo called '" + key + "'.", 404);
+        if (principal != null) return "redirect:/v/" + key;
+        model.addAttribute("v", v);
+        model.addAttribute("pageTitle", "Sign in to " + v.name);
+        return "portal/login";
+    }
+
     @org.springframework.web.bind.annotation.ExceptionHandler(PlatformException.class)
     public String missing(PlatformException ex, Model model, jakarta.servlet.http.HttpServletResponse res) {
         res.setStatus(ex.getStatus());

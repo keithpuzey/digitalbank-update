@@ -87,3 +87,16 @@
 .pc-fault { background: #fff4e5; color: #9a5b00; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
 .pc-table td, .pc-table th { vertical-align: middle; }
 .pc-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* silo chrome: sidebar brand and top bar show the demo, not Digital Bank */
+.vt-brand { display:flex !important; align-items:center; gap:10px; font-weight:800; font-size:18px; color:#1b2537 !important; }
+.vt-brand .mark { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--vt),var(--vt2)); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:17px; flex:none; }
+.navbar-brand.vt-brand img { display:none; }
+.left-panel.vt .navbar .navbar-nav li > a:hover, .left-panel.vt .navbar .navbar-nav li.active > a { color: var(--vt) !important; }
+.left-panel.vt .menu-icon { color: var(--vt); }
+.header.vt .vt-top-title { font-weight:700; font-size:16px; color:#1b2537; line-height:40px; margin-left:12px; }
+.header.vt .vt-top-title .fa { color:var(--vt); margin-right:6px; }
+.header.vt .vt-top-title small { color:#6b7a90; margin-left:8px; font-weight:500; }
+.header.vt .vt-user { display:inline-flex; align-items:center; gap:8px; color:#1b2537; text-decoration:none; }
+.header.vt .vt-avatar { width:32px; height:32px; border-radius:50%; background:var(--vt); color:#fff; display:inline-flex; align-items:center; justify-content:center; }
+.breadcrumbs .breadcrumb a { color: var(--vt, #2563eb); }

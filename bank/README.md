@@ -316,15 +316,14 @@ The same application now hosts ten demo verticals. Financial is the original dig
 | gov | DigiGov | Public sector (applications, appointments) |
 | utilities | DigiPower | Utilities (meter readings, bills, outages) |
 
-* **Admin console** (ROLE_ADMIN): `/admin/platform` (usage per vertical), `/admin/platform/reports` (charts, detail, CSV export), `/admin/platform/settings` (switch verticals on/off, inject latency/errors, reset data, generate usage history, schema status).
 * **REST API**: `/api/v1/verticals/{vertical}/{entity}` using the normal JWT from `/api/v1/auth`.
 * **Schemas**: Flyway migrations in `src/main/resources/db/migration` (history table `platform_schema_history`) run on every start, then `SchemaVerifier` checks every vertical table and column against its definition. Set `io.digisic.platform.schema.fail-on-mismatch=false` to only warn. Works on H2, MySQL, PostgreSQL and SQL Server.
-* **Adding a vertical**: add a migration `V{n}__name.sql`, a `VerticalModule` class in `io.digisic.bank.platform.verticals` (entities, actions, seed data) and it appears in the menus, API, reports and admin console automatically.
+* **Adding a vertical**: add a migration `V{n}__name.sql`, a `VerticalModule` class in `io.digisic.bank.platform.verticals` (entities, actions, seed data) and it appears in the menus and API automatically.
 
 ### Landing page and direct links
-* `/` is a public landing page describing every demo, with **Launch demo** and **Details** buttons.
+* `/` is a public landing page describing every demo, with an **Open demo** button per card.
 * `/demo/{key}` is a public, shareable page per demo (for example `/demo/retail`, `/demo/insurance`); `/demo/financial` is the bank.
-* `/v/{key}` (and any page below it, such as `/v/retail/product`) is a direct link into the demo. If you are not signed in you are asked to sign in and then returned to that exact page, administrators included.
+* `/v/{key}` (and any page below it, such as `/v/retail/product`) is a direct link into the demo. If you are not signed in you are asked to sign in and then returned to that exact page.
 * The signed-in bank home is still `/home`.
 
 ### Docker / Tomcat notes

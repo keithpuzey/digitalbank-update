@@ -388,7 +388,12 @@ public class WebVerticalController extends WebCommonController {
     }
 
     @ExceptionHandler(PlatformException.class)
-    public String handle(PlatformException ex, Principal principal, Model model, HttpServletResponse res) {
+    public String handle(PlatformException ex, Principal principal, Model model, HttpServletResponse res, jakarta.servlet.http.HttpServletRequest req) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("/v/([a-z0-9_-]+)").matcher(req.getRequestURI());
+        if (m.find()) {
+            VerticalDef vd = registry.get(m.group(1));
+            if (vd != null && !vd.builtIn) { model.addAttribute("v", vd); model.addAttribute("basketCount", 0); }
+        }
         res.setStatus(ex.getStatus() >= 400 ? ex.getStatus() : HttpStatus.BAD_REQUEST.value());
         if (principal != null) setDisplayDefaults(principal, model);
         model.addAttribute("message", ex.getMessage());

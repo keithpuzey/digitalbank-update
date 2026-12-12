@@ -188,3 +188,10 @@ See the additional list of [contributors](https://github.com/digisic/Digital-Ban
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+
+### Vertical sign-in and silos
+Each industry demo is its own silo:
+- `/demo/{key}` is the demo's home page (what it covers, entities, sample journeys) with a **Sign in** button; `/v/{key}/login` is a sign-in page branded for that demo only.
+- Opening any `/v/{key}/...` URL while signed out redirects to that demo's own sign-in page, and after sign-in you land back on the page you asked for (or `/v/{key}`).
+- Inside a demo, the header, sidebar, page titles and sign-out show only that vertical (no Digital Bank branding). Sign-out returns to `/demo/{key}`.
+- The Digital Bank demo (`financial`) keeps its original `/login` and banking UI. Admin users see extra "Administration" links in each demo.

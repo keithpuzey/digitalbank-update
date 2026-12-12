@@ -77,3 +77,27 @@ body.portal { margin:0; font-family: Inter, "Open Sans", system-ui, -apple-syste
 .pt-mini a { display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink) !important; font-size:14px; font-weight:500; text-decoration:none !important; }
 .pt-mini a:hover { border-color:var(--brand); }
 .pt-missing { max-width:560px; margin:100px auto; text-align:center; }
+
+/* per-demo sign-in page */
+.pt-login { background:#fff; }
+.pt-login-wrap { min-height:100vh; display:grid; grid-template-columns: minmax(320px, 5fr) 6fr; }
+@media (max-width: 860px) { .pt-login-wrap { grid-template-columns: 1fr; } .pt-login-side { display:none !important; } }
+.pt-login-side { --c:var(--brand); --c2:var(--brand2); background:linear-gradient(150deg,var(--c),var(--c2)); color:#fff; padding:40px 48px; display:flex; flex-direction:column; justify-content:space-between; }
+.pt-login-brand { display:flex; align-items:center; gap:12px; font-size:22px; font-weight:800; color:#fff !important; text-decoration:none !important; }
+.pt-login-brand .fa { font-size:26px; }
+.pt-login-side .ind { text-transform:uppercase; letter-spacing:.08em; font-size:12px; opacity:.85; margin-bottom:10px; }
+.pt-login-side h1 { font-size:32px; line-height:1.2; margin:0 0 22px; font-weight:800; letter-spacing:-.01em; }
+.pt-login-side ul { list-style:none; padding:0; margin:0; } .pt-login-side li { margin:10px 0; font-size:15px; opacity:.95; } .pt-login-side li .fa { margin-right:8px; }
+.pt-login-side a { color:#fff !important; opacity:.9; }
+.pt-login-main { display:flex; align-items:center; justify-content:center; padding:32px; }
+.pt-login-card { width:100%; max-width:400px; }
+.pt-login-card h2 { margin:0 0 4px; font-size:26px; }
+.pt-login-card .muted { color:var(--muted); font-size:14px; }
+.pt-login-card .center { text-align:center; margin-top:18px; }
+.pt-login-card label { display:block; font-weight:600; font-size:13px; margin:16px 0 6px; }
+.pt-login-card input { width:100%; padding:11px 13px; border:1px solid #cfd8e6; border-radius:10px; font-size:15px; font-family:inherit; }
+.pt-login-card input:focus { outline:none; border-color:var(--c, var(--brand)); box-shadow:0 0 0 3px color-mix(in srgb, var(--c, var(--brand)) 20%, transparent); }
+.pt-login-card .pt-btn.block { width:100%; justify-content:center; margin-top:22px; padding:12px; background:var(--c, var(--brand)); }
+.pt-alert { border-radius:10px; padding:10px 14px; margin:16px 0 0; font-size:14px; }
+.pt-alert.err { background:#fdecec; color:#9b1c1c; border:1px solid #f5c2c2; }
+.pt-alert.ok { background:#e8f6ee; color:#146c3b; border:1px solid #b9e3cb; }
