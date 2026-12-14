@@ -60,8 +60,8 @@ public class HealthVertical implements VerticalModule {
                 .editableBy("doctor").onlyFor("doctor").createLabel("Add availability"));
 
         v.entity(EntityDef.catalog("medication", "health_medication", "Medicine", "Stock", "fa-cubes")
-                .text("name", "Medicine").req().len(100)
-                .text("strength", "Strength").len(40)
+                .select("name", "Medicine", "Amlodipine", "Amoxicillin", "Atorvastatin", "Azithromycin", "Cetirizine", "Ciprofloxacin", "Citalopram", "Clopidogrel", "Codeine", "Diazepam", "Doxycycline", "Fluoxetine", "Furosemide", "Gabapentin", "Hydrocortisone cream", "Ibuprofen", "Insulin glargine", "Levothyroxine", "Lisinopril", "Loratadine", "Losartan", "Metformin", "Metoprolol", "Omeprazole", "Paracetamol", "Prednisolone", "Ramipril", "Salbutamol inhaler", "Sertraline", "Simvastatin", "Vitamin D3", "Warfarin").req()
+                .select("strength", "Strength", "0.5 mg", "1 mg", "2 mg", "5 mg", "10 mg", "20 mg", "25 mg", "40 mg", "50 mg", "75 mg", "100 mg", "150 mg", "200 mg", "250 mg", "400 mg", "500 mg", "625 mg", "1 g", "50 mcg", "100 mcg", "1000 IU", "1% cream", "100 units/ml")
                 .select("form", "Form", "Tablet", "Capsule", "Inhaler", "Liquid", "Cream", "Injection").req()
                 .intf("stock", "In stock").req().range(0, 5000)
                 .intf("reorder_level", "Reorder level").req().range(0, 1000)
@@ -88,9 +88,9 @@ public class HealthVertical implements VerticalModule {
                 .statuses("ACTIVE", "REFILL_REQUESTED", "APPROVED", "READY_TO_COLLECT", "REJECTED", "EXPIRED")
                 .ref("appointment_id", "Appointment", "appointment", "reason").req().where("status IN ('CHECKED_IN','COMPLETED')")
                 .selectFrom("medication", "Medication", "SELECT name FROM health_medication ORDER BY name", "Atorvastatin", "Metformin", "Lisinopril").req()
-                .text("dosage", "Dosage").len(100)
+                .select("dosage", "Dosage", "1 tablet once daily", "1 tablet twice daily", "1 tablet three times daily", "2 tablets twice daily", "1 capsule once daily", "1 capsule twice daily", "2 puffs as needed", "1 puff twice daily", "5 ml twice daily", "10 ml three times daily", "Apply thinly twice daily", "1 injection weekly", "1000 IU daily", "10 mg once daily", "20 mg once daily", "40 mg once daily", "50 mg once daily", "50 mcg once daily", "100 mg once daily", "200 mg three times daily", "250 mg three times daily", "250 mg three times daily for 7 days", "500 mg twice daily", "500 mg three times daily", "As directed by your doctor")
                 .intf("refills_left", "Refills left").req().range(0, 12)
-                .text("prescriber", "Prescriber").len(100)
+                .selectFrom("prescriber", "Prescriber", "SELECT name FROM health_provider ORDER BY name", "Dr Amelia Hart")
                 .select("pharmacy", "Pharmacy", "Corner Pharmacy", "Harbour Health Pharmacy", "MediPlus Pharmacy", "CityCare Pharmacy", "Greenfield Chemist", "Riverside Dispensary", "Hospital Outpatient Pharmacy")
                 .list("username", "medication", "dosage", "refills_left", "pharmacy", "status")
                 .userLabel("Patient").createdBy("doctor").viewAll("doctor", "pharmacist").createLabel("Issue prescription")
@@ -135,6 +135,12 @@ public class HealthVertical implements VerticalModule {
             v.put("username", appt.get("username"));
             v.put("status", "APPROVED");
             if (v.get("prescriber") == null || v.get("prescriber").toString().isBlank()) v.put("prescriber", c.username);
+            return;
+        }
+        if ("medication".equals(e.key)) {
+            Integer dup = c.jdbc.queryForObject("SELECT COUNT(*) FROM health_medication WHERE LOWER(name) = LOWER(?) AND COALESCE(strength, '') = COALESCE(?, '') AND form = ?",
+                    Integer.class, v.get("name"), v.get("strength"), v.get("form"));
+            if (dup != null && dup > 0) throw new PlatformException(v.get("name") + " " + (v.get("strength") == null ? "" : v.get("strength") + " ") + "(" + v.get("form") + ") is already in stock. Edit that line to restock it.");
             return;
         }
         if (!"appointment".equals(e.key)) return;
