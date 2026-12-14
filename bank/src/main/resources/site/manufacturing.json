@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Capabilities"
+  ],
+  [
+   "features",
+   "Why DigiForge"
+  ],
+  [
+   "pricing",
+   "Lead times"
+  ]
+ ],
+ "eyebrow": "ISO-certified precision manufacturing",
+ "headline": "Parts made right,",
+ "accent": "made on time.",
+ "lead": "Precision components and assemblies with a transparent work-order process. Order parts, follow them through production and quality checks, and know when they ship.",
+ "cta": "Place a work order",
+ "cta2": "Our capabilities",
+ "stats": [
+  [
+   "99.2%",
+   "First-pass quality"
+  ],
+  [
+   "5 days",
+   "Typical lead time"
+  ],
+  [
+   "3",
+   "Production lines"
+  ]
+ ],
+ "panel": {
+  "title": "Work order WO-1042",
+  "icon": "fa-industry",
+  "big": "In production",
+  "rows": [
+   [
+    "Released to shop floor",
+    "Done",
+    "pos"
+   ],
+   [
+    "Machining, line 2",
+    "72%",
+    ""
+   ],
+   [
+    "Quality check",
+    "Next",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "What we make",
+ "offerTitle": "Capability from prototype to volume",
+ "offerText": "A modern shop floor with the quality systems to back it up.",
+ "offers": [
+  [
+   "fa-cogs",
+   "CNC machining",
+   "Tight-tolerance turned and milled parts in metals and plastics.",
+   "Prototype to volume"
+  ],
+  [
+   "fa-wrench",
+   "Assemblies",
+   "Sub-assemblies built, tested and packed to order.",
+   "Kitted"
+  ],
+  [
+   "fa-check-square-o",
+   "Quality control",
+   "Inspection and pass or rework decisions on every order.",
+   "100% checked"
+  ],
+  [
+   "fa-bolt",
+   "Rush orders",
+   "Priority scheduling when you need it sooner.",
+   "+15%"
+  ]
+ ],
+ "featKicker": "Why DigiForge",
+ "featTitle": "A factory you can see inside",
+ "features": [
+  [
+   "fa-clipboard",
+   "Digital work orders",
+   "Create orders and follow every stage online."
+  ],
+  [
+   "fa-cubes",
+   "Live stock",
+   "See parts and stock levels before you order."
+  ],
+  [
+   "fa-eye",
+   "Production visibility",
+   "Know which machine your order is on."
+  ],
+  [
+   "fa-exclamation-triangle",
+   "Incident tracking",
+   "Machine issues logged and resolved with a full history."
+  ],
+  [
+   "fa-check-circle",
+   "Built-in quality",
+   "Orders pass QC or go back for rework."
+  ],
+  [
+   "fa-line-chart",
+   "Reporting",
+   "Throughput and quality in one view."
+  ]
+ ],
+ "tableKicker": "Lead times",
+ "tableTitle": "Typical lead times",
+ "tableHead": [
+  "Process",
+  "Standard",
+  "Rush"
+ ],
+ "rows": [
+  [
+   "CNC machined part",
+   "5 days",
+   "3 days"
+  ],
+  [
+   "Fabricated bracket",
+   "4 days",
+   "2 days"
+  ],
+  [
+   "Sub-assembly",
+   "7 days",
+   "4 days"
+  ],
+  [
+   "Prototype run",
+   "3 days",
+   "2 days"
+  ]
+ ],
+ "ctaTitle": "Start your next production run",
+ "ctaText": "Log in to browse parts, raise work orders and track production.",
+ "ctaButton": "Log in",
+ "footer": [
+  [
+   "Make",
+   [
+    "CNC machining",
+    "Assemblies",
+    "Quality",
+    "Rush orders"
+   ]
+  ],
+  [
+   "Company",
+   [
+    "Work orders",
+    "Machines",
+    "Quality policy",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Contract manufacturer. This is a demonstration; no real parts are produced.",
+ "cta2To": "offerings"
+}

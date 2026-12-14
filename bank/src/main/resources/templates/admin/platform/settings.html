@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{admin/platform/fragments :: left('settings')}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{admin/platform/fragments :: header}"/>
+		<div th:replace="~{admin/platform/fragments :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="alert alert-success" id="success-msg" th:if="${successMsg}" th:text="${successMsg}"></div>
+				<div class="alert alert-danger" id="error-msg" th:if="${errorMsg}" th:text="${errorMsg}"></div>
+				<div class="row">
+					<div class="col-lg-8">
+						<div class="card"><div class="card-header d-flex justify-content-between"><strong>Demo verticals</strong>
+							<form th:action="@{/admin/platform/settings/clear-faults}" method="post"><button class="btn btn-sm btn-outline-secondary" id="clear-faults">Clear all faults</button></form></div>
+						<div class="card-body p-0 table-responsive"><table class="table mb-0 pc-table" id="settings-table">
+							<thead><tr><th>Vertical</th><th>Live</th><th>Latency (ms)</th><th>Errors %</th><th></th></tr></thead>
+							<tbody><tr th:each="r : ${rows}">
+								<td><i class="fa mr-1" th:classappend="${r.v.icon}" th:style="|color:${r.v.color}|"></i><strong th:text="${r.v.name}"></strong><br><small class="text-muted" th:text="${r.v.industry}"></small></td>
+								<td><input type="checkbox" name="enabled" value="true" th:form="|form-${r.v.key}|" th:checked="${r.setting.enabled}" th:disabled="${r.v.builtIn}" th:id="|enabled-${r.v.key}|"></td>
+								<td><input type="number" min="0" max="30000" name="latencyMs" class="form-control form-control-sm" style="width:90px" th:form="|form-${r.v.key}|" th:value="${r.setting.latencyMs}" th:id="|latency-${r.v.key}|"></td>
+								<td><input type="number" min="0" max="100" name="errorPct" class="form-control form-control-sm" style="width:80px" th:form="|form-${r.v.key}|" th:value="${r.setting.errorPct}" th:id="|errors-${r.v.key}|"></td>
+								<td class="text-nowrap">
+									<button class="btn btn-sm btn-primary" th:form="|form-${r.v.key}|" th:id="|save-${r.v.key}|">Save</button>
+									<th:block th:if="${!r.v.builtIn}">
+										<form class="d-inline" th:action="@{/admin/platform/settings/vertical/{k}/reconcile(k=${r.v.key})}" method="post"><button class="btn btn-sm btn-outline-secondary" title="Recalculate counters">Reconcile</button></form>
+										<form class="d-inline" th:action="@{/admin/platform/settings/vertical/{k}/reset(k=${r.v.key})}" method="post" onsubmit="return confirm('Delete all customer data for this vertical and re-seed the catalogue?')"><button class="btn btn-sm btn-outline-danger" th:id="|reset-${r.v.key}|">Reset data</button></form>
+									</th:block>
+								</td></tr></tbody></table></div></div>
+						<form th:each="r : ${rows}" th:action="@{/admin/platform/settings/vertical/{k}(k=${r.v.key})}" method="post" th:id="|form-${r.v.key}|"></form>
+						<p class="text-muted small">Faults apply to every request in a vertical: added latency and a percentage of requests answered with HTTP 503. Handy for demonstrating monitoring and resilience testing.</p>
+					</div>
+					<div class="col-lg-4">
+						<div class="card"><div class="card-header"><strong>Usage history</strong></div><div class="card-body">
+							<p class="small text-muted mb-2">Stored: <b th:text="${tableCounts['requestLog']}"></b> requests (<span th:text="${tableCounts['syntheticRequests']}"></span> generated), <b th:text="${tableCounts['businessEvents']}"></b> events.</p>
+							<form th:action="@{/admin/platform/settings/history/generate}" method="post" class="form-inline mb-2">
+								<input type="number" name="days" value="14" min="1" max="60" class="form-control form-control-sm mr-1" style="width:70px"> <button class="btn btn-sm btn-primary" id="generate-history">Generate history</button></form>
+							<form th:action="@{/admin/platform/settings/history/purge-synthetic}" method="post" class="d-inline"><button class="btn btn-sm btn-outline-secondary">Remove generated</button></form>
+							<form th:action="@{/admin/platform/settings/history/purge-all}" method="post" class="d-inline" onsubmit="return confirm('Delete all usage history?')"><button class="btn btn-sm btn-outline-danger">Remove all</button></form>
+						</div></div>
+						<div class="card"><div class="card-header"><strong>Database schema</strong></div><div class="card-body">
+							<p>Version <b id="schema-version" th:text="${schemaVersion}"></b>, <span th:text="${pending}"></span> pending.</p>
+							<form th:action="@{/admin/platform/settings/schema/migrate}" method="post" class="d-inline"><button class="btn btn-sm btn-primary" id="migrate-btn">Run migrations</button></form>
+							<form th:action="@{/admin/platform/settings/schema/verify}" method="post" class="d-inline"><button class="btn btn-sm btn-outline-secondary" id="verify-btn">Verify tables</button></form>
+						</div></div>
+					</div>
+				</div>
+				<div class="row mt-3">
+					<div class="col-lg-6"><div class="card"><div class="card-header"><strong>Migrations</strong></div><div class="card-body p-0"><table class="table table-sm mb-0" id="migrations-table">
+						<thead><tr><th>Version</th><th>Description</th><th>State</th></tr></thead>
+						<tbody><tr th:each="m : ${migrations}"><td th:text="${m.version}"></td><td th:text="${m.description}"></td><td><span class="badge" th:classappend="${m.ok} ? 'badge-success' : 'badge-warning'" th:text="${m.state}"></span></td></tr></tbody></table></div></div></div>
+					<div class="col-lg-6"><div class="card"><div class="card-header"><strong>Table check</strong></div><div class="card-body p-0"><table class="table table-sm mb-0" id="checks-table">
+						<thead><tr><th>Vertical</th><th>Table</th><th>Result</th></tr></thead>
+						<tbody><tr th:each="c : ${checks}"><td th:text="${c.vertical}"></td><td th:text="${c.table}"></td>
+							<td><span class="badge badge-success" th:if="${c.ok}">OK</span><span class="badge badge-danger" th:if="${!c.ok}" th:text="${c.tableMissing} ? 'Missing table' : 'Missing: ' + ${#strings.listJoin(c.missing, ', ')}"></span></td></tr></tbody></table></div></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/platform-admin.js}"></script>
+</body>
+</html>

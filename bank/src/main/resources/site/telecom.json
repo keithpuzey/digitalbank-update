@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Plans"
+  ],
+  [
+   "features",
+   "Why DigiMobile"
+  ],
+  [
+   "pricing",
+   "Compare"
+  ]
+ ],
+ "eyebrow": "5G included on every plan",
+ "headline": "Mobile that keeps",
+ "accent": "up with you.",
+ "lead": "Flexible SIM and phone plans with the data you need, instant top-ups and a monthly bill with no surprises. Switch in minutes.",
+ "cta": "Choose a plan",
+ "cta2": "Compare plans",
+ "stats": [
+  [
+   "5G",
+   "Included"
+  ],
+  [
+   "No",
+   "Contract needed"
+  ],
+  [
+   "EU",
+   "Roaming included"
+  ]
+ ],
+ "panel": {
+  "title": "Your usage",
+  "icon": "fa-signal",
+  "big": "7.4 GB of 20 GB",
+  "rows": [
+   [
+    "Data used this month",
+    "37%",
+    ""
+   ],
+   [
+    "Top-up added",
+    "+$10.00",
+    "pos"
+   ],
+   [
+    "Next bill",
+    "Dec 28",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Plans and phones",
+ "offerTitle": "Pick what suits you",
+ "offerText": "Pay monthly or pay as you go with the same great network.",
+ "offers": [
+  [
+   "fa-mobile",
+   "SIM only",
+   "Keep your phone and pay less. 30-day rolling.",
+   "From $10/mo"
+  ],
+  [
+   "fa-signal",
+   "Unlimited data",
+   "Streaming, gaming and hotspot without limits.",
+   "From $35/mo"
+  ],
+  [
+   "fa-credit-card",
+   "Pay as you go",
+   "Top up when you like. No monthly bill.",
+   "From $5"
+  ],
+  [
+   "fa-tablet",
+   "Latest devices",
+   "Phones on easy monthly payments or upfront.",
+   "From $15/mo"
+  ]
+ ],
+ "featKicker": "Why DigiMobile",
+ "featTitle": "Staying connected, simply",
+ "features": [
+  [
+   "fa-bar-chart",
+   "Live usage",
+   "See minutes, texts and data used each day."
+  ],
+  [
+   "fa-plus-circle",
+   "Instant top-ups",
+   "Add credit or extra data in seconds."
+  ],
+  [
+   "fa-exchange",
+   "Change plans anytime",
+   "Move up or down at the start of your next cycle."
+  ],
+  [
+   "fa-globe",
+   "Roaming included",
+   "Use your plan across Europe at no extra cost."
+  ],
+  [
+   "fa-truck",
+   "Devices delivered",
+   "Track your phone from order to your door."
+  ],
+  [
+   "fa-lock",
+   "Bill shock protection",
+   "Spend caps and alerts keep bills predictable."
+  ]
+ ],
+ "tableKicker": "Compare plans",
+ "tableTitle": "Plans at a glance",
+ "tableHead": [
+  "Plan",
+  "Data",
+  "Price"
+ ],
+ "rows": [
+  [
+   "Starter",
+   "5 GB",
+   "$10 / month"
+  ],
+  [
+   "Everyday",
+   "20 GB",
+   "$20 / month"
+  ],
+  [
+   "Max",
+   "Unlimited",
+   "$35 / month"
+  ],
+  [
+   "Pay as you go",
+   "Top-up",
+   "From $5"
+  ]
+ ],
+ "ctaTitle": "Ready to switch?",
+ "ctaText": "Log in to pick a plan, order a phone and manage your account.",
+ "ctaButton": "Log in",
+ "footer": [
+  [
+   "Mobile",
+   [
+    "Plans",
+    "Phones",
+    "Top-up",
+    "Roaming"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "My usage",
+    "Billing",
+    "Coverage",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Mobile network operator. This is a demonstration; no real services are provided.",
+ "cta2To": "pricing"
+}

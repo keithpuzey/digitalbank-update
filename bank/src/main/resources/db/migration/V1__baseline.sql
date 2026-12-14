@@ -1,0 +1,4 @@
+-- Baseline marker.
+-- Databases that already contain the Digital Bank tables (created by Hibernate / schema-*.sql) are
+-- baselined at this version by Flyway; every later script upgrades them in place.
+-- Core banking tables remain managed by the JPA entities (spring.jpa.hibernate.ddl-auto=update).

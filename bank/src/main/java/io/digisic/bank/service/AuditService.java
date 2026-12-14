@@ -190,6 +190,8 @@ public class AuditService {
 
 	@EventListener
 	public void onLoginSuccess(AuthenticationSuccessEvent event) {
+		// Keycloak sign-ins are recorded by the SSO handler once the local user is known (this event only has the token subject)
+		if (event.getAuthentication() instanceof org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken) return;
 		record(event.getAuthentication().getName(), LOGIN_SUCCESS, null, null, true);
 	}
 

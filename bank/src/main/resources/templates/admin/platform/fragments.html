@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<!-- Date range picker. action = page URL (already resolved), extra hidden fields passed as the second block -->
+<form th:fragment="range(action)" class="pc-toolbar" method="get" th:action="${action}">
+	<select name="range" id="range-select" class="form-control" onchange="document.getElementById('custom-dates').style.display = this.value=='custom' ? 'inline' : 'none'; if (this.value!='custom') this.form.submit();">
+		<option value="today" th:selected="${range=='today'}">Today</option>
+		<option value="7d" th:selected="${range=='7d'}">Last 7 days</option>
+		<option value="30d" th:selected="${range=='30d'}">Last 30 days</option>
+		<option value="60d" th:selected="${range=='60d'}">Last 60 days</option>
+		<option value="custom" th:selected="${range=='custom'}">Custom</option>
+	</select>
+	<span id="custom-dates" th:style="${range=='custom'} ? '' : 'display:none'">
+		<input type="date" name="from" class="form-control" th:value="${from}"> to <input type="date" name="to" class="form-control" th:value="${to}">
+		<button class="btn btn-sm btn-primary">Apply</button>
+	</span>
+	<th:block th:if="${vertical != null}"><input type="hidden" name="vertical" th:value="${vertical}"></th:block>
+	<span class="text-muted" th:text="${from} + ' – ' + ${to}"></span>
+</form>
+
+<!-- Platform Console left menu: about the platform, not about any one demo. active = overview | reports | settings | bank | the vertical key -->
+<aside th:fragment="left (active)" id="left-panel" class="left-panel vt pc-left" style="--vt:#2f5d8a;--vt2:#1b3a5c">
+	<nav class="navbar navbar-expand-sm navbar-default">
+		<div class="navbar-header">
+			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Toggle navigation"><i class="fa fa-bars"></i></button>
+			<a class="navbar-brand vt-brand" th:href="@{/admin/platform}"><span class="mark"><i class="fa fa-th-large"></i></span><span class="nm">Platform</span></a>
+		</div>
+		<div id="main-menu" class="main-menu collapse navbar-collapse">
+			<ul class="nav navbar-nav">
+				<h3 class="menu-title">Platform</h3>
+				<li><a id="pm-overview" th:classappend="${active == 'overview'} ? 'pc-on'" th:href="@{/admin/platform}"><i class="menu-icon fa fa-tachometer"></i>Overview</a></li>
+				<li><a id="pm-reports" th:classappend="${active == 'reports'} ? 'pc-on'" th:href="@{/admin/platform/reports}"><i class="menu-icon fa fa-line-chart"></i>Usage reports</a></li>
+				<li><a id="pm-settings" th:classappend="${active == 'settings'} ? 'pc-on'" th:href="@{/admin/platform/settings}"><i class="menu-icon fa fa-sliders"></i>Settings and demo data</a></li>
+				<li><a id="pm-bank" th:classappend="${active == 'bank'} ? 'pc-on'" th:href="@{/admin/platform/bank}"><i class="menu-icon fa fa-bank"></i>Digital Bank operations</a></li>
+
+				<h3 class="menu-title">Usage by demo</h3>
+				<li th:each="x : ${platformVerticals}"><a th:id="|pm-v-${x.key}|" th:classappend="${active == x.key} ? 'pc-on'" th:href="@{/admin/platform/verticals/{k}(k=${x.key})}"><i class="menu-icon fa" th:classappend="${x.icon}"></i><span th:text="${x.name}">Demo</span></a></li>
+
+				<h3 class="menu-title">Go to</h3>
+				<li><a id="pm-demos" th:href="@{/}"><i class="menu-icon fa fa-cubes"></i>All demo environments</a></li>
+				<li><a id="pm-signout" th:href="@{/logout(vertical='financial')}"><i class="menu-icon fa fa-power-off"></i>Sign out</a></li>
+			</ul>
+		</div>
+	</nav>
+</aside>
+
+<header th:fragment="header" id="header" class="header vt" style="--vt:#2f5d8a;--vt2:#1b3a5c">
+	<div class="header-menu">
+		<div class="col-sm-7">
+			<a id="menuToggle" class="menutoggle pull-left"><i class="fa fa fa-tasks"></i></a>
+			<div class="header-left"><span class="vt-top-title"><i class="fa fa-th-large"></i> Platform Console <small>Demo environments</small></span></div>
+		</div>
+		<div class="col-sm-5">
+			<div class="user-area dropdown">
+				<a href="#" class="dropdown-toggle vt-user" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="pc-user-menu">
+					<span class="vt-avatar"><i class="fa fa-user"></i></span><span class="vt-uname" th:text="${firstName}">Admin</span><span class="vt-ccy-chip" th:if="${@money.converted}" th:text="${@money.code()}"></span>
+				</a>
+				<div class="user-menu dropdown-menu">
+					<div class="vt-menu-label">Currency</div>
+					<form th:action="@{/user/currency}" method="post" class="vt-menu-form vt-ccy-form">
+						<select name="code" id="pc-currency" class="form-control form-control-sm" onchange="this.form.submit()">
+							<option th:each="c : ${@money.options}" th:value="${c.code}" th:selected="${c.code == @money.code()}" th:text="${c.code + ' - ' + c.label}"></option>
+						</select>
+					</form>
+					<div class="vt-menu-sep"></div>
+					<a class="nav-link" th:href="@{/logout(vertical='financial')}"><i class="fa fa-power-off"></i>&nbsp;Sign out</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</header>
+
+<div th:fragment="crumbs (pageTitle)" class="breadcrumbs">
+	<div class="col-sm-6"><div class="page-header float-left"><div class="page-title"><h1 id="page-title" th:text="${pageTitle}"></h1></div></div></div>
+	<div class="col-sm-6"><div class="page-header float-right"><div class="page-title">
+		<ol class="breadcrumb text-right"><li><a th:href="@{/admin/platform}">Platform</a></li><li class="active" th:text="${pageTitle}"></li></ol>
+	</div></div></div>
+</div>
+</body></html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${pageTitle} + ' - Demo Environments'">Demo Environments</title>
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+	<link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="portal">
+<nav class="pt-nav"><div class="in">
+	<a class="pt-brand" th:href="@{/}"><span class="logo"><i class="fa fa-cubes"></i></span> Demo Environments</a>
+	<div class="links">
+		<a th:href="@{/#demos}">Demos</a>
+		<a th:href="@{/swagger-ui/index.html}">API docs</a>
+		<a th:if="${signedIn}" th:href="@{/home}">My banking</a>
+		<a th:if="${!signedIn}" th:href="@{/signup(demo=${v.key})}">Register</a>
+		<a class="pt-btn primary" th:if="${!signedIn}" th:href="@{/login}"><i class="fa fa-sign-in"></i> Sign in</a>
+		<a class="pt-btn ghost" th:if="${signedIn}" th:href="@{/logout}">Sign out</a>
+	</div></div></nav>
+<header class="pt-demo-hero" th:style="|--c:${v.color};--c2:${v.color2}|"><div class="in">
+	<span class="ico"><i class="fa" th:classappend="${v.icon}"></i></span>
+	<div><div class="ind" th:text="${v.industry}"></div><h1 th:text="${v.name}">Demo</h1><p th:text="${v.tagline}"></p></div>
+	<div class="actions">
+		<a class="pt-btn primary" id="launch-demo" th:if="${signedIn}" th:classappend="${!c.live} ? 'disabled'" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Open <span th:text="${v.name}"></span></a>
+		<th:block th:if="${!signedIn and !v.builtIn and v.hasRoles()}">
+			<a th:each="r : ${v.roleList}" class="pt-btn" th:classappend="${rStat.first} ? 'primary' : 'ghost'" th:id="|signin-${r.key}|" th:href="@{/v/{k}/login(k=${v.key}, role=${r.key})}"><i class="fa" th:classappend="${r.icon}"></i> Sign in as <span th:text="${r.label}"></span></a>
+		</th:block>
+		<a class="pt-btn primary" id="signin-demo" th:if="${!signedIn and !(!v.builtIn and v.hasRoles())}" th:classappend="${!c.live} ? 'disabled'" th:href="${v.builtIn} ? @{/login} : @{/v/{k}/login(k=${v.key})}"><i class="fa fa-sign-in"></i> Sign in to <span th:text="${v.name}"></span></a>
+		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup(demo=${v.key})}">Create an account</a>
+	</div>
+</div></header>
+
+<section class="pt-section" th:style="|--c:${v.color}|">
+	<div class="pt-alert ok" style="margin:0 0 18px" th:if="${param.registered}"><i class="fa fa-check-circle"></i> Your account has been created. Sign in to start using this demo.</div>
+	<div class="pt-alert ok" style="margin:0 0 18px" th:if="${param.logout}"><i class="fa fa-check-circle"></i> You have been signed out.</div>
+	<div class="pt-two">
+		<div>
+			<div class="pt-box">
+				<h3>About this demo</h3>
+				<p th:text="${v.intro}"></p>
+				<div class="pt-chips"><span class="pt-chip" th:each="h : ${v.highlights}" th:text="${h}"></span></div>
+				<p class="mt-2" th:if="${!c.live}" style="color:#b45309"><i class="fa fa-exclamation-triangle"></i> This demo is currently unavailable.</p>
+			</div>
+
+			<div class="pt-box" style="margin-top:20px" th:if="${!v.builtIn and v.hasRoles()}">
+				<h3>Choose a scenario</h3>
+				<div class="pt-tiles">
+					<a class="pt-tile" th:each="r : ${v.roleList}" th:id="|scenario-${r.key}|" th:href="${signedIn} ? @{/v/{k}/role/{r}(k=${v.key}, r=${r.key})} : @{/v/{k}/login(k=${v.key}, role=${r.key})}">
+						<div class="t"><i class="fa" th:classappend="${r.icon}"></i><span th:text="${r.label}"></span></div>
+						<div class="s" th:text="${r.tagline}"></div>
+					</a>
+				</div>
+				<p style="color:var(--muted);font-size:13px;margin:12px 0 0">The same account can play every role. You can switch role at any time from the profile menu.</p>
+			</div>
+
+			<div class="pt-box" style="margin-top:20px" th:if="${!tiles.isEmpty()}">
+				<h3>Jump straight in</h3>
+				<div class="pt-tiles">
+					<a class="pt-tile" th:each="t : ${tiles}" th:href="@{${t['url']}}">
+						<div class="t"><i class="fa" th:classappend="${t['icon']}"></i><span th:text="${t['label']}"></span></div>
+						<div class="s" th:text="${t['text']}"></div>
+					</a>
+				</div>
+				<p style="color:var(--muted);font-size:13px;margin:12px 0 0">These links take you into the demo and ask you to sign in to it first if needed.</p>
+			</div>
+			<div class="pt-box" style="margin-top:20px" th:if="${v.builtIn}">
+				<h3>What is inside</h3>
+				<ul class="pt-list"><li>Checking and savings accounts, deposits, withdrawals and transfers</li><li>Bill pay, peer-to-peer payments and recurring payments</li><li>Credit cards, loans, budgets, goals and disputes</li><li>Admin dashboards, audit log and feature flags</li></ul>
+			</div>
+		</div>
+		<div>
+			<div class="pt-box">
+				<h3>Quick facts</h3>
+				<dl class="pt-kv">
+					<dt>Web link</dt><dd><code th:text="${c.launch}"></code></dd>
+					<dt>This page</dt><dd><code th:text="${c.page}"></code></dd>
+					<dt th:if="${!v.builtIn}">REST API</dt><dd th:if="${!v.builtIn}"><code th:text="'/api/v1/verticals/' + ${v.key}"></code></dd>
+					<dt th:if="${!v.builtIn}">Data types</dt><dd th:if="${!v.builtIn}" th:text="${c.entities}"></dd>
+				</dl>
+			</div>
+			<div class="pt-box" style="margin-top:20px" th:if="${!actions.isEmpty()}">
+				<h3>Things you can do</h3>
+				<ul class="pt-list"><li th:each="a : ${actions}" th:text="${a}"></li></ul>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="pt-section">
+	<h2>Other demos</h2>
+	<div class="pt-mini" style="margin-top:12px">
+		<a th:each="o : ${others}" th:href="@{${o.page}}"><i class="fa" th:classappend="${o.v.icon}" th:style="|color:${o.v.color}|"></i><span th:text="${o.v.name}"></span></a>
+		<a th:href="@{/}"><i class="fa fa-th-large"></i><span>All demos</span></a>
+	</div>
+</section>
+<footer class="pt-foot"><span>Demo application &mdash; not a real business of any kind. All data is fictional.</span></footer>
+</body></html>

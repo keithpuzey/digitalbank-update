@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body>
+	<aside th:replace="~{vertical/shell :: left}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: header}"/>
+		<div th:replace="~{vertical/shell :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h3 class="mb-0"><i class="fa mr-2" th:classappend="${e.icon}" style="color:var(--vt)"></i><span th:text="${e.plural}"></span></h3>
+					<a id="new-btn" class="btn btn-vt" th:if="${canCreate}" th:href="@{/v/{k}/{en}/new(k=${v.key}, en=${e.key})}"><i class="fa fa-plus"></i> <span th:text="${e.createLabel}">New</span></a>
+				</div>
+				<p class="text-muted" th:if="${e.intro}" th:text="${e.intro}"></p>
+
+				<form class="vt-toolbar" method="get" th:action="@{/v/{k}/{en}(k=${v.key}, en=${e.key})}">
+					<input type="search" name="q" id="search-q" class="form-control grow" placeholder="Search" th:value="${q}" th:if="${!e.searchColumns.isEmpty()}">
+					<select class="form-control" th:each="f : ${facets}" th:name="|f_${f.field.column}|" th:id="|facet-${f.field.column}|" onchange="this.form.submit()">
+						<option value="" th:text="'All ' + ${f.field.label.toLowerCase()}"></option>
+						<option th:each="o : ${f.options}" th:value="${o[0]}" th:text="${@vfmt.pretty(o[1])}" th:selected="${o[0] == selected[f.field.column]}"></option>
+					</select>
+					<select class="form-control" name="f_status" id="facet-status" th:if="${e.hasStatus()}" onchange="this.form.submit()">
+						<option value="">All statuses</option>
+						<option th:each="s : ${e.statuses}" th:value="${s}" th:text="${@vfmt.pretty(s)}" th:selected="${s == selected['status']}"></option>
+					</select>
+					<label class="mb-0" th:if="${e.isRecord() and seesAll}"><input type="checkbox" name="mine" value="true" th:checked="${mine}" onchange="this.form.submit()"> Only mine</label>
+					<button class="btn btn-outline-vt" type="submit"><i class="fa fa-search"></i></button>
+				</form>
+
+				<div th:if="${result.rows.isEmpty()}" class="card"><div class="card-body vt-empty"><i class="fa fa-inbox"></i>Nothing here yet.</div></div>
+
+				<!-- grid for catalogues -->
+				<div class="vt-grid" th:if="${e.grid and !result.rows.isEmpty()}">
+					<div class="vt-card" th:each="row : ${result.rows}">
+						<a class="pic" th:if="${@productArt.supports(v.key, e.key)}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}">
+							<img th:src="@{/img/{k}/{en}/{id}.svg(k=${v.key}, en=${e.key}, id=${row['id']})}" th:alt="${@vfmt.title(e, row)}" loading="lazy">
+							<span class="badge" th:if="${e.badgeField != null and row[e.badgeField] != null}" th:text="${@vfmt.pretty('' + row[e.badgeField])}"></span></a>
+						<div class="band" th:unless="${@productArt.supports(v.key, e.key)}"><i class="fa ico" th:classappend="${e.icon}"></i>
+							<span class="badge" th:if="${e.badgeField != null and row[e.badgeField] != null}" th:text="${@vfmt.pretty('' + row[e.badgeField])}"></span></div>
+						<div class="body">
+							<div class="name"><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}" th:text="${@vfmt.title(e, row)}"></a></div>
+							<div class="sub" th:if="${e.subtitleField != null and row[e.subtitleField] != null}" th:text="${@vfmt.pretty('' + row[e.subtitleField])}"></div>
+							<div class="price" th:if="${e.priceField != null and row[e.priceField] != null}" th:text="${@vfmt.money(row[e.priceField])}"></div>
+							<dl><th:block th:each="f : ${e.listFieldsFor(seesAll)}" th:if="${f.column != e.titleField and f.column != e.subtitleField and f.column != e.badgeField and f.column != e.priceField and f.column != 'id' and row[f.column] != null}">
+								<dt th:text="${f.label}"></dt><dd th:text="${@vfmt.cell(f, row)}"></dd></th:block></dl>
+						</div>
+						<div class="foot">
+							<a class="btn btn-sm btn-outline-vt" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}">Details</a>
+							<form th:if="${basketable}" th:action="@{/v/{k}/basket/add(k=${v.key})}" method="post">
+								<input type="hidden" name="productId" th:value="${row['id']}">
+								<input type="hidden" name="back" th:value="@{/v/{k}/{en}(k=${v.key}, en=${e.key})}">
+								<input type="number" name="qty" value="1" min="1" class="form-control form-control-sm">
+								<button class="btn btn-sm btn-vt" th:id="|add-${row['id']}|"><i class="fa fa-cart-plus"></i> Add</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<!-- table for records and plain catalogues -->
+				<div class="card" th:if="${!e.grid and !result.rows.isEmpty()}"><div class="card-body p-0 table-responsive">
+					<table class="table table-hover mb-0" th:id="|table-${e.key}|">
+						<thead><tr><th>#</th><th th:each="f : ${e.listFieldsFor(seesAll)}" th:text="${f.label}"></th><th th:if="${e.isRecord()}">Status</th></tr></thead>
+						<tbody><tr th:each="row : ${result.rows}">
+							<td><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}" th:text="${row['id']}"></a></td>
+							<td th:each="f : ${e.listFieldsFor(seesAll)}" th:if="${f.column != 'status'}"><th:block th:replace="~{vertical/shell :: cell(${f}, ${row}, ${e}, ${v})}"></th:block></td>
+							<td th:if="${e.isRecord()}"><span class="badge" th:if="${row['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(row['status'])}" th:text="${@vfmt.pretty(row['status'])}"></span></td>
+						</tr></tbody></table></div></div>
+
+				<div class="vt-pager" th:if="${result.total > 0}">
+					<span th:text="${result.total} + ' total'"></span>
+					<span>
+						<a class="btn btn-sm btn-outline-secondary" th:if="${result.hasPrev}" th:href="@{/v/{k}/{en}(k=${v.key}, en=${e.key}, page=${result.page - 1}, q=${q}, mine=${mine})}">Prev</a>
+						Page <span th:text="${result.page + 1}"></span> of <span th:text="${result.pages}"></span>
+						<a class="btn btn-sm btn-outline-secondary" th:if="${result.hasNext}" th:href="@{/v/{k}/{en}(k=${v.key}, en=${e.key}, page=${result.page + 1}, q=${q}, mine=${mine})}">Next</a>
+					</span>
+				</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

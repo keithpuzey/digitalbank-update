@@ -57,18 +57,57 @@ services:
       IO_DIGISIC_BANK_OBP_PROTOCOL: https
       IO_DIGISIC_BANK_OBP_HOST: openbankingservices.io
       IO_DIGISIC_BANK_OBP_PORT:
-      
+
+      # Single sign-on with Keycloak (adds "Sign in with Keycloak SSO" to the login page)
+      # realm-url = address your BROWSER uses; internal-realm-url = address the bank container uses.
+      IO_DIGISIC_SSO_ENABLED: 'true'
+      IO_DIGISIC_SSO_REALM_URL: http://localhost:8080/realms/digitalbank
+      IO_DIGISIC_SSO_INTERNAL_REALM_URL: http://keycloak:8080/realms/digitalbank
+      IO_DIGISIC_SSO_CLIENT_ID: digitalbank-web
+      IO_DIGISIC_SSO_CLIENT_SECRET: digitalbank-secret
+      IO_DIGISIC_SSO_ADMIN_ROLE: digitalbank-admin
+
 
     ports:
-      - "8080:8080"
+      - "8081:8080"   # bank HTTP moved from 8080 because Keycloak now uses host port 8080
       - "8443:8443"
     networks:
       - digitalnet
     volumes:
       - digitalbank:/usr/local/tomcat/conf
 
+    depends_on:
+      - keycloak
     restart: unless-stopped
-      
+
+# =====================================================================
+# Keycloak (identity provider for single sign-on)
+#   Admin console : http://localhost:8080   (admin / CAdemo123!)
+#   Demo realm    : digitalbank  (imported on first start from ../keycloak/digitalbank-realm.json)
+#   Demo users    : sso.user@demo.io (customer), sso.admin@demo.io (administrator), password Demo123!
+# Change the admin password and the realm's client secret before using this anywhere but a demo.
+# =====================================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    hostname: keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: CAdemo123!
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME: http://localhost:8080          # public address browsers use (also the token issuer)
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'     # lets the bank call http://keycloak:8080 directly
+      KC_HEALTH_ENABLED: 'true'
+    ports:
+      - "8080:8080"
+    networks:
+      - digitalnet
+    volumes:
+      - ../keycloak/digitalbank-realm.json:/opt/keycloak/data/import/digitalbank-realm.json:ro
+      - keycloak:/opt/keycloak/data
+    restart: unless-stopped
+
 # =====================================================================
 # Docker Network Configuration
 # =====================================================================
@@ -77,4 +116,5 @@ networks:
 volumes:
 
   digitalbank:
+  keycloak:
 

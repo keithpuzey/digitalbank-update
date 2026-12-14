@@ -28,5 +28,58 @@
     </div>
 </aside>
 
+<!-- Brand panel for sign-up started from one demo: that demo's colours, name and highlights -->
+<aside th:fragment="brandDemo (step, v)" class="auth-brand" th:style="|background:linear-gradient(150deg,${v.color},${v.color2})|">
+    <a th:href="@{/demo/{k}(k=${v.key})}" class="brand-logo" id="auth-logo"><span class="brand-mark"><i class="fa" th:classappend="${v.icon}"></i></span><span th:text="${v.name}">Demo</span></a>
+    <div>
+        <h2 th:text="'Create your ' + ${v.name} + ' account'">Create your account</h2>
+        <p class="hide-sm">It takes about two minutes. One account works in every demo, and sample data is loaded for you the first time you sign in.</p>
+        <ol class="auth-steps" id="signup-steps">
+            <li th:classappend="${step == 1} ? 'active' : 'done'" id="signup-step-1">
+                <span class="num" th:utext="${step == 1} ? '1' : '&#10003;'">1</span>
+                <div><div class="title">About you</div><div class="sub">Name, date of birth, email and password</div></div>
+            </li>
+            <li th:classappend="${step == 2} ? 'active'" id="signup-step-2">
+                <span class="num">2</span>
+                <div><div class="title">Contact details</div><div class="sub">Address and phone numbers</div></div>
+            </li>
+        </ol>
+    </div>
+    <div class="hide-sm">
+        <div class="auth-foot" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em" th:text="${v.industry}">Industry</div>
+        <ul class="auth-points">
+            <li th:each="h : ${v.highlights}"><i class="fa fa-check-circle"></i><span th:text="${h}"></span></li>
+        </ul>
+        <div class="auth-foot mt-3">Demo application &mdash; not a real organisation.</div>
+    </div>
+</aside>
+
+<!-- Generic brand panel for sign-up started from the main demo page -->
+<aside th:fragment="brandAll (step)" class="auth-brand">
+    <a th:href="@{/}" class="brand-logo" id="auth-logo"><span class="brand-mark"><i class="fa fa-cubes"></i></span>Demo Environments</a>
+    <div>
+        <h2>One account for all the demos.</h2>
+        <p class="hide-sm">Register once and use the same sign-in across every industry demo: banking, retail, travel, health, insurance and more.</p>
+        <ol class="auth-steps" id="signup-steps">
+            <li th:classappend="${step == 1} ? 'active' : 'done'" id="signup-step-1">
+                <span class="num" th:utext="${step == 1} ? '1' : '&#10003;'">1</span>
+                <div><div class="title">About you</div><div class="sub">Name, date of birth, email and password</div></div>
+            </li>
+            <li th:classappend="${step == 2} ? 'active'" id="signup-step-2">
+                <span class="num">2</span>
+                <div><div class="title">Contact details</div><div class="sub">Address and phone numbers</div></div>
+            </li>
+        </ol>
+    </div>
+    <div class="hide-sm">
+        <ul class="auth-points">
+            <li><i class="fa fa-check-circle"></i>Works in every demo environment</li>
+            <li><i class="fa fa-database"></i>Sample data loads on your first sign-in</li>
+            <li><i class="fa fa-refresh"></i>Clear or reload your data anytime</li>
+        </ul>
+        <div class="auth-foot mt-3">Demo applications &mdash; none are real organisations.</div>
+    </div>
+</aside>
+
 </body>
 </html>

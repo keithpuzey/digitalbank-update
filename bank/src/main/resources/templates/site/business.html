@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${v.name} + ' | ' + ${s['headline']} + ' ' + ${s['accent']}">Home</title>
+	<meta name="description" th:content="${s['lead']}">
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+	<link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="sx" th:style="|--c:${v.color};--c2:${v.color2}|" th:attr="data-vertical=${v.key}">
+
+<div class="sx-strip"><div class="wrap">
+	<span>Demo environment &middot; fictional business</span>
+	<span><a th:href="@{/}">&larr; All demo environments</a> &nbsp;&middot;&nbsp; <a th:href="@{/demo/{k}/about(k=${v.key})}">About this demo</a></span>
+</div></div>
+<div class="sx-notice" th:if="${param.registered}"><i class="fa fa-check-circle"></i> Your account has been created. Sign in to start using this demo.</div>
+<div class="sx-notice" th:if="${param.logout}"><i class="fa fa-check-circle"></i> You have been signed out.</div>
+<div class="sx-notice warn" th:if="${!c['live']}"><i class="fa fa-exclamation-triangle"></i> This service is currently unavailable.</div>
+
+<nav class="sx-nav"><div class="wrap">
+	<a class="sx-logo" th:href="@{/demo/{k}(k=${v.key})}" id="site-logo"><i class="fa" th:classappend="${v.icon}"></i><span th:text="${v.name}">Brand</span></a>
+	<div class="sx-links">
+		<a th:each="n : ${s['nav']}" th:href="|#${n[0]}|" th:text="${n[1]}" th:id="|nav-${n[0]}|">Link</a>
+	</div>
+	<div class="sx-cta">
+		<th:block th:if="${signedIn}">
+			<a class="sx-btn primary" id="nav-my-account" th:href="@{/v/{k}(k=${v.key})}"><i class="fa fa-user"></i> My <span th:text="${v.name}"></span></a>
+			<a class="sx-btn ghost" th:href="@{/logout(vertical=${v.key})}">Sign out</a>
+		</th:block>
+		<th:block th:if="${!signedIn}">
+			<a class="sx-btn ghost" id="nav-register" th:href="@{/signup(demo=${v.key})}">Register</a>
+			<a class="sx-btn primary" id="nav-login" th:if="${!v.hasRoles()}" th:href="@{/v/{k}/login(k=${v.key})}"><i class="fa fa-sign-in"></i> Login</a>
+			<div class="sx-drop" th:if="${v.hasRoles()}">
+				<button type="button" class="sx-btn primary" id="nav-login" onclick="this.parentNode.classList.toggle('open')"><i class="fa fa-sign-in"></i> Login <i class="fa fa-angle-down"></i></button>
+				<div class="sx-menu">
+					<a th:each="r : ${v.roleList}" th:id="|nav-login-${r.key}|" th:href="@{/v/{k}/login(k=${v.key}, role=${r.key})}">
+						<i class="fa" th:classappend="${r.icon}"></i><div><b th:text="'Login as ' + ${r.label}">Role</b><span th:text="${r.tagline}">tagline</span></div>
+					</a>
+				</div>
+			</div>
+		</th:block>
+	</div>
+</div></nav>
+
+<header class="sx-hero"><div class="wrap">
+	<div>
+		<div class="sx-eyebrow" th:text="${s['eyebrow']}">Announcement</div>
+		<h1><th:block th:text="${s['headline']}">Headline</th:block> <span th:text="${s['accent']}">accent</span></h1>
+		<p class="lead" th:text="${s['lead']}">Lead</p>
+		<div class="sx-actions">
+			<a class="sx-btn light" id="hero-login" th:if="${signedIn}" th:href="@{/v/{k}(k=${v.key})}"><span th:text="${s['cta']}">Go</span> <i class="fa fa-arrow-right"></i></a>
+			<a class="sx-btn light" id="hero-login" th:if="${!signedIn}" th:href="@{/v/{k}/login(k=${v.key}, role=${v.hasRoles() ? v.defaultRole : null})}"><span th:text="${s['cta']}">Go</span> <i class="fa fa-arrow-right"></i></a>
+			<a class="sx-btn outline" id="hero-more" th:if="${moreLoginRole != null}" th:href="@{/v/{k}/login(k=${v.key}, role=${moreLoginRole})}" th:text="${s['cta2']}">More</a>
+			<a class="sx-btn outline" id="hero-more" th:if="${moreLoginRole == null}" th:href="|#${moreAnchor}|" th:text="${s['cta2']}">More</a>
+		</div>
+		<div class="sx-stats">
+			<div th:each="t : ${s['stats']}"><b th:text="${t[0]}">1</b><span th:text="${t[1]}">label</span></div>
+		</div>
+	</div>
+	<div class="sx-panel" aria-hidden="true" th:with="p=${s['panel']}">
+		<div class="top"><i class="fa" th:classappend="${p['icon']}"></i><span th:text="${p['title']}">Panel</span></div>
+		<div class="big" th:text="${p['big']}">Big</div>
+		<div class="row" th:each="r : ${p['rows']}"><span th:text="${r[0]}">a</span><span th:class="${r[2]}" th:text="${r[1]}">b</span></div>
+	</div>
+</div></header>
+
+<section class="sx-sec" id="offerings"><div class="wrap">
+	<div class="sx-head"><div class="kicker" th:text="${s['offerKicker']}">Kicker</div><h2 th:text="${s['offerTitle']}">Title</h2><p th:text="${s['offerText']}">Text</p></div>
+	<div class="sx-offers">
+		<a class="sx-offer" th:each="o, st : ${s['offers']}" th:id="|offer-${st.index}|" th:href="${signedIn} ? @{/v/{k}(k=${v.key})} : @{/v/{k}/login(k=${v.key}, role=${v.hasRoles() ? v.defaultRole : null})}">
+			<div class="ic"><i class="fa" th:classappend="${o[0]}"></i></div>
+			<h3 th:text="${o[1]}">Offer</h3><p th:text="${o[2]}">Text</p><div class="tag" th:text="${o[3]}">Tag</div>
+		</a>
+	</div>
+</div></section>
+
+<section class="sx-sec alt" id="roles" th:if="${v.hasRoles()}"><div class="wrap">
+	<div class="sx-head"><div class="kicker">Sign in</div><h2>Choose how you use <span th:text="${v.name}"></span></h2><p>One account can play every role. You can switch at any time from the profile menu once you are in.</p></div>
+	<div class="sx-roles">
+		<div class="sx-role" th:each="r : ${v.roleList}" th:id="|role-${r.key}|">
+			<div class="ic"><i class="fa" th:classappend="${r.icon}"></i></div>
+			<h3 th:text="${r.label}">Role</h3><p th:text="${r.tagline}">Tagline</p>
+			<a class="sx-btn primary" th:id="|signin-${r.key}|" th:href="@{/v/{k}/login(k=${v.key}, role=${r.key})}"><i class="fa fa-sign-in"></i> Login as <span th:text="${r.label}"></span></a>
+		</div>
+	</div>
+</div></section>
+
+<section class="sx-sec" th:classappend="${v.hasRoles()} ? '' : 'alt'" id="features"><div class="wrap">
+	<div class="sx-head"><div class="kicker" th:text="${s['featKicker']}">Kicker</div><h2 th:text="${s['featTitle']}">Title</h2></div>
+	<div class="sx-feats">
+		<div class="sx-feat" th:each="f : ${s['features']}"><div class="ic"><i class="fa" th:classappend="${f[0]}"></i></div><div><h4 th:text="${f[1]}">F</h4><p th:text="${f[2]}">Text</p></div></div>
+	</div>
+</div></section>
+
+<section class="sx-sec" th:classappend="${v.hasRoles()} ? 'alt' : ''" id="pricing"><div class="wrap">
+	<div class="sx-head"><div class="kicker" th:text="${s['tableKicker']}">Kicker</div><h2 th:text="${s['tableTitle']}">Title</h2></div>
+	<div class="sx-table"><table>
+		<thead><tr><th th:each="h : ${s['tableHead']}" th:text="${h}">H</th></tr></thead>
+		<tbody><tr th:each="r : ${s['rows']}"><td th:each="c : ${r}" th:text="${c}">c</td></tr></tbody>
+	</table></div>
+</div></section>
+
+<section class="sx-sec" style="padding-top:0"><div class="wrap">
+	<div class="sx-band">
+		<div><h2 th:text="${s['ctaTitle']}">Ready?</h2><p th:text="${s['ctaText']}">Text</p></div>
+		<div class="sx-actions">
+			<a class="sx-btn light" id="cta-login" th:if="${!signedIn and !v.hasRoles()}" th:href="@{/v/{k}/login(k=${v.key})}"><span th:text="${s['ctaButton']}">Go</span></a>
+			<a class="sx-btn light" id="cta-login" th:if="${!signedIn and v.hasRoles()}" th:href="@{#roles}"><span th:text="${s['ctaButton']}">Go</span></a>
+			<a class="sx-btn light" id="cta-login" th:if="${signedIn}" th:href="@{/v/{k}(k=${v.key})}">Go to my <span th:text="${v.name}"></span></a>
+			<a class="sx-btn outline" th:if="${!signedIn}" th:href="@{/signup(demo=${v.key})}">Create an account</a>
+		</div>
+	</div>
+</div></section>
+
+<footer class="sx-foot"><div class="wrap">
+	<div class="cols">
+		<div><div class="sx-logo"><i class="fa" th:classappend="${v.icon}"></i><span th:text="${v.name}"></span></div><p th:text="${s['about']}">About</p></div>
+		<div th:each="g : ${s['footer']}"><h5 th:text="${g[0]}">Group</h5><a th:each="l : ${g[1]}" th:href="${signedIn} ? @{/v/{k}(k=${v.key})} : @{/v/{k}/login(k=${v.key}, role=${v.hasRoles() ? v.defaultRole : null})}" th:text="${l}">Link</a></div>
+		<div><h5>Demo</h5><a th:href="@{/}">All demo environments</a><a th:href="@{/demos}">Demo Directory</a><a th:href="@{/demo/{k}/about(k=${v.key})}">About this demo</a></div>
+	</div>
+	<div class="legal"><span th:text="'&copy; ' + ${v.name} + '. Demonstration site - not a real business.'">&copy;</span><span>All people, prices and data are fictional.</span></div>
+</div></footer>
+<script>document.addEventListener('click',function(e){var d=document.querySelector('.sx-drop.open');if(d&&!d.contains(e.target))d.classList.remove('open');});</script>
+</body></html>

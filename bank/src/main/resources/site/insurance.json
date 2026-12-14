@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Cover"
+  ],
+  [
+   "features",
+   "Why DigiCover"
+  ],
+  [
+   "pricing",
+   "Premiums"
+  ]
+ ],
+ "eyebrow": "Get a quote in under two minutes",
+ "headline": "Cover you can",
+ "accent": "count on.",
+ "lead": "Home, motor, travel and life insurance with clear prices and claims handled online. Get a quote, buy a policy and track your claim from one account.",
+ "cta": "Get a quote",
+ "cta2": "See our cover",
+ "stats": [
+  [
+   "4",
+   "Types of cover"
+  ],
+  [
+   "2 min",
+   "To a quote"
+  ],
+  [
+   "24h",
+   "Claim acknowledgement"
+  ]
+ ],
+ "panel": {
+  "title": "Your quote",
+  "icon": "fa-shield",
+  "big": "$38.20 / month",
+  "rows": [
+   [
+    "Home contents",
+    "$12.40",
+    ""
+   ],
+   [
+    "Motor, comprehensive",
+    "$21.80",
+    ""
+   ],
+   [
+    "No-claims discount",
+    "-$4.00",
+    "pos"
+   ]
+  ]
+ },
+ "offerKicker": "Our cover",
+ "offerTitle": "Protection for what matters",
+ "offerText": "Straightforward policies with the options you actually need.",
+ "offers": [
+  [
+   "fa-home",
+   "Home",
+   "Buildings and contents cover, with accidental damage as an option.",
+   "From $12/mo"
+  ],
+  [
+   "fa-car",
+   "Motor",
+   "Third-party, fire & theft or fully comprehensive.",
+   "From $24/mo"
+  ],
+  [
+   "fa-plane",
+   "Travel",
+   "Single trip or annual cover with medical protection.",
+   "From $4/mo"
+  ],
+  [
+   "fa-heart",
+   "Life",
+   "Peace of mind for the people who rely on you.",
+   "From $9/mo"
+  ]
+ ],
+ "featKicker": "Why customers choose us",
+ "featTitle": "Insurance without the small print stress",
+ "features": [
+  [
+   "fa-calculator",
+   "Instant quotes",
+   "Tell us a few details and see the price straight away."
+  ],
+  [
+   "fa-file-text-o",
+   "All policies in one place",
+   "Renew, review and download documents online."
+  ],
+  [
+   "fa-camera",
+   "Claims with photos",
+   "File a claim online and attach evidence."
+  ],
+  [
+   "fa-eye",
+   "See claim progress",
+   "Follow every step from submitted to paid."
+  ],
+  [
+   "fa-percent",
+   "Rewards for no claims",
+   "Build a no-claims discount that follows you."
+  ],
+  [
+   "fa-phone",
+   "Human help",
+   "Talk to a person when it matters most."
+  ]
+ ],
+ "tableKicker": "Premiums",
+ "tableTitle": "Indicative monthly premiums",
+ "tableHead": [
+  "Cover",
+  "Typical customer",
+  "From"
+ ],
+ "rows": [
+  [
+   "Home contents",
+   "2-bed flat",
+   "$12.40"
+  ],
+  [
+   "Motor comprehensive",
+   "Driver, 10 years no claims",
+   "$21.80"
+  ],
+  [
+   "Annual travel",
+   "Single traveller",
+   "$4.30"
+  ],
+  [
+   "Life cover",
+   "Non-smoker, 35",
+   "$9.10"
+  ]
+ ],
+ "ctaTitle": "Protect what matters today",
+ "ctaText": "Log in to get a quote, buy a policy and manage claims.",
+ "ctaButton": "Log in to get covered",
+ "footer": [
+  [
+   "Cover",
+   [
+    "Home",
+    "Motor",
+    "Travel",
+    "Life"
+   ]
+  ],
+  [
+   "Customers",
+   [
+    "Make a claim",
+    "My policies",
+    "Documents",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Insurance provider. This is a demonstration; no real policies are sold and all prices are illustrative.",
+ "cta2To": "offerings"
+}

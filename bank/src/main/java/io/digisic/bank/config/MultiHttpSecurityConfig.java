@@ -47,6 +47,7 @@ public class MultiHttpSecurityConfig {
             Constants.URI_CONTACT_RES, 
             Constants.URI_ERROR_RES,
             Constants.URI_ROOT,
+            "/demo", "/demo/**", "/demos", "/demos/**", "/img/**",
             Constants.URI_SIGNUP,
             Constants.URI_H2_CONSOLE,
             Constants.URI_SWAGGER_UI,
@@ -115,7 +116,9 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
 
  // --- Form Login Security Configuration (Default Order) ---
     @Bean
-    public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService,
+    public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService, io.digisic.bank.platform.VerticalRegistry verticalRegistry,
+                                              io.digisic.bank.security.SsoProperties sso, io.digisic.bank.security.SsoUserService ssoUsers,
+                                              org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> clients,
                                               @Value("${io.digisic.max.sessions}") String propMaxSessions) throws Exception {
         
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
@@ -133,24 +136,32 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
         
         LOG.info("Max Sessions per user: " + (finalMaxSessions > 0 ? finalMaxSessions : "unlimited"));
 
+        final io.digisic.bank.security.VerticalLoginSupport verticals = new io.digisic.bank.security.VerticalLoginSupport(verticalRegistry);
+
         http
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.disable())
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(verticals.entryPoint()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC).permitAll()
+                .requestMatchers("/v/*/login").permitAll()
+                .requestMatchers("/login", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )
             .formLogin(form -> form
                 .loginPage(Constants.URI_LOGIN)
-                .failureUrl(Constants.URI_LOGIN_ERR)
-                .successHandler(new RoleBasedLoginSuccessHandler(auditService))
+                .failureHandler(verticals.failureHandler())
+                .successHandler(new RoleBasedLoginSuccessHandler(auditService, verticals))
                 .permitAll()
             )
             .logout(logout -> logout
                 .logoutRequestMatcher(new AntPathRequestMatcher(Constants.URI_LOGOUT))
-                .logoutSuccessUrl(Constants.URI_LOGOUT_SUCC)
+                .addLogoutHandler(io.digisic.bank.security.SsoLoginHandlers.captureIdToken())
+                .logoutSuccessHandler(sso.isEnabled()
+                        ? io.digisic.bank.security.SsoLoginHandlers.logout(sso, verticals.logoutHandler())
+                        : verticals.logoutHandler())
                 .deleteCookies(Constants.COO_JSESSION_ID)
                 .permitAll()
             )
@@ -165,6 +176,16 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
                     session.maximumSessions(finalMaxSessions).maxSessionsPreventsLogin(true);
                 }
             });
+
+        if (sso.isEnabled() && clients.getIfAvailable() != null) {
+            LOG.info("Single sign-on enabled (Keycloak realm {})", sso.getRealmUrl());
+            http.oauth2Login(o -> o
+                .clientRegistrationRepository(clients.getObject())
+                .loginPage(Constants.URI_LOGIN)
+                .successHandler(io.digisic.bank.security.SsoLoginHandlers.success(ssoUsers, auditService,
+                        new RoleBasedLoginSuccessHandler(auditService, verticals)))
+                .failureHandler(io.digisic.bank.security.SsoLoginHandlers.failure(auditService)));
+        }
 
         return http.build();
     }

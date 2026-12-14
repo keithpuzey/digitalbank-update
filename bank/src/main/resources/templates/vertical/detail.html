@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body>
+	<aside th:replace="~{vertical/shell :: left}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: header}"/>
+		<div th:replace="~{vertical/shell :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap:10px">
+					<div>
+						<a th:href="@{/v/{k}/{en}(k=${v.key}, en=${e.key})}" class="text-muted"><i class="fa fa-arrow-left"></i> <span th:text="${e.plural}"></span></a>
+						<h3 class="mb-0"><span th:text="${@vfmt.title(e, rec)}"></span>
+							<span class="badge" th:if="${rec['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(rec['status'])}" th:text="${@vfmt.pretty(rec['status'])}"></span></h3>
+					</div>
+					<div class="vt-actions">
+						<form th:each="a : ${actions}" th:action="@{/v/{k}/{en}/{id}/actions/{a}(k=${v.key}, en=${e.key}, id=${rec['id']}, a=${a.key})}" method="post"
+						      onsubmit="return !this.dataset.c || confirm(this.dataset.c)" th:data-c="${a.confirm}">
+							<button class="btn btn-sm" th:id="|action-${a.key}|" th:classappend="'btn-' + ${a.style}"><i class="fa" th:classappend="${a.icon}"></i> <span th:text="${a.label}"></span></button>
+						</form>
+						<a class="btn btn-sm btn-vt" th:each="c : ${e.ctasFor(roleKey)}" th:href="@{/v/{k}/{en}/new(k=${v.key}, en=${c.targetEntity}, __${c.refColumn}__=${rec['id']})}">
+							<i class="fa" th:classappend="${c.icon}"></i> <span th:text="${c.label}"></span></a>
+						<form th:if="${basketable}" th:action="@{/v/{k}/basket/add(k=${v.key})}" method="post" class="form-inline">
+							<input type="hidden" name="productId" th:value="${rec['id']}">
+							<input type="number" name="qty" value="1" min="1" class="form-control form-control-sm mr-1" style="width:64px">
+							<button class="btn btn-sm btn-vt" id="add-to-basket"><i class="fa fa-cart-plus"></i> Add to basket</button>
+						</form>
+						<a class="btn btn-sm btn-outline-secondary" th:if="${canEdit}" id="edit-btn" th:href="@{/v/{k}/{en}/{id}/edit(k=${v.key}, en=${e.key}, id=${rec['id']})}"><i class="fa fa-pencil"></i> Edit</a>
+						<form th:if="${canEdit}" th:action="@{/v/{k}/{en}/{id}/delete(k=${v.key}, en=${e.key}, id=${rec['id']})}" method="post" onsubmit="return confirm('Delete this record?')">
+							<button class="btn btn-sm btn-outline-danger" id="delete-btn"><i class="fa fa-trash"></i></button></form>
+					</div>
+				</div>
+
+				<div class="vt-detail">
+					<div>
+						<div class="card vt-hero-pic" th:if="${@productArt.supports(v.key, e.key)}"><img id="item-image" th:src="@{/img/{k}/{en}/{id}.svg(k=${v.key}, en=${e.key}, id=${rec['id']})}" th:alt="${@vfmt.title(e, rec)}"></div>
+						<div class="card"><div class="card-body">
+							<dl class="vt-dl">
+								<th:block th:each="f : ${e.fields.values()}" th:if="${rec[f.column] != null and !(f.column == e.titleField and false)}">
+									<dt th:text="${f.label}"></dt>
+									<dd><th:block th:if="${f.isRef()}"><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${f.refEntity}, id=${rec[f.column]})}" th:text="${@vfmt.cell(f, rec)}"></a></th:block>
+										<span th:if="${f.type.name() == 'MONEY'}" th:text="${@vfmt.cell(f, rec)}"></span>
+										<th:block th:if="${!f.isRef() and f.type.name() != 'MONEY'}" th:text="${f.isSelect()} ? ${@vfmt.pretty('' + rec[f.column])} : ${@vfmt.cell(f, rec)}"></th:block></dd>
+								</th:block>
+								<dt th:if="${seesAll and e.isRecord() and rec['username'] != null}" th:text="${e.builtin('username').label}"></dt><dd th:if="${seesAll and e.isRecord() and rec['username'] != null}" th:text="${rec['username']}"></dd>
+								<dt>Created</dt><dd th:text="${@vfmt.datetime(rec['created_at'])}" th:if="${rec['created_at'] != null}"></dd>
+							</dl></div></div>
+					</div>
+					<div>
+						<div class="card" th:each="c : ${children}">
+							<div class="card-header"><strong th:text="${c.child.label}"></strong></div>
+							<div class="card-body p-0"><div th:if="${c.rows.isEmpty()}" class="p-3 text-muted">None yet.</div>
+								<table class="table table-sm mb-0" th:if="${!c.rows.isEmpty()}">
+									<tbody><tr th:each="row : ${c.rows}">
+										<td th:each="f : ${c.entity.listFields()}" th:if="${f.column != c.child.fkColumn}"><th:block th:replace="~{vertical/shell :: cell(${f}, ${row}, ${c.entity}, ${v})}"></th:block></td>
+									</tr></tbody></table></div>
+						</div>
+					</div>
+				</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

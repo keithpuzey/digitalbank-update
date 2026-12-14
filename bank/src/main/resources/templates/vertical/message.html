@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="${v != null} ? ~{vertical/shell :: head} : ~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="${v != null} ? ~{vertical/shell :: left} : ~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="${v != null} ? ~{vertical/shell :: header} : ~{common/menus :: rp-header}"/>
+		<div th:replace="${v != null} ? ~{vertical/shell :: crumbs (pageTitle='Sorry')} : ~{common/menus :: rp-breadcrumbs (pageTitle='Sorry')}"/>
+		<div class="content mt-3"><div class="animated fadeIn">
+			<link rel="stylesheet" th:href="@{/css/vertical.css}">
+			<div class="card"><div class="card-body vt-empty">
+				<i class="fa fa-info-circle"></i>
+				<h4 th:text="${status}">404</h4>
+				<p id="vt-message" th:text="${message}">Something went wrong.</p>
+				<a class="btn btn-primary" th:href="@{/}">Back to start</a>
+			</div></div>
+		</div></div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

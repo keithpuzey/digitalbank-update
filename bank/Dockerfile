@@ -21,7 +21,9 @@ RUN rm -rf $CATALINA_HOME/webapps/manager \
 # Secure Tomcat file permissions
 RUN chown -R root:root $CATALINA_HOME \
     && chmod -R 700 $CATALINA_HOME
-COPY /target/classes/templates/index.jsp /usr/local/tomcat/webapps/ROOT/index.jsp
+# The server root now opens the demo environments landing page (/bank/); the previous marketing page stays at /digitalbank.jsp
+COPY /target/classes/templates/index.jsp /usr/local/tomcat/webapps/ROOT/digitalbank.jsp
+COPY /target/classes/templates/portal-root.jsp /usr/local/tomcat/webapps/ROOT/index.jsp
 COPY /target/classes/templates/query.html /usr/local/tomcat/webapps/ROOT/query.html
 COPY /target/classes/templates/nestedtableexample1-landing.html /usr/local/tomcat/webapps/ROOT/nestedtableexample1.html
 COPY /target/classes/templates/nestedtableexample-landing.html /usr/local/tomcat/webapps/ROOT/nestedtableexample.html

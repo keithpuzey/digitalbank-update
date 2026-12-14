@@ -1,0 +1,43 @@
+# Adds Keycloak single sign-on to any other compose file in this folder, e.g.
+#   docker compose -f docker-compose-mysql.yml -f docker-compose-keycloak.yml up -d
+# Keycloak admin console: http://localhost:8080 (admin / CAdemo123!).  Demo users (password Demo123!):
+#   sso.user@demo.io (customer)   sso.admin@demo.io (administrator)
+# The base file must define the "bank" service and a network called "digitalnet".
+services:
+  bank:
+    environment:
+      IO_DIGISIC_SSO_ENABLED: 'true'
+      IO_DIGISIC_SSO_REALM_URL: http://localhost:8080/realms/digitalbank
+      IO_DIGISIC_SSO_INTERNAL_REALM_URL: http://keycloak:8080/realms/digitalbank
+      IO_DIGISIC_SSO_CLIENT_ID: digitalbank-web
+      IO_DIGISIC_SSO_CLIENT_SECRET: digitalbank-secret
+      IO_DIGISIC_SSO_ADMIN_ROLE: digitalbank-admin
+    ports: !override                # Keycloak takes host port 8080, so the bank's HTTP port moves to 8081 (needs Docker Compose 2.24+)
+      - "8081:8080"
+      - "8443:8443"
+    depends_on:
+      - keycloak
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    hostname: keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: CAdemo123!
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HEALTH_ENABLED: 'true'
+    ports:
+      - "8080:8080"
+    networks:
+      - digitalnet
+    volumes:
+      - ../keycloak/digitalbank-realm.json:/opt/keycloak/data/import/digitalbank-realm.json:ro
+      - keycloak:/opt/keycloak/data
+    restart: unless-stopped
+
+volumes:
+  keycloak:

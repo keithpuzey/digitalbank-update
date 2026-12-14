@@ -10,14 +10,14 @@
 <body class="auth-page">
 
     <div class="auth">
-        <aside th:replace="~{common/auth :: brand (step=1)}"></aside>
+        <aside th:replace="${demoV != null} ? ~{common/auth :: brandDemo (step=1, v=${demoV})} : (${demoAll != null} ? ~{common/auth :: brandAll (step=1)} : ~{common/auth :: brand (step=1)})"></aside>
 
         <main class="auth-main">
             <div class="auth-card">
                 <div class="head">
                     <div class="step-label">Step 1 of 2</div>
                     <h1>Tell us about yourself</h1>
-                    <div class="sub">Already have an account? <span class="auth-link"><a th:href="@{/login}" id="signin-link">Sign in</a></span></div>
+                    <div class="sub">Already have an account? <span class="auth-link"><a th:href="${demoV != null} ? @{/demo/{k}(k=${demoV.key})} : (${demoAll != null} ? @{/} : @{/login})" id="signin-link">Sign in</a></span></div>
                     <div class="auth-progress"><i style="width:50%"></i></div>
                 </div>
 
@@ -97,6 +97,7 @@
                         </div>
                     </section>
 
+                    <input type="hidden" name="demo" th:if="${demoKey != null}" th:value="${demoKey}">
                     <input type="hidden" id="address" name="address" th:field="${userProfile.address}">
                     <input type="hidden" id="locality" name="locality" th:field="${userProfile.locality}">
                     <input type="hidden" id="region" name="region" th:field="${userProfile.region}">

@@ -1,0 +1,187 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Shop"
+  ],
+  [
+   "features",
+   "Why DigiShop"
+  ],
+  [
+   "pricing",
+   "Deals"
+  ]
+ ],
+ "eyebrow": "Free delivery on orders over $50",
+ "headline": "Everything you love,",
+ "accent": "delivered fast.",
+ "lead": "Electronics, home, fashion and more. Browse thousands of everyday essentials, apply a coupon at the basket and track your order from warehouse to doorstep.",
+ "cta": "Start shopping",
+ "cta2": "See this week's deals",
+ "stats": [
+  [
+   "40+",
+   "Products in stock"
+  ],
+  [
+   "48h",
+   "Typical delivery"
+  ],
+  [
+   "30 days",
+   "Easy returns"
+  ]
+ ],
+ "panel": {
+  "title": "Your basket",
+  "icon": "fa-shopping-bag",
+  "big": "$187.40",
+  "rows": [
+   [
+    "Wireless headphones",
+    "$79.00",
+    ""
+   ],
+   [
+    "Smart bottle",
+    "$24.50",
+    ""
+   ],
+   [
+    "Coupon WELCOME10",
+    "-$10.35",
+    "pos"
+   ]
+  ]
+ },
+ "offerKicker": "Shop by category",
+ "offerTitle": "Find your next favourite",
+ "offerText": "A curated range across the categories our customers buy most.",
+ "offers": [
+  [
+   "fa-headphones",
+   "Electronics",
+   "Audio, wearables and smart home gadgets with manufacturer warranty.",
+   "From $19"
+  ],
+  [
+   "fa-home",
+   "Home & kitchen",
+   "Cookware, lighting and storage to make everyday life easier.",
+   "From $9"
+  ],
+  [
+   "fa-child",
+   "Fashion",
+   "Essentials and seasonal styles for the whole family.",
+   "From $15"
+  ],
+  [
+   "fa-futbol-o",
+   "Sport & outdoors",
+   "Gear for training, camping and weekends away.",
+   "From $12"
+  ],
+  [
+   "fa-book",
+   "Books & stationery",
+   "Bestsellers, notebooks and desk accessories.",
+   "From $6"
+  ],
+  [
+   "fa-gift",
+   "Gifts",
+   "Ready-to-give picks with free gift wrap on request.",
+   "From $10"
+  ]
+ ],
+ "featKicker": "The DigiShop promise",
+ "featTitle": "Shopping without the friction",
+ "features": [
+  [
+   "fa-truck",
+   "Fast, tracked delivery",
+   "Choose standard or express at checkout and follow every step."
+  ],
+  [
+   "fa-ticket",
+   "Coupons that just work",
+   "Enter a code in the basket and see the saving straight away."
+  ],
+  [
+   "fa-undo",
+   "Free returns",
+   "Changed your mind? Send it back within 30 days."
+  ],
+  [
+   "fa-star",
+   "Real customer reviews",
+   "Rate what you buy and read honest ratings from other shoppers."
+  ],
+  [
+   "fa-lock",
+   "Secure checkout",
+   "Encrypted payments and clear order confirmation."
+  ],
+  [
+   "fa-headphones",
+   "Friendly support",
+   "Order help whenever you need it."
+  ]
+ ],
+ "tableKicker": "Offers",
+ "tableTitle": "Current coupon codes",
+ "tableHead": [
+  "Code",
+  "What you get",
+  "Applies to"
+ ],
+ "rows": [
+  [
+   "WELCOME10",
+   "10% off your first order",
+   "All products"
+  ],
+  [
+   "FREESHIP",
+   "Free standard delivery",
+   "Orders over $50"
+  ],
+  [
+   "SPRING20",
+   "20% off seasonal picks",
+   "Home & fashion"
+  ],
+  [
+   "BUNDLE15",
+   "15% off when you buy three",
+   "Electronics"
+  ]
+ ],
+ "ctaTitle": "Ready to fill your basket?",
+ "ctaText": "Log in to browse the full catalogue and check out in a minute.",
+ "ctaButton": "Log in to shop",
+ "footer": [
+  [
+   "Shop",
+   [
+    "Electronics",
+    "Home & kitchen",
+    "Fashion",
+    "Gifts"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Delivery",
+    "Returns",
+    "Coupons",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Online retailer of everyday essentials. This is a demonstration shop; no real orders are taken.",
+ "cta2To": "pricing"
+}

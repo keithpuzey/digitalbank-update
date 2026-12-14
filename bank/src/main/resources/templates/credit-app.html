@@ -254,31 +254,31 @@
 				                        </div>
 				                        <div class="col col-sm-4">
 				                            <label class="form-control-label"><strong>Monthly Rent/Mortgage</strong></label>
-				                            <input type="text" class="form-control" id="monthlyMortgage" th:field="${creditApp.monthlyMortgage}" placeholder="$" required>
+				                            <input type="text" class="form-control" id="monthlyMortgage" th:field="${creditApp.monthlyMortgage}" th:placeholder="${@money.symbol()}" required>
 				                        	
 				                        </div>
 		                   			</div>
 		                   			<div class="row form-group">
 						            	<div class="col col-sm-4">
 						                	<label class="form-control-label"><strong>Monthly Auto Loan Payment(s)</strong></label>
-				                            <input type="text" class="form-control" id="monthlyAutoLoan" th:field="${creditApp.monthlyAutoLoan}" placeholder="$" required>
+				                            <input type="text" class="form-control" id="monthlyAutoLoan" th:field="${creditApp.monthlyAutoLoan}" th:placeholder="${@money.symbol()}" required>
 				                        	
 				                        </div>
 				                        <div class="col col-sm-4">
 				                            <label class="form-control-label"><strong>Monthly Other Loan Payment(s)</strong></label>
-				                            <input type="text" class="form-control" id="monthlyOtherLoan" th:field="${creditApp.monthlyOtherLoan}" placeholder="$" required>
+				                            <input type="text" class="form-control" id="monthlyOtherLoan" th:field="${creditApp.monthlyOtherLoan}" th:placeholder="${@money.symbol()}" required>
 				                        	
 				                        </div>
 		                   			</div>
 		                   			<div class="row form-group">
 						            	<div class="col col-sm-4">
 						                	<label class="form-control-label"><strong>Monthly Minimum Credit Card Payment(s)</strong></label>
-				                            <input type="text" class="form-control" id="minimumCreditCard" th:field="${creditApp.minimumCreditCard}" placeholder="$" required>
+				                            <input type="text" class="form-control" id="minimumCreditCard" th:field="${creditApp.minimumCreditCard}" th:placeholder="${@money.symbol()}" required>
 				                        	
 				                        </div>
 				                        <div class="col col-sm-4">
 				                            <label class="form-control-label"><strong>Credit Card Spend Per Month (Optional)</strong></label>
-				                            <input type="text" class="form-control" id="monthlySpend" th:field="${creditApp.monthlySpend}" placeholder="$" >
+				                            <input type="text" class="form-control" id="monthlySpend" th:field="${creditApp.monthlySpend}" th:placeholder="${@money.symbol()}" >
 				                        	
 				                        </div>
 				                    </div>

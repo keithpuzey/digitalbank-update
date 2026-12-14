@@ -29,6 +29,20 @@ import io.digisic.bank.util.Patterns;
 
 @Controller
 public class WebHomeController extends WebCommonController {
+
+	@org.springframework.beans.factory.annotation.Autowired private io.digisic.bank.platform.VerticalRegistry verticalRegistry;
+
+	/** Which brand panel the registration pages show: a demo (its key), "all" (generic) or none (Digital Bank). */
+	private String demoContext(Model model, String demo) {
+		if (demo == null || demo.isBlank() || "financial".equals(demo)) return null;
+		if ("all".equals(demo)) { model.addAttribute("demoKey", "all"); model.addAttribute("demoAll", true); return "all"; }
+		io.digisic.bank.platform.VerticalDef v = verticalRegistry.get(demo);
+		if (v == null || v.builtIn) return null;
+		model.addAttribute("demoKey", v.key);
+		model.addAttribute("demoV", v);
+		return v.key;
+	}
+
 	
 	private static final Logger LOG = LoggerFactory.getLogger(WebHomeController.class);
 	
@@ -42,16 +56,6 @@ public class WebHomeController extends WebCommonController {
 	@Autowired
 	private AdminService adminService;
 	
-	/*
-	 * Root of application. Redirects to home.
-	 */
-	@GetMapping(Constants.URI_ROOT)
-	public String root() {
-		
-		
-		return Constants.DIR_REDIRECT + Constants.URI_HOME;
-	}
-  
 	/*
 	 * Login Page
 	 */
@@ -67,8 +71,8 @@ public class WebHomeController extends WebCommonController {
 	 * Registration Page
 	 */
 	@GetMapping(Constants.URI_SIGNUP)
-	public String signup(Model model) {
-		
+	public String signup(Model model, @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
+		demoContext(model, demo);
 		model.addAttribute(MODEL_ATT_USER, new Users());
 		model.addAttribute(MODEL_ATT_USER_PROFILE, new UserProfile());
 		
@@ -89,8 +93,9 @@ public class WebHomeController extends WebCommonController {
 	@PostMapping(Constants.URI_SIGNUP)
 	public String signup(Model model,
 						 @ModelAttribute(MODEL_ATT_USER) Users newUser, 
-						 @ModelAttribute(MODEL_ATT_USER_PROFILE) UserProfile newProfile) {
-		
+						 @ModelAttribute(MODEL_ATT_USER_PROFILE) UserProfile newProfile,
+						 @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
+		demoContext(model, demo);
 		boolean bError = false;
     
 		// Set the email address to also be the username
@@ -144,8 +149,8 @@ public class WebHomeController extends WebCommonController {
 	}
   
 	@GetMapping(Constants.URI_REGISTER)
-	public String register(Model model) {
-    
+	public String register(Model model, @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
+		demoContext(model, demo);
 		// Since this a a registration process, add user object and send them to signup
 		model.addAttribute(MODEL_ATT_USER, new Users());
 		model.addAttribute(MODEL_ATT_USER_PROFILE, new UserProfile());
@@ -164,8 +169,9 @@ public class WebHomeController extends WebCommonController {
 	@PostMapping(Constants.URI_REGISTER)
 	public String register(Model model,
 						   @ModelAttribute(MODEL_ATT_USER) Users newUser, 
-						   @ModelAttribute(MODEL_ATT_USER_PROFILE) UserProfile newProfile) {
-		
+						   @ModelAttribute(MODEL_ATT_USER_PROFILE) UserProfile newProfile,
+						   @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
+		String dk = demoContext(model, demo);
 		newUser.setUserProfile(newProfile);
     
 		LOG.debug("Registering new User: " + newUser);
@@ -177,6 +183,9 @@ public class WebHomeController extends WebCommonController {
 		model.addAttribute(MODEL_ATT_SUCCESS_MSG, Messages.USER_REGIST_SUCC);
    
 		LOG.debug("User Registered: " + newUser);
+
+		// Registered from a demo: send them back to that demo (or the main page) rather than the bank login
+		if (dk != null) return "all".equals(dk) ? "redirect:/?registered" : "redirect:/demo/" + dk + "?registered";
     
 		return Constants.VIEW_LOGIN;
 	}

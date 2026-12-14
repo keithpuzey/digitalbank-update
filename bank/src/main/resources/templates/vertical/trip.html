@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body>
+	<aside th:replace="~{vertical/shell :: left}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: header}"/>
+		<div th:replace="~{vertical/shell :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+
+				<!-- Step indicator -->
+				<ol class="trip-steps" th:with="n=${step == 'search' ? 1 : step == 'results' ? 2 : step == 'options' ? 3 : step == 'summary' ? 4 : step == 'payment' ? 5 : 6}">
+					<li th:classappend="${n >= 1} ? 'on'">1 Where</li>
+					<li th:classappend="${n >= 2} ? 'on'">2 Choose</li>
+					<li th:classappend="${n >= 3} ? 'on'">3 Options</li>
+					<li th:classappend="${n >= 4} ? 'on'">4 Review</li>
+					<li th:classappend="${n >= 5} ? 'on'">5 Pay</li>
+					<li th:classappend="${n >= 6} ? 'on'">6 Done</li>
+				</ol>
+
+				<!-- 1. Search -->
+				<div th:if="${step == 'search'}">
+					<h3 class="mb-3" th:text="${flight} ? 'Where are you flying?' : 'Where are you travelling?'">Where to?</h3>
+					<div class="card"><div class="card-body">
+						<form method="get" th:action="@{/v/travel/trip/{m}/results(m=${mode})}" class="vt-form">
+							<div class="row">
+								<div class="col-md-4"><label for="trip-from">Choose your departure city</label>
+									<select class="form-control" id="trip-from" name="from" required>
+										<option th:each="c : ${fromCities}" th:value="${c}" th:text="${c}"></option>
+									</select></div>
+								<div class="col-md-4"><label for="trip-to">Choose your destination city</label>
+									<select class="form-control" id="trip-to" name="to" required>
+										<option th:each="c : ${toCities}" th:value="${c}" th:text="${c}" ></option>
+									</select></div>
+							</div>
+							<p class="text-muted mt-2 mb-0" id="trip-route-note" style="font-size:12px"></p>
+							<button type="submit" id="trip-find" class="btn btn-vt mt-3"><i class="fa fa-search"></i> <span th:text="${flight} ? 'Find Flights' : 'Find Trains'">Find</span></button>
+						</form>
+					</div></div>
+					<script th:inline="javascript">
+					(function(){
+						var routes = /*[[${routes}]]*/ {};
+						var from = document.getElementById('trip-from'), to = document.getElementById('trip-to'), note = document.getElementById('trip-route-note');
+						function fill(){
+							var opts = routes[from.value] || [], keep = to.value;
+							to.innerHTML = '';
+							opts.forEach(function(c){ var o = document.createElement('option'); o.value = c; o.textContent = c; to.appendChild(o); });
+							if (opts.indexOf(keep) >= 0) to.value = keep;
+							note.textContent = opts.length + (opts.length === 1 ? ' destination' : ' destinations') + ' available from ' + from.value + '.';
+						}
+						from.addEventListener('change', fill); fill();
+					})();
+					</script>
+				</div>
+
+				<!-- 2. Results -->
+				<div th:if="${step == 'results'}">
+					<h3 class="mb-3" th:text="${nouns} + ' from ' + ${from} + ' to ' + ${to} + ':'">Results</h3>
+					<div class="card"><div class="card-body p-0">
+						<table class="table table-hover mb-0" id="trip-results" th:if="${!rows.isEmpty()}">
+							<thead><tr><th>Choose</th><th th:text="${flight} ? 'Flight #' : 'Train #'">No</th><th th:text="${flight} ? 'Airline' : 'Operator'">Carrier</th><th>Date</th>
+								<th th:text="'Departs: ' + ${from}">Departs</th><th th:text="'Arrives: ' + ${to}">Arrives</th><th th:text="${flight} ? 'Cabin' : 'Class'">Cabin</th><th>Fare</th><th>Seats left</th></tr></thead>
+							<tbody><tr th:each="r : ${rows}">
+								<td><a class="btn btn-sm btn-outline-secondary trip-choose" th:href="@{/v/travel/trip/{m}/{id}/options(m=${mode}, id=${r.id})}" th:text="${flight} ? 'Choose This Flight' : 'Choose This Train'">Choose</a></td>
+								<td th:text="${flight} ? ${r.flight_no} : ${r.train_no}"></td>
+								<td th:text="${flight} ? ${r.carrier} : ${r.operator}"></td>
+								<td th:text="${@vfmt.date(r.depart_date)}"></td>
+								<td th:text="${r.depart_time}"></td>
+								<td th:text="${r.arrive_time}"></td>
+								<td th:text="${flight} ? ${r.cabin} : ${r.coach_class}"></td>
+								<td th:text="${@vfmt.money(r.price)}"></td>
+								<td th:text="${r.seats_available}"></td>
+							</tr></tbody>
+						</table>
+						<div class="vt-empty" th:if="${rows.isEmpty()}"><i class="fa fa-info-circle"></i><p id="trip-none" th:text="'No ' + ${nouns.toLowerCase()} + ' on this route right now.'"></p></div>
+					</div></div>
+					<a class="btn btn-outline-secondary mt-3" id="trip-back" th:href="@{/v/travel/trip/{m}(m=${mode})}"><i class="fa fa-arrow-left"></i> Change cities</a>
+				</div>
+
+				<!-- 3. Options -->
+				<div th:if="${step == 'options'}">
+					<h3 class="mb-3" th:text="'Your ' + ${noun} + ' from ' + ${svc.from_city} + ' to ' + ${svc.to_city} + ' has been selected.'">Selected</h3>
+					<div class="card mb-3"><div class="card-body" id="trip-service">
+						<div class="row">
+							<div class="col-md-4"><strong th:text="${flight} ? 'Airline' : 'Operator'"></strong><div th:text="${flight} ? ${svc.carrier} : ${svc.operator}"></div></div>
+							<div class="col-md-4"><strong th:text="${flight} ? 'Flight number' : 'Train number'"></strong><div th:text="${flight} ? ${svc.flight_no} : ${svc.train_no}"></div></div>
+							<div class="col-md-4"><strong>Date</strong><div th:text="${@vfmt.date(svc.depart_date)}"></div></div>
+							<div class="col-md-4 mt-2"><strong>Departs</strong><div th:text="${svc.depart_time} + ' from ' + (${flight} ? ${svc.from_code} : ${svc.from_station})"></div></div>
+							<div class="col-md-4 mt-2"><strong>Arrives</strong><div th:text="${svc.arrive_time} + ' at ' + (${flight} ? ${svc.to_code} : ${svc.to_station})"></div></div>
+							<div class="col-md-4 mt-2"><strong>Listed fare</strong><div><span th:text="${@vfmt.money(svc.price)}"></span> per passenger, <span th:text="${listedCabin}"></span></div></div>
+						</div>
+					</div></div>
+
+					<form class="vt-form" method="post" id="trip-options-form" th:action="@{/v/travel/trip/{m}/{id}/summary(m=${mode}, id=${svc.id})}">
+						<div class="card mb-3"><div class="card-header"><strong>Passengers and fare</strong></div><div class="card-body"><div class="row">
+							<div class="col-md-4"><label for="lead_passenger">Lead passenger</label>
+								<input class="form-control" id="lead_passenger" name="lead_passenger" maxlength="120" th:value="${values['lead_passenger']}" required></div>
+							<div class="col-md-2"><label for="travelers">Passengers</label>
+								<input class="form-control" type="number" id="travelers" name="travelers" min="1" max="9" th:value="${values['travelers']}" required></div>
+							<div class="col-md-3"><label for="trip">Trip</label>
+								<select class="form-control" id="trip" name="trip">
+									<option th:each="t : ${flight ? T(java.util.List).of('One way','Return') : T(java.util.List).of('Single','Return')}" th:value="${t}" th:text="${t == 'Return'} ? 'Return (2 journeys)' : ${t}" th:selected="${values['trip'] == t}"></option>
+								</select></div>
+							<div class="col-md-3"><label th:for="${flight} ? 'cabin' : 'coach_class'" th:text="${flight} ? 'Cabin' : 'Class'">Cabin</label>
+								<select class="form-control" id="cabin" th:name="${flight} ? 'cabin' : 'coach_class'">
+									<option th:each="o : ${cabinOpts}" th:value="${o.label}" th:text="${o.label} + ' - ' + ${@vfmt.money(o.price)} + ' each'"
+									        th:selected="${o.label == (values[flight ? 'cabin' : 'coach_class'] ?: listedCabin)}"></option>
+								</select></div>
+						</div></div></div>
+
+						<div class="card mb-3"><div class="card-header"><strong>Extras</strong></div><div class="card-body"><div class="row">
+							<div class="col-md-4"><label for="food" th:text="${flight} ? 'Food on board' : 'Food at your seat'">Food</label>
+								<select class="form-control" id="food" name="food">
+									<option th:each="o : ${foodOpts}" th:value="${o.label}" th:text="${o.price.signum() == 0} ? ${o.label} : ${o.label} + ' (+' + ${@vfmt.money(o.price)} + ' per passenger per journey)'" th:selected="${values['food'] == o.label}"></option>
+								</select></div>
+							<div class="col-md-4"><label for="parking" th:text="${flight} ? 'Airport parking' : 'Station parking'">Parking</label>
+								<select class="form-control" id="parking" name="parking">
+									<option th:each="o : ${parkingOpts}" th:value="${o.label}" th:text="${o.price.signum() == 0} ? ${o.label} : ${o.label} + ' (' + ${@vfmt.money(o.price)} + ' per day)'" th:selected="${values['parking'] == o.label}"></option>
+								</select></div>
+							<div class="col-md-4"><label for="parking_days">Parking days</label>
+								<input class="form-control" type="number" id="parking_days" name="parking_days" min="0" max="60" th:value="${values['parking_days'] ?: '0'}"></div>
+							<div class="col-md-4 mt-3" th:if="${flight}"><label for="extra_bags" th:text="'Extra checked bags (+' + ${@vfmt.money(bagPrice)} + ' each per journey)'">Bags</label>
+								<input class="form-control" type="number" id="extra_bags" name="extra_bags" min="0" max="6" th:value="${values['extra_bags'] ?: '0'}"></div>
+							<div class="col-md-4 mt-3" th:if="${flight}"><label for="meal">Dietary requirement</label>
+								<select class="form-control" id="meal" name="meal">
+									<option th:each="o : ${T(java.util.List).of('Standard','Vegetarian','Vegan','Halal','Kosher','Gluten free')}" th:value="${o}" th:text="${o}" th:selected="${values['meal'] == o}"></option>
+								</select></div>
+							<div class="col-md-4 mt-3" th:unless="${flight}"><label for="bike_spaces" th:text="'Bicycle spaces (+' + ${@vfmt.money(bagPrice)} + ' each per journey)'">Bikes</label>
+								<input class="form-control" type="number" id="bike_spaces" name="bike_spaces" min="0" max="6" th:value="${values['bike_spaces'] ?: '0'}"></div>
+							<div class="col-md-4 mt-3" th:unless="${flight}"><label for="seat_pref">Seat preference</label>
+								<select class="form-control" id="seat_pref" name="seat_pref">
+									<option th:each="o : ${seatOpts}" th:value="${o.label}" th:text="${o.price.signum() == 0} ? ${o.label} : ${o.label} + ' (+' + ${@vfmt.money(o.price)} + ' per passenger per journey)'" th:selected="${values['seat_pref'] == o.label}"></option>
+								</select></div>
+							<div class="col-12 mt-3"><label for="notes">Special requests</label>
+								<input class="form-control" id="notes" name="notes" maxlength="400" th:value="${values['notes']}"></div>
+						</div></div></div>
+						<button type="submit" id="trip-review" class="btn btn-vt"><i class="fa fa-list-alt"></i> Review booking</button>
+						<a class="btn btn-outline-secondary" th:href="@{/v/travel/trip/{m}/results(m=${mode}, from=${svc.from_city}, to=${svc.to_city})}">Choose a different <span th:text="${noun}"></span></a>
+					</form>
+				</div>
+
+				<!-- 4. Summary -->
+				<div th:if="${step == 'summary'}">
+					<h3 class="mb-3">Review your booking</h3>
+					<div class="row">
+						<div class="col-lg-5"><div class="card mb-3"><div class="card-header"><strong>Your journey</strong></div><div class="card-body" id="trip-summary-details">
+							<h5 th:text="${svc.from_city} + ' to ' + ${svc.to_city}"></h5>
+							<p class="mb-1" th:text="(${flight} ? ${svc.carrier} + ' ' + ${svc.flight_no} : ${svc.operator} + ' ' + ${svc.train_no})"></p>
+							<p class="mb-1" th:text="${@vfmt.date(svc.depart_date)} + ', departs ' + ${svc.depart_time} + ', arrives ' + ${svc.arrive_time}"></p>
+							<p class="mb-1"><strong>Lead passenger:</strong> <span th:text="${values['lead_passenger']}"></span></p>
+							<p class="mb-1"><strong>Passengers:</strong> <span th:text="${q.pax}"></span> &middot; <span th:text="${q.ret} ? 'Return' : (${flight} ? 'One way' : 'Single')"></span></p>
+							<p class="mb-1"><strong th:text="${flight} ? 'Cabin' : 'Class'"></strong>: <span th:text="${q.cabin}"></span></p>
+							<p class="mb-1" th:if="${flight}"><strong>Dietary:</strong> <span th:text="${values['meal'] ?: 'Standard'}"></span></p>
+							<p class="mb-1" th:unless="${flight}"><strong>Seat:</strong> <span th:text="${q.seat}"></span></p>
+							<p class="mb-0" th:if="${values['notes'] != null and !values['notes'].isEmpty()}"><strong>Requests:</strong> <span th:text="${values['notes']}"></span></p>
+						</div></div></div>
+						<div class="col-lg-7"><div class="card mb-3"><div class="card-header"><strong>Price summary</strong></div><div class="card-body p-0">
+							<table class="table mb-0" id="trip-summary-table">
+								<tbody>
+									<tr class="table-active"><th colspan="2">Fare</th></tr>
+									<tr th:each="l : ${q.fare}"><td><span th:text="${l.label}"></span><div class="text-muted small" th:text="${l.detail}"></div></td><td class="text-right" th:text="${@vfmt.money(l.amount)}"></td></tr>
+									<tr class="table-active"><th colspan="2">Extras</th></tr>
+									<tr th:if="${q.extras.isEmpty()}"><td class="text-muted" colspan="2">No extras selected</td></tr>
+									<tr th:each="l : ${q.extras}"><td><span th:text="${l.label}"></span><div class="text-muted small" th:text="${l.detail}"></div></td><td class="text-right" th:text="${@vfmt.money(l.amount)}"></td></tr>
+									<tr class="table-active"><th colspan="2">Taxes and fees</th></tr>
+									<tr th:each="l : ${q.fees}"><td><span th:text="${l.label}"></span><div class="text-muted small" th:text="${l.detail}"></div></td><td class="text-right" th:text="${@vfmt.money(l.amount)}"></td></tr>
+									<tr><th>Total to pay</th><th class="text-right" id="trip-total" th:text="${@vfmt.money(q.total)}"></th></tr>
+								</tbody>
+							</table></div></div></div>
+					</div>
+					<a class="btn btn-vt" id="trip-to-payment" th:href="@{/v/travel/trip/{m}/payment(m=${mode})}"><i class="fa fa-credit-card"></i> Continue to payment</a>
+					<a class="btn btn-outline-secondary" id="trip-edit" th:href="@{/v/travel/trip/{m}/{id}/options(m=${mode}, id=${svc.id})}"><i class="fa fa-pencil"></i> Change options</a>
+				</div>
+
+				<!-- 5. Payment -->
+				<div th:if="${step == 'payment'}">
+					<h3 class="mb-3">Payment</h3>
+					<div class="card mb-3"><div class="card-body" id="trip-pay-summary">
+						<span th:text="${svc.from_city} + ' to ' + ${svc.to_city} + ', ' + ${q.pax} + ' passenger(s), ' + ${q.cabin}"></span>
+						<h4 class="mt-2 mb-0">Total Cost: <em id="trip-pay-total" th:text="${@vfmt.money(q.total)}"></em></h4>
+						<a th:href="@{/v/travel/trip/{m}/summary(m=${mode})}">Back to summary</a>
+					</div></div>
+					<div class="card"><div class="card-body">
+						<p>Please submit the form below to purchase the <span th:text="${noun}"></span>. For the demo use card 4111 1111 1111 1111 with any future expiry.</p>
+						<form class="vt-form" method="post" id="trip-pay-form" th:action="@{/v/travel/trip/{m}/pay(m=${mode})}" autocomplete="off">
+							<div class="row">
+								<div class="col-md-4"><label for="name">Name</label><input class="form-control" id="name" name="name" placeholder="First Last" th:value="${pay['name']}" required></div>
+								<div class="col-md-4"><label for="address">Address</label><input class="form-control" id="address" name="address" placeholder="123 Main St." th:value="${pay['address']}" required></div>
+								<div class="col-md-4"><label for="city">City</label><input class="form-control" id="city" name="city" placeholder="Anytown" th:value="${pay['city']}" required></div>
+								<div class="col-md-4 mt-3"><label for="state">State</label><input class="form-control" id="state" name="state" placeholder="State" th:value="${pay['state']}" required></div>
+								<div class="col-md-4 mt-3"><label for="zip">Zip Code</label><input class="form-control" id="zip" name="zip" placeholder="12345" th:value="${pay['zip']}" required></div>
+								<div class="col-md-4 mt-3"><label for="cardType">Card Type</label>
+									<select class="form-control" id="cardType" name="cardType">
+										<option th:each="t : ${T(java.util.List).of('Visa','Mastercard','Amex')}" th:value="${t}" th:text="${t}" th:selected="${pay['cardType'] == t}"></option>
+									</select></div>
+								<div class="col-md-4 mt-3"><label for="cardNumber">Credit Card Number</label><input class="form-control" id="cardNumber" name="cardNumber" placeholder="Credit Card Number" inputmode="numeric" required></div>
+								<div class="col-md-2 mt-3"><label for="expMonth">Month</label><input class="form-control" id="expMonth" name="expMonth" type="number" min="1" max="12" th:value="${pay['expMonth']}" required></div>
+								<div class="col-md-2 mt-3"><label for="expYear">Year</label><input class="form-control" id="expYear" name="expYear" type="number" th:value="${pay['expYear']}" required></div>
+								<div class="col-md-4 mt-3"><label for="nameOnCard">Name on Card</label><input class="form-control" id="nameOnCard" name="nameOnCard" placeholder="John Smith" th:value="${pay['nameOnCard']}" required></div>
+							</div>
+							<div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="remember" name="remember" th:checked="${pay['remember'] != null}"><label class="form-check-label" for="remember">Remember me</label></div>
+							<button type="submit" id="trip-purchase" class="btn btn-vt mt-3"><i class="fa fa-lock"></i> <span th:text="${flight} ? 'Purchase Flight' : 'Purchase Train'">Purchase</span></button>
+						</form>
+					</div></div>
+				</div>
+
+				<!-- 6. Confirmation -->
+				<div th:if="${step == 'confirmation'}">
+					<h3 class="mb-3">Thank you for your purchase today!</h3>
+					<div class="card mb-3"><div class="card-body p-0">
+						<table class="table mb-0" id="trip-receipt"><tbody>
+							<tr><td>Booking reference</td><td id="trip-ref" th:text="${b.booking_ref}"></td></tr>
+							<tr><td>Id</td><td th:text="${b.payment_ref}"></td></tr>
+							<tr><td>Status</td><td>Authorised</td></tr>
+							<tr><td>Amount</td><td th:text="${@vfmt.money(b.total)}"></td></tr>
+							<tr><td>Card Number</td><td th:text="'xxxxxxxxxxxx' + ${b.card_last4} + ' (' + ${b.card_type} + ')'"></td></tr>
+							<tr th:if="${expiry != null}"><td>Expiration</td><td th:text="${expiry}"></td></tr>
+							<tr><td>Auth Code</td><td th:text="${b.auth_code}"></td></tr>
+							<tr><td>Date</td><td th:text="${@vfmt.datetime(b.created_at)}"></td></tr>
+						</tbody></table></div></div>
+					<div class="card mb-3"><div class="card-body">
+						<h5 th:text="${svc.from_city} + ' to ' + ${svc.to_city}"></h5>
+						<p class="mb-0" th:text="(${flight} ? ${svc.carrier} + ' ' + ${svc.flight_no} : ${svc.operator} + ' ' + ${svc.train_no}) + ' on ' + ${@vfmt.date(svc.depart_date)} + ', departs ' + ${svc.depart_time}"></p>
+					</div></div>
+					<a class="btn btn-vt" id="trip-view-booking" th:href="@{/v/travel/{e}/{id}(e=${flight ? 'flight_booking' : 'train_booking'}, id=${bookingId})}"><i class="fa fa-ticket"></i> View booking</a>
+					<a class="btn btn-outline-secondary" th:href="@{/v/travel/trip/{m}(m=${mode})}">Book another</a>
+				</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

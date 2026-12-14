@@ -1,0 +1,179 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Services"
+  ],
+  [
+   "roles",
+   "Sign in"
+  ],
+  [
+   "features",
+   "Why DigiHealth"
+  ],
+  [
+   "pricing",
+   "Opening hours"
+  ]
+ ],
+ "eyebrow": "Same-week appointments with our GPs",
+ "headline": "Care that fits",
+ "accent": "around your life.",
+ "lead": "Book appointments, request repeat prescriptions and view lab results online. DigiHealth connects patients, doctors and pharmacists in one secure place.",
+ "cta": "Patient login",
+ "cta2": "Our services",
+ "stats": [
+  [
+   "12",
+   "Doctors and specialists"
+  ],
+  [
+   "Same week",
+   "Appointments"
+  ],
+  [
+   "2 hours",
+   "Prescription turnaround"
+  ]
+ ],
+ "panel": {
+  "title": "Your next appointment",
+  "icon": "fa-heartbeat",
+  "big": "Thu 10:30",
+  "rows": [
+   [
+    "Dr. Patel, General practice",
+    "Confirmed",
+    "pos"
+   ],
+   [
+    "Repeat prescription",
+    "Ready to collect",
+    "pos"
+   ],
+   [
+    "Blood test results",
+    "Available",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Our services",
+ "offerTitle": "Everyday healthcare, joined up",
+ "offerText": "From a quick check-up to repeat medicines and results.",
+ "offers": [
+  [
+   "fa-user-md",
+   "See a doctor",
+   "Book a GP or specialist and choose a time that suits you.",
+   "Online"
+  ],
+  [
+   "fa-medkit",
+   "Repeat prescriptions",
+   "Request a refill; your doctor reviews it and the pharmacy prepares it.",
+   "Fast"
+  ],
+  [
+   "fa-flask",
+   "Lab results",
+   "View results as soon as they are ready, with the doctor's notes.",
+   "Secure"
+  ],
+  [
+   "fa-plus-square",
+   "Pharmacy",
+   "Collect from the in-house pharmacy with live stock levels.",
+   "On site"
+  ]
+ ],
+ "featKicker": "Why DigiHealth",
+ "featTitle": "Designed with patients, doctors and pharmacists",
+ "features": [
+  [
+   "fa-calendar-check-o",
+   "Easy booking",
+   "See available slots and book in a few taps."
+  ],
+  [
+   "fa-exchange",
+   "One joined-up record",
+   "Appointments, prescriptions and results in one account."
+  ],
+  [
+   "fa-clock-o",
+   "Less waiting",
+   "Refills move from request to collection without phone calls."
+  ],
+  [
+   "fa-stethoscope",
+   "Doctors' workspace",
+   "Manage your schedule, consultations and prescriptions."
+  ],
+  [
+   "fa-cubes",
+   "Pharmacy stock",
+   "Dispense with live stock so patients are not turned away."
+  ],
+  [
+   "fa-lock",
+   "Private by design",
+   "Patients only ever see their own records."
+  ]
+ ],
+ "tableKicker": "Opening hours",
+ "tableTitle": "When we are here",
+ "tableHead": [
+  "Service",
+  "Days",
+  "Hours"
+ ],
+ "rows": [
+  [
+   "Doctor appointments",
+   "Mon - Fri",
+   "8:00 - 18:00"
+  ],
+  [
+   "Pharmacy",
+   "Mon - Sat",
+   "8:30 - 19:00"
+  ],
+  [
+   "Phlebotomy (blood tests)",
+   "Tue and Thu",
+   "8:00 - 12:00"
+  ],
+  [
+   "Urgent advice line",
+   "Every day",
+   "24 hours"
+  ]
+ ],
+ "ctaTitle": "Take care of your health online",
+ "ctaText": "Choose how you use DigiHealth and log in.",
+ "ctaButton": "Log in",
+ "footer": [
+  [
+   "Patients",
+   [
+    "Book an appointment",
+    "Repeat prescriptions",
+    "Lab results",
+    "Find a doctor"
+   ]
+  ],
+  [
+   "Teams",
+   [
+    "Doctor login",
+    "Pharmacist login",
+    "Opening hours",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "A medical practice and pharmacy. This is a demonstration; it gives no medical advice and all people and records are fictional.",
+ "cta2To": "offerings"
+}

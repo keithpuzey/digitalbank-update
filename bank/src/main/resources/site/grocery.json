@@ -1,0 +1,187 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Aisles"
+  ],
+  [
+   "features",
+   "How it works"
+  ],
+  [
+   "pricing",
+   "Delivery"
+  ]
+ ],
+ "eyebrow": "Fresh to your door from 7am",
+ "headline": "Fresh groceries,",
+ "accent": "on your schedule.",
+ "lead": "Fruit and veg, bakery, dairy, pantry and household in one basket. Pick a delivery slot that suits you and we bring it cold and fresh.",
+ "cta": "Start your shop",
+ "cta2": "How delivery works",
+ "stats": [
+  [
+   "2,000+",
+   "Everyday products"
+  ],
+  [
+   "1 hour",
+   "Delivery slots"
+  ],
+  [
+   "$25",
+   "Minimum order"
+  ]
+ ],
+ "panel": {
+  "title": "Tomorrow, 8-9am",
+  "icon": "fa-shopping-basket",
+  "big": "$62.35",
+  "rows": [
+   [
+    "Bananas, 1kg",
+    "$1.99",
+    ""
+   ],
+   [
+    "Sourdough loaf",
+    "$4.50",
+    ""
+   ],
+   [
+    "Delivery",
+    "$3.00",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Shop the aisles",
+ "offerTitle": "Everything for the week",
+ "offerText": "Quality produce and cupboard staples at fair prices.",
+ "offers": [
+  [
+   "fa-lemon-o",
+   "Fruit & veg",
+   "Seasonal produce picked and packed daily.",
+   "From $0.99"
+  ],
+  [
+   "fa-birthday-cake",
+   "Bakery",
+   "Fresh bread, rolls and pastries every morning.",
+   "From $1.50"
+  ],
+  [
+   "fa-tint",
+   "Dairy & eggs",
+   "Milk, cheese, yoghurt and free-range eggs.",
+   "From $1.20"
+  ],
+  [
+   "fa-cutlery",
+   "Meat & fish",
+   "Responsibly sourced and chilled in transit.",
+   "From $3.50"
+  ],
+  [
+   "fa-archive",
+   "Pantry",
+   "Pasta, rice, tins and cooking essentials.",
+   "From $0.80"
+  ],
+  [
+   "fa-recycle",
+   "Household",
+   "Cleaning, paper and laundry basics.",
+   "From $2.00"
+  ]
+ ],
+ "featKicker": "Simple weekly shopping",
+ "featTitle": "How DigiGrocer works",
+ "features": [
+  [
+   "fa-th-list",
+   "Build your basket",
+   "Add items and see the running total and minimum order."
+  ],
+  [
+   "fa-clock-o",
+   "Choose a slot",
+   "Pick a delivery window that suits your day."
+  ],
+  [
+   "fa-snowflake-o",
+   "Kept cold",
+   "Chilled and frozen items stay that way to your door."
+  ],
+  [
+   "fa-exchange",
+   "Easy substitutions",
+   "Tell us what to swap if something runs out."
+  ],
+  [
+   "fa-repeat",
+   "Reorder in one click",
+   "Repeat a favourite order next week."
+  ],
+  [
+   "fa-leaf",
+   "Less waste",
+   "Short dates are marked down and clearly labelled."
+  ]
+ ],
+ "tableKicker": "Delivery",
+ "tableTitle": "Delivery slots and charges",
+ "tableHead": [
+  "Slot",
+  "Window",
+  "Charge"
+ ],
+ "rows": [
+  [
+   "Morning",
+   "8am - 12pm",
+   "$3.00"
+  ],
+  [
+   "Afternoon",
+   "12pm - 5pm",
+   "$3.00"
+  ],
+  [
+   "Evening",
+   "5pm - 9pm",
+   "$4.50"
+  ],
+  [
+   "Orders over $75",
+   "Any slot",
+   "Free"
+  ]
+ ],
+ "ctaTitle": "Fill the fridge",
+ "ctaText": "Log in to build your basket and book a delivery slot.",
+ "ctaButton": "Log in to shop",
+ "footer": [
+  [
+   "Shop",
+   [
+    "Fruit & veg",
+    "Bakery",
+    "Dairy",
+    "Pantry"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Delivery slots",
+    "Substitutions",
+    "Refunds",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Online grocery delivery. This is a demonstration store; no real orders are taken.",
+ "cta2To": "pricing"
+}

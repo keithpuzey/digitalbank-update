@@ -10,7 +10,7 @@
 <body class="auth-page">
 
     <div class="auth">
-        <aside th:replace="~{common/auth :: brand (step=2)}"></aside>
+        <aside th:replace="${demoV != null} ? ~{common/auth :: brandDemo (step=2, v=${demoV})} : (${demoAll != null} ? ~{common/auth :: brandAll (step=2)} : ~{common/auth :: brand (step=2)})"></aside>
 
         <main class="auth-main">
             <div class="auth-card">
@@ -74,6 +74,7 @@
                         </label>
                     </section>
 
+                    <input type="hidden" name="demo" th:if="${demoKey != null}" th:value="${demoKey}">
                     <input type="hidden" id="title" name="title" th:field="${userProfile.title}">
                     <input type="hidden" id="firstName" name="firstName" th:field="${userProfile.firstName}">
                     <input type="hidden" id="lastName" name="lastName" th:field="${userProfile.lastName}">
