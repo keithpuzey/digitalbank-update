@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Watch"
+  ],
+  [
+   "features",
+   "Why DigiStream"
+  ],
+  [
+   "pricing",
+   "Plans"
+  ]
+ ],
+ "eyebrow": "First month free on any plan",
+ "headline": "Unlimited stories,",
+ "accent": "on every screen.",
+ "lead": "Movies, series and documentaries in one subscription. Build your watchlist, pause or change plan whenever you like and cancel any time.",
+ "cta": "Start watching",
+ "cta2": "Choose a plan",
+ "stats": [
+  [
+   "4K",
+   "Ultra HD"
+  ],
+  [
+   "20+",
+   "Fresh titles"
+  ],
+  [
+   "Any time",
+   "Cancel or pause"
+  ]
+ ],
+ "panel": {
+  "title": "Continue watching",
+  "icon": "fa-play-circle",
+  "big": "Night Harbour S2",
+  "rows": [
+   [
+    "Episode 4",
+    "62% watched",
+    ""
+   ],
+   [
+    "Up next: The Long Dawn",
+    "Watchlist",
+    ""
+   ],
+   [
+    "Your rating",
+    "4.5 / 5",
+    "pos"
+   ]
+  ]
+ },
+ "offerKicker": "Now streaming",
+ "offerTitle": "Something for every mood",
+ "offerText": "New releases and award-winning favourites added each week.",
+ "offers": [
+  [
+   "fa-film",
+   "Movies",
+   "Thrillers, comedies and family adventures.",
+   "New weekly"
+  ],
+  [
+   "fa-television",
+   "Series",
+   "Binge-worthy drama and limited series.",
+   "Box sets"
+  ],
+  [
+   "fa-leaf",
+   "Documentaries",
+   "Nature, science and true stories.",
+   "4K"
+  ],
+  [
+   "fa-child",
+   "Kids",
+   "Safe, fun viewing for all ages.",
+   "Profiles"
+  ]
+ ],
+ "featKicker": "Why DigiStream",
+ "featTitle": "Entertainment on your terms",
+ "features": [
+  [
+   "fa-bookmark",
+   "Your watchlist",
+   "Save titles and start them when you are ready."
+  ],
+  [
+   "fa-pause-circle",
+   "Pause any time",
+   "Hold your subscription while you travel."
+  ],
+  [
+   "fa-star",
+   "Ratings that matter",
+   "Rate what you watch and see community scores."
+  ],
+  [
+   "fa-exchange",
+   "Change plan freely",
+   "Move between Basic, Standard and Premium."
+  ],
+  [
+   "fa-tv",
+   "Any screen",
+   "TV, tablet, phone and laptop."
+  ],
+  [
+   "fa-download",
+   "Download to go",
+   "Watch offline on the move."
+  ]
+ ],
+ "tableKicker": "Plans",
+ "tableTitle": "Choose your plan",
+ "tableHead": [
+  "Plan",
+  "Quality",
+  "Price"
+ ],
+ "rows": [
+  [
+   "Basic with ads",
+   "HD, 1 screen",
+   "$5.99 / month"
+  ],
+  [
+   "Standard",
+   "Full HD, 2 screens",
+   "$9.99 / month"
+  ],
+  [
+   "Premium",
+   "4K, 4 screens",
+   "$14.99 / month"
+  ],
+  [
+   "Annual Premium",
+   "4K, 4 screens",
+   "$149 / year"
+  ]
+ ],
+ "ctaTitle": "Press play",
+ "ctaText": "Log in to pick a plan, build a watchlist and start watching.",
+ "ctaButton": "Log in to watch",
+ "footer": [
+  [
+   "Watch",
+   [
+    "Movies",
+    "Series",
+    "Documentaries",
+    "Kids"
+   ]
+  ],
+  [
+   "Account",
+   [
+    "Plans",
+    "Watchlist",
+    "Billing",
+    "Help centre"
+   ]
+  ]
+ ],
+ "about": "Video streaming service. This is a demonstration; all titles are fictional.",
+ "cta2To": "pricing"
+}

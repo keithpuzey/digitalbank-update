@@ -12,6 +12,7 @@
    	<link rel="stylesheet" th:href="@{/css/normalize.css}"/>
    	<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
    	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}"/>
+   	<link rel="stylesheet" th:href="@{/css/flag-icon.min.css}"/>
    	<link rel="stylesheet" th:href="@{/css/themify-icons.css}"/>
    	<link rel="stylesheet" th:href="@{/css/cs-skin-elastic.css}"/>
    	<link rel="stylesheet" th:href="@{/scss/style.css}"/>
@@ -34,9 +35,10 @@
         </div>
         <div id="main-menu" class="main-menu collapse navbar-collapse">
             <ul class="nav navbar-nav">
-                <h3 class="menu-title" th:text="${v.industry}">Industry</h3>
+                <h3 class="menu-title" th:text="${role != null} ? ${role.label} : ${v.industry}">Industry</h3>
                 <li><a id="vt-menu-home" th:href="@{/v/{k}(k=${v.key})}"><i class="menu-icon fa fa-home"></i>Overview</a></li>
-                <li th:each="x : ${v.menuEntities()}">
+                <li th:if="${v.key == 'travel' and (roleKey == 'flights' or roleKey == 'trains')}"><a id="vt-menu-trip" th:href="@{/v/travel/trip/{m}(m=${roleKey == 'flights' ? 'flight' : 'train'})}"><i class="menu-icon fa fa-search"></i><span th:text="${roleKey == 'flights' ? 'Book a flight' : 'Book a train'}">Book</span></a></li>
+                <li th:each="x : ${v.menuEntities(roleKey)}">
                     <a th:id="|vt-menu-${x.key}|" th:href="@{/v/{k}/{e}(k=${v.key}, e=${x.key})}"><i class="menu-icon fa" th:classappend="${x.icon}"></i><span th:text="${x.plural}">Items</span></a>
                 </li>
                 <li th:if="${v.hasBasket()}">
@@ -57,14 +59,30 @@
     <div class="header-menu">
         <div class="col-sm-7">
             <a id="menuToggle" class="menutoggle pull-left"><i class="fa fa fa-tasks"></i></a>
-            <div class="header-left"><span class="vt-top-title"><i class="fa" th:classappend="${v.icon}"></i> <span th:text="${v.name}">Demo</span> <small th:text="${v.industry}"></small></span></div>
+            <div class="header-left"><span class="vt-top-title"><i class="fa" th:classappend="${v.icon}"></i> <span th:text="${v.name}">Demo</span> <small th:text="${role != null} ? ${role.label} : ${v.industry}"></small></span></div>
         </div>
         <div class="col-sm-5">
             <div class="user-area dropdown">
                 <a href="#" class="dropdown-toggle vt-user" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="vt-user-menu">
-                    <span class="vt-avatar"><i class="fa fa-user"></i></span><span class="vt-uname" th:text="${firstName}">User</span>
+                    <span class="vt-avatar"><i class="fa fa-user"></i></span><span class="vt-uname" th:text="${firstName}">User</span><span class="vt-ccy-chip" id="vt-ccy-chip" th:if="${@money.converted}" th:text="${@money.code()}"></span>
                 </a>
                 <div class="user-menu dropdown-menu">
+                    <th:block th:if="${v.hasRoles()}">
+                        <div class="vt-menu-label">Switch role</div>
+                        <a class="nav-link" th:each="r : ${v.roleList}" th:id="|vt-role-${r.key}|" th:href="@{/v/{k}/role/{r}(k=${v.key}, r=${r.key})}"><i class="fa" th:classappend="${r.icon}"></i>&nbsp;<span th:text="${r.label}"></span><i class="fa fa-check vt-role-on" th:if="${r.key == roleKey}"></i></a>
+                        <div class="vt-menu-sep"></div>
+                    </th:block>
+                    <div class="vt-menu-label">Currency</div>
+                    <form th:action="@{/user/currency}" method="post" class="vt-menu-form vt-ccy-form">
+                        <select name="code" id="vt-currency" class="form-control form-control-sm" onchange="this.form.submit()" th:title="${@money.converted} ? ${@money.rateLabel()} : 'Prices are held in US dollars'">
+                            <option th:each="c : ${@money.options}" th:value="${c.code}" th:selected="${c.code == @money.code()}" th:text="${c.code + ' - ' + c.label}"></option>
+                        </select>
+                    </form>
+                    <div class="vt-menu-note">Shown at demo exchange rates.</div>
+                    <div class="vt-menu-sep"></div>
+                    <form th:action="@{/v/{k}/sample-data(k=${v.key})}" method="post" class="vt-menu-form"><button type="submit" id="vt-load-sample" class="nav-link"><i class="fa fa-magic"></i>&nbsp;Load sample data</button></form>
+                    <form th:action="@{/v/{k}/clear-data(k=${v.key})}" method="post" class="vt-menu-form" onsubmit="return confirm('Remove all of your data in this demo?')"><button type="submit" id="vt-clear-data" class="nav-link"><i class="fa fa-trash"></i>&nbsp;Clear my data</button></form>
+                    <div class="vt-menu-sep"></div>
                     <a class="nav-link" th:href="@{/demo/{k}(k=${v.key})}"><i class="fa fa-info-circle"></i>&nbsp;About this demo</a>
                     <a class="nav-link" th:href="@{/logout(vertical=${v.key})}"><i class="fa fa-power-off"></i>&nbsp;Sign out</a>
                 </div>
@@ -104,7 +122,7 @@
 
 <!-- A form control for field f. values = posted/current values, refOptions = choices for REF fields -->
 <div class="form-group" th:fragment="input(f, values, refOptions)">
-    <label th:for="${'f-' + f.column}" th:classappend="${f.required} ? 'req'" th:text="${f.label}">Label</label>
+    <label th:for="${'f-' + f.column}" th:classappend="${f.required} ? 'req'"><span th:text="${f.label}">Label</span><span th:if="${f.type.name() == 'MONEY'}" th:text="' (' + ${@money.code()} + ')'"></span></label>
     <th:block th:switch="${f.type.name()}">
         <textarea th:case="'TEXTAREA'" class="form-control" rows="3" th:id="${'f-' + f.column}" th:name="${f.column}" th:maxlength="${f.maxLen}"
                   th:text="${values[f.column]}" th:required="${f.required}"></textarea>

@@ -101,3 +101,22 @@ body.portal { margin:0; font-family: Inter, "Open Sans", system-ui, -apple-syste
 .pt-alert { border-radius:10px; padding:10px 14px; margin:16px 0 0; font-size:14px; }
 .pt-alert.err { background:#fdecec; color:#9b1c1c; border:1px solid #f5c2c2; }
 .pt-alert.ok { background:#e8f6ee; color:#146c3b; border:1px solid #b9e3cb; }
+
+/* Demo search */
+.pt-search { position:relative; display:flex; align-items:center; gap:10px; max-width:640px; margin:18px 0 22px; padding:0 14px; background:#fff; border:1px solid #d5dce6; border-radius:12px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
+.pt-search:focus-within { border-color:#1463ff; box-shadow:0 0 0 3px rgba(20,99,255,.15); }
+.pt-search .fa-search { color:#8793a5; }
+.pt-search input { flex:1; border:0; outline:0; padding:13px 0; font-size:16px; background:transparent; min-width:0; }
+.pt-search-clear { border:0; background:transparent; color:#8793a5; cursor:pointer; padding:4px 6px; }
+.pt-search-clear:hover { color:#1b2433; }
+.pt-search-count { color:#6b778a; font-size:13px; white-space:nowrap; }
+.pt-noresults { padding:28px; text-align:center; color:#5b677a; background:#f6f8fb; border:1px dashed #cfd7e3; border-radius:12px; }
+.pt-card[hidden] { display:none !important; }
+.pt-search input::-webkit-search-cancel-button { display:none; -webkit-appearance:none; }
+
+/* ---------- Responsive nav (phones) ---------- */
+@media (max-width: 700px) {
+  .pt-nav .in { flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; }
+  .pt-nav .links { gap: 8px 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .pt-btn { padding: 8px 14px; }
+}

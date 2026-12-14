@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Demo Directory - Demo Environments</title>
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+	<link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body class="portal">
+<nav class="pt-nav"><div class="in">
+	<a class="pt-brand" th:href="@{/}"><span class="logo"><i class="fa fa-cubes"></i></span> Demo Environments</a>
+	<div class="links">
+		<a th:href="@{/#demos}">Demos</a>
+		<a th:href="@{/demos}"><b>Demo Directory</b></a>
+		<a th:href="@{/swagger-ui/index.html}">API docs</a>
+		<a class="pt-btn primary" th:if="${!signedIn}" th:href="@{/login}"><i class="fa fa-sign-in"></i> Sign in</a>
+	</div></div></nav>
+<header class="pt-hero" style="--brand:#0f5fd7"><div class="in" style="padding:56px 24px 64px">
+	<h1>Demo Directory</h1>
+	<p>Sample pages and partner sites used for test-automation demos: back-end data tools, dashboards, process flows and virtual-service query pages.</p>
+</div></header>
+
+<section class="pt-section" id="directory">
+	<h2>Sample pages</h2>
+	<p class="lead">These run inside this application, including the Database Demo that reads the user tables straight from the database.</p>
+	<div class="pt-grid">
+		<div class="pt-card" th:each="d : ${internal}" th:id="${d['id']}" style="--c:#0f5fd7;--c2:#0a2f6b">
+			<div class="band"><span class="ico"><i class="fa" th:classappend="${d['icon']}"></i></span><div><h3 th:text="${d['title']}">Demo</h3><small>Sample page</small></div></div>
+			<div class="body"><p th:text="${d['text']}"></p></div>
+			<div class="foot"><a class="pt-btn primary" th:href="@{${d['url']}}"><i class="fa fa-arrow-right"></i> Open</a></div>
+		</div>
+	</div>
+</section>
+
+<section class="pt-section">
+	<h2>Partner sites</h2>
+	<p class="lead">Public demo sites on other servers, opened in a new tab.</p>
+	<div class="pt-grid">
+		<div class="pt-card" th:each="d : ${partner}" th:id="${d['id']}" style="--c:#546e7a;--c2:#263238">
+			<div class="band"><span class="ico"><i class="fa" th:classappend="${d['icon']}"></i></span><div><h3 th:text="${d['title']}">Demo</h3><small>External site</small></div></div>
+			<div class="body"><p th:text="${d['text']}"></p></div>
+			<div class="foot"><a class="pt-btn primary" th:href="${d['url']}" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> Open</a></div>
+		</div>
+	</div>
+</section>
+
+<footer class="pt-foot"><span>Demo application &mdash; not a real business of any kind. All data is fictional.</span>
+	<span><a th:href="@{/}">All demo environments</a> &middot; <a th:href="@{/swagger-ui/index.html}">API docs</a></span></footer>
+</body></html>

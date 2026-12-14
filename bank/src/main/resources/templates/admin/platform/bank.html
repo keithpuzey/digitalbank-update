@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{admin/platform/fragments :: left('bank')}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{admin/platform/fragments :: header}"/>
+		<div th:replace="~{admin/platform/fragments :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<th:block th:replace="~{admin/dashboard :: bank-ops}"></th:block>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/admin-audit-activity.js}"></script>
+</body>
+</html>

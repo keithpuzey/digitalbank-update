@@ -18,10 +18,44 @@ public class VFmt {
     private static final DateTimeFormatter D = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH);
 
+    @org.springframework.beans.factory.annotation.Autowired private io.digisic.bank.service.CurrencyService currency;
+
+    private static final java.util.regex.Pattern USD_IN_TEXT = java.util.regex.Pattern.compile("\\$(\\d[\\d,]*(?:\\.\\d+)?)");
+
+    /** Amounts are stored in USD; they are shown in the signed-in user's display currency (chosen from the avatar menu). */
     public String money(Object o) {
         if (o == null) return "";
         BigDecimal b = o instanceof BigDecimal bd ? bd : new BigDecimal(o.toString());
-        return NumberFormat.getCurrencyInstance(Locale.US).format(b);
+        return currency.fmt(b);
+    }
+
+    /** Rewrites "$25.00" style amounts in a message into the display currency. */
+    public String localise(String message) {
+        if (message == null || !currency.isConverted()) return message;
+        java.util.regex.Matcher m = USD_IN_TEXT.matcher(message);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) {
+            String shown = money(new BigDecimal(m.group(1).replace(",", "")));
+            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(shown));
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    /** The text of a typed amount (display currency) converted to USD for storage; null when not a number. */
+    public String toUsd(String typed) {
+        if (typed == null || typed.isBlank() || !currency.isConverted()) return typed;
+        try {
+            return new BigDecimal(typed.replaceAll("[\\s,]", "")).divide(currency.rate(), 2, java.math.RoundingMode.HALF_UP).toPlainString();
+        } catch (NumberFormatException | ArithmeticException e) {
+            return typed;
+        }
+    }
+
+    /** A stored USD amount as a plain number in the display currency, for pre-filling form fields. */
+    public String toDisplayPlain(BigDecimal usd) {
+        if (usd == null || !currency.isConverted()) return usd == null ? null : usd.stripTrailingZeros().toPlainString();
+        return currency.convert(usd).toPlainString();
     }
 
     public String num(Object o) {

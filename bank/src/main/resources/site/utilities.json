@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Tariffs"
+  ],
+  [
+   "features",
+   "Why DigiPower"
+  ],
+  [
+   "pricing",
+   "Prices"
+  ]
+ ],
+ "eyebrow": "100% renewable options available",
+ "headline": "Power your home,",
+ "accent": "your way.",
+ "lead": "Electricity and gas tariffs with clear prices, easy meter readings and bills you can understand. Report a fault and see outages in your area.",
+ "cta": "Choose a tariff",
+ "cta2": "Submit a reading",
+ "stats": [
+  [
+   "100%",
+   "Renewable option"
+  ],
+  [
+   "No",
+   "Exit fees"
+  ],
+  [
+   "24/7",
+   "Outage reporting"
+  ]
+ ],
+ "panel": {
+  "title": "This month",
+  "icon": "fa-bolt",
+  "big": "312 kWh",
+  "rows": [
+   [
+    "Latest meter reading",
+    "48,213",
+    ""
+   ],
+   [
+    "Estimated bill",
+    "$74.60",
+    ""
+   ],
+   [
+    "Green tariff saving",
+    "-$6.20",
+    "pos"
+   ]
+  ]
+ },
+ "offerKicker": "Our tariffs",
+ "offerTitle": "Energy that fits your home",
+ "offerText": "Fixed or variable, green or standard.",
+ "offers": [
+  [
+   "fa-leaf",
+   "Green Fixed",
+   "100% renewable electricity at a fixed unit rate for 12 months.",
+   "From 24c/kWh"
+  ],
+  [
+   "fa-lock",
+   "Standard Fixed",
+   "Lock in your price and stay protected from rises.",
+   "From 21c/kWh"
+  ],
+  [
+   "fa-line-chart",
+   "Flexible",
+   "Variable rate with no exit fees.",
+   "From 22c/kWh"
+  ],
+  [
+   "fa-moon-o",
+   "Economy 7",
+   "Cheaper units overnight for storage heating and EVs.",
+   "From 12c/kWh"
+  ]
+ ],
+ "featKicker": "Why DigiPower",
+ "featTitle": "Energy made easy to manage",
+ "features": [
+  [
+   "fa-tachometer",
+   "Online meter readings",
+   "Submit a reading and get a bill that matches."
+  ],
+  [
+   "fa-file-text-o",
+   "Clear bills",
+   "See units, rates and charges line by line."
+  ],
+  [
+   "fa-credit-card",
+   "Pay your way",
+   "Pay by card, direct debit or in instalments."
+  ],
+  [
+   "fa-warning",
+   "Report an outage",
+   "Tell us about a fault and follow the repair."
+  ],
+  [
+   "fa-exchange",
+   "Switch tariffs",
+   "Move to a better deal in a few clicks."
+  ],
+  [
+   "fa-plug",
+   "Smart meters",
+   "Usage insight that helps you save."
+  ]
+ ],
+ "tableKicker": "Prices",
+ "tableTitle": "Unit rates at a glance",
+ "tableHead": [
+  "Tariff",
+  "Contract",
+  "Unit rate"
+ ],
+ "rows": [
+  [
+   "Green Fixed",
+   "12 months",
+   "24c / kWh"
+  ],
+  [
+   "Standard Fixed",
+   "12 months",
+   "21c / kWh"
+  ],
+  [
+   "Flexible",
+   "Rolling",
+   "22c / kWh"
+  ],
+  [
+   "Economy 7 (night)",
+   "12 months",
+   "12c / kWh"
+  ]
+ ],
+ "ctaTitle": "Take control of your energy",
+ "ctaText": "Log in to view bills, submit readings and report outages.",
+ "ctaButton": "Log in to my account",
+ "footer": [
+  [
+   "Energy",
+   [
+    "Tariffs",
+    "Switch",
+    "Green energy",
+    "Smart meters"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Submit a reading",
+    "Pay a bill",
+    "Report an outage",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Electricity and gas supplier. This is a demonstration; all accounts and readings are fictional.",
+ "cta2To": "features"
+}

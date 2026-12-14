@@ -33,6 +33,38 @@ public class WebVerticalController extends WebCommonController {
     @Autowired private EntityService service;
     @Autowired private BasketService basket;
     @Autowired private DemoDataService demo;
+    @Autowired private HttpSession httpSession;
+    @Autowired private io.digisic.bank.platform.VFmt vfmt;
+
+    // ----------------------------------------------------------------- roles / first visit
+
+    private static String roleAttr(String vk) { return "vt.role." + vk; }
+
+    /** The scenario role (doctor, patient ...) the user is acting as in this demo, or null when the demo has none. */
+    private String role(VerticalDef v) {
+        if (!v.hasRoles()) return null;
+        Object r = httpSession.getAttribute(roleAttr(v.key));
+        return r instanceof String s && v.roles.containsKey(s) ? s : v.defaultRole;
+    }
+
+    /** First visit of a signed-in user to a demo: load their sample data once. Later visits and "Clear my data" never reload it. */
+    @ModelAttribute
+    public void autoSample(@PathVariable Map<String, String> vars, Principal principal, jakarta.servlet.http.HttpServletRequest req) {
+        String vk = vars.get("vk");
+        if (vk == null || principal == null || !"GET".equals(req.getMethod())) return;
+        VerticalDef v = registry.get(vk);
+        if (v == null || v.builtIn) return;
+        try {
+            demo.ensureSampleData(vk, principal.getName());
+        } catch (Exception ignored) { /* never block the page because sample data failed */ }
+    }
+
+    @GetMapping("/{vk}/role/{rk}")
+    public String switchRole(@PathVariable String vk, @PathVariable String rk, HttpSession session) {
+        VerticalDef v = requireDemoVertical(vk);
+        if (v.role(rk) != null) session.setAttribute(roleAttr(vk), rk);
+        return "redirect:/v/" + vk;
+    }
 
     // ------------------------------------------------------------------ home
 
@@ -41,7 +73,9 @@ public class WebVerticalController extends WebCommonController {
         VerticalDef v = prepare(vk, principal, auth, session, model);
         boolean admin = PlatformSecurity.isAdmin(auth);
         List<Map<String, Object>> kpis = new ArrayList<>();
+        String rk = role(v);
         for (VerticalDef.Kpi k : v.kpis) {
+            if (k.role != null && !k.role.equals(rk)) continue;
             Number n = 0;
             try {
                 n = k.perUser ? store.jdbc().queryForObject(k.sql, Number.class, principal.getName()) : store.jdbc().queryForObject(k.sql, Number.class);
@@ -53,9 +87,12 @@ public class WebVerticalController extends WebCommonController {
         }
         List<Map<String, Object>> mine = new ArrayList<>();
         for (EntityDef e : v.records()) {
-            List<Map<String, Object>> rows = store.recent(v, e, principal.getName(), 5);
+            if (!e.visibleTo(rk)) continue;
+            boolean all = e.seesAll(false, rk);
+            List<Map<String, Object>> rows = store.recent(v, e, all ? null : principal.getName(), 5);
             if (rows.isEmpty()) continue;
             Map<String, Object> m = new LinkedHashMap<>();
+            m.put("all", all);
             m.put("entity", e);
             m.put("rows", rows);
             mine.add(m);
@@ -87,11 +124,16 @@ public class WebVerticalController extends WebCommonController {
     public String lookup(@PathVariable String vk, @RequestParam String q, Principal principal, Authentication auth, RedirectAttributes flash) {
         VerticalDef v = requireDemoVertical(vk);
         if (v.lookup == null) return "redirect:/v/" + vk;
-        EntityDef e = v.entity(v.lookup.entity);
-        List<Map<String, Object>> rows = store.jdbc().queryForList("SELECT id, username FROM " + e.table + " WHERE UPPER(" + v.lookup.column + ") = ?", q.trim().toUpperCase());
-        for (Map<String, Object> r : rows) {
-            if (PlatformSecurity.isAdmin(auth) || principal.getName().equals(r.get("username")))
-                return "redirect:/v/" + vk + "/" + e.key + "/" + r.get("id");
+        Map<String, String> targets = new LinkedHashMap<>();
+        targets.put(v.lookup.entity, v.lookup.column);
+        targets.putAll(v.lookup.also);
+        for (Map.Entry<String, String> t : targets.entrySet()) {
+            EntityDef e = v.entity(t.getKey());
+            List<Map<String, Object>> rows = store.jdbc().queryForList("SELECT id, username FROM " + e.table + " WHERE UPPER(" + t.getValue() + ") = ?", q.trim().toUpperCase());
+            for (Map<String, Object> r : rows) {
+                if (PlatformSecurity.isAdmin(auth) || principal.getName().equals(r.get("username")))
+                    return "redirect:/v/" + vk + "/" + e.key + "/" + r.get("id");
+            }
         }
         flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, "Nothing found for '" + q.trim() + "'.");
         return "redirect:/v/" + vk;
@@ -110,7 +152,9 @@ public class WebVerticalController extends WebCommonController {
         query.search = q;
         query.page = page;
         query.size = e.grid ? 12 : 15;
-        if (e.isRecord() && (!admin || mine)) query.owner = principal.getName();
+        String rk = role(v);
+        boolean seeAll = e.seesAll(admin, rk);
+        if (e.isRecord() && (!seeAll || mine)) query.owner = principal.getName();
         Map<String, String> selected = new LinkedHashMap<>();
         for (EntityDef.Field f : e.facetFields()) {
             String val = all.get("f_" + f.column);
@@ -133,10 +177,11 @@ public class WebVerticalController extends WebCommonController {
         model.addAttribute("selected", selected);
         model.addAttribute("q", q);
         model.addAttribute("mine", mine);
-        model.addAttribute("canCreate", e.userCreatable || (admin && e.adminEditable));
+        model.addAttribute("canCreate", e.canCreate(admin, rk));
+        model.addAttribute("seesAll", seeAll);
         model.addAttribute("basketable", v.hasBasket() && v.basket.catalogEntity.equals(e.key));
         model.addAttribute("pageTitle", e.plural);
-        model.addAttribute("canEdit", admin && e.adminEditable);
+        model.addAttribute("canEdit", e.canEdit(admin, rk));
         return "vertical/list";
     }
 
@@ -145,7 +190,9 @@ public class WebVerticalController extends WebCommonController {
         if (f.isSelect()) {
             for (String o : f.options) out.add(new String[] { o, o });
         } else if (f.isRef()) {
-            for (EntityStore.Option o : store.options(v, f, user, admin)) out.add(new String[] { String.valueOf(o.id), o.label });
+            EntityDef target = v.entity(f.refEntity);
+            boolean sees = target != null && target.seesAll(admin, role(v));
+            for (EntityStore.Option o : store.options(v, f, user, sees)) out.add(new String[] { String.valueOf(o.id), o.label });
         } else {
             for (String s : store.jdbc().queryForList("SELECT DISTINCT " + f.column + " FROM " + e.table + " WHERE " + f.column + " IS NOT NULL ORDER BY " + f.column, String.class))
                 out.add(new String[] { s, s });
@@ -162,7 +209,8 @@ public class WebVerticalController extends WebCommonController {
         boolean admin = PlatformSecurity.isAdmin(auth);
         EntityDef e = entity(v, ek, admin);
         Map<String, Object> rec = store.find(e, id);
-        if (rec == null || (e.isRecord() && !admin && !principal.getName().equals(rec.get("username"))))
+        String rk = role(v);
+        if (rec == null || (e.isRecord() && !e.seesAll(admin, rk) && !principal.getName().equals(rec.get("username"))))
             throw new PlatformException(e.label + " not found.", 404);
         store.decorate(v, e, rec);
 
@@ -179,7 +227,7 @@ public class WebVerticalController extends WebCommonController {
         boolean owner = principal.getName().equals(rec.get("username"));
         List<EntityDef.Action> actions = new ArrayList<>();
         for (EntityDef.Action a : e.actions) {
-            if (!(admin || (owner && !a.adminOnly))) continue;
+            if (!a.allowed(admin, rk, e.ownsAs(rk, owner))) continue;
             if (!a.from.isEmpty() && !a.from.contains(rec.get("status"))) continue;
             actions.add(a);
         }
@@ -188,7 +236,8 @@ public class WebVerticalController extends WebCommonController {
         model.addAttribute("children", children);
         model.addAttribute("actions", actions);
         model.addAttribute("isOwner", owner);
-        model.addAttribute("canEdit", admin && e.adminEditable);
+        model.addAttribute("canEdit", e.canEdit(admin, rk));
+        model.addAttribute("seesAll", e.seesAll(admin, rk));
         model.addAttribute("basketable", v.hasBasket() && v.basket.catalogEntity.equals(e.key));
         model.addAttribute("pageTitle", e.label);
         return "vertical/detail";
@@ -199,10 +248,15 @@ public class WebVerticalController extends WebCommonController {
     @GetMapping("/{vk}/{ek}/new")
     public String newForm(@PathVariable String vk, @PathVariable String ek, Principal principal, Authentication auth, HttpSession session,
                           Model model, @RequestParam Map<String, String> prefill) {
+        if ("travel".equals(vk) && ("flight_booking".equals(ek) || "train_booking".equals(ek))) {      // flights and trains use the step-by-step booking flow
+            String mode = ek.startsWith("flight") ? "flight" : "train";
+            String sid = prefill.get(mode + "_id");
+            return "redirect:/v/travel/trip/" + mode + (sid != null && sid.matches("\\d+") ? "/" + sid + "/options" : "");
+        }
         VerticalDef v = prepare(vk, principal, auth, session, model);
         boolean admin = PlatformSecurity.isAdmin(auth);
         EntityDef e = entity(v, ek, admin);
-        if (!(e.userCreatable || (admin && e.adminEditable))) throw new PlatformException("You cannot create " + e.plural.toLowerCase() + " here.", 403);
+        if (!e.canCreate(admin, role(v))) throw new PlatformException("You cannot create " + e.plural.toLowerCase() + " here.", 403);
         return form(v, e, null, new LinkedHashMap<>(prefill), principal, admin, model);
     }
 
@@ -212,13 +266,13 @@ public class WebVerticalController extends WebCommonController {
         VerticalDef v = prepare(vk, principal, auth, session, model);
         boolean admin = PlatformSecurity.isAdmin(auth);
         EntityDef e = entity(v, ek, admin);
-        if (!(admin && e.adminEditable)) throw new PlatformException("Only administrators can change " + e.plural.toLowerCase() + ".", 403);
+        if (!e.canEdit(admin, role(v))) throw new PlatformException("You are not allowed to change " + e.plural.toLowerCase() + ".", 403);
         Map<String, Object> rec = store.find(e, id);
         if (rec == null) throw new PlatformException(e.label + " not found.", 404);
         Map<String, String> values = new LinkedHashMap<>();
         for (EntityDef.Field f : e.formFields()) {
             Object o = rec.get(f.column);
-            values.put(f.column, o == null ? "" : formValue(f, o));
+            values.put(f.column, o == null ? "" : (f.type == EntityDef.Type.MONEY && o instanceof BigDecimal mb ? vfmt.toDisplayPlain(mb) : formValue(f, o)));
         }
         return form(v, e, id, values, principal, admin, model);
     }
@@ -230,9 +284,20 @@ public class WebVerticalController extends WebCommonController {
         return o.toString();
     }
 
+    /** Amounts typed in the display currency are converted to USD (what is stored) before they reach the service. */
+    private Map<String, String> toUsd(EntityDef e, Map<String, String> params) {
+        Map<String, String> out = new LinkedHashMap<>(params);
+        for (EntityDef.Field f : e.formFields())
+            if (f.type == EntityDef.Type.MONEY && out.get(f.column) != null) out.put(f.column, vfmt.toUsd(out.get(f.column)));
+        return out;
+    }
+
     private String form(VerticalDef v, EntityDef e, Long id, Map<String, String> values, Principal principal, boolean admin, Model model) {
         Map<String, List<EntityStore.Option>> options = new LinkedHashMap<>();
-        for (EntityDef.Field f : e.formFields()) if (f.isRef()) options.put(f.column, store.options(v, f, principal.getName(), admin));
+        for (EntityDef.Field f : e.formFields()) if (f.isRef()) {
+            EntityDef target = v.entity(f.refEntity);
+            options.put(f.column, store.options(v, f, principal.getName(), target != null && target.seesAll(admin, role(v))));
+        }
         model.addAttribute("e", e);
         model.addAttribute("editId", id);
         model.addAttribute("values", values);
@@ -248,11 +313,11 @@ public class WebVerticalController extends WebCommonController {
         boolean admin = PlatformSecurity.isAdmin(auth);
         EntityDef e = entity(v, ek, admin);
         try {
-            long id = service.create(vk, ek, params, principal.getName(), admin);
+            long id = service.create(vk, ek, toUsd(e, params), principal.getName(), admin, role(v));
             flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, e.label + " saved.");
             return "redirect:/v/" + vk + "/" + ek + (e.isRecord() ? "/" + id : "");
         } catch (PlatformException ex) {
-            model.addAttribute(MODEL_ATT_ERROR_MSG, ex.getMessage());
+            model.addAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
             return form(v, e, null, new LinkedHashMap<>(params), principal, admin, model);
         }
     }
@@ -264,23 +329,23 @@ public class WebVerticalController extends WebCommonController {
         boolean admin = PlatformSecurity.isAdmin(auth);
         EntityDef e = entity(v, ek, admin);
         try {
-            service.update(vk, ek, id, params, principal.getName(), admin);
+            service.update(vk, ek, id, toUsd(e, params), principal.getName(), admin, role(v));
             flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, e.label + " updated.");
             return "redirect:/v/" + vk + "/" + ek + "/" + id;
         } catch (PlatformException ex) {
-            model.addAttribute(MODEL_ATT_ERROR_MSG, ex.getMessage());
+            model.addAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
             return form(v, e, id, new LinkedHashMap<>(params), principal, admin, model);
         }
     }
 
     @PostMapping("/{vk}/{ek}/{id:\\d+}/delete")
     public String delete(@PathVariable String vk, @PathVariable String ek, @PathVariable long id, Principal principal, Authentication auth, RedirectAttributes flash) {
-        requireDemoVertical(vk);
+        VerticalDef v = requireDemoVertical(vk);
         try {
-            service.delete(vk, ek, id, principal.getName(), PlatformSecurity.isAdmin(auth));
+            service.delete(vk, ek, id, principal.getName(), PlatformSecurity.isAdmin(auth), role(v));
             flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, "Deleted.");
         } catch (PlatformException ex) {
-            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, ex.getMessage());
+            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
             return "redirect:/v/" + vk + "/" + ek + "/" + id;
         }
         return "redirect:/v/" + vk + "/" + ek;
@@ -291,11 +356,11 @@ public class WebVerticalController extends WebCommonController {
                          Principal principal, Authentication auth, RedirectAttributes flash) {
         VerticalDef v = requireDemoVertical(vk);
         try {
-            service.action(vk, ek, id, action, principal.getName(), PlatformSecurity.isAdmin(auth));
+            service.action(vk, ek, id, action, principal.getName(), PlatformSecurity.isAdmin(auth), role(v));
             EntityDef.Action a = v.entity(ek).action(action);
             flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, "Done: " + (a == null ? action : a.label) + ".");
         } catch (PlatformException ex) {
-            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, ex.getMessage());
+            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
         }
         return "redirect:/v/" + vk + "/" + ek + "/" + id;
     }
@@ -309,12 +374,15 @@ public class WebVerticalController extends WebCommonController {
         EntityDef orderE = v.entity(v.basket.orderEntity);
         Map<String, List<EntityStore.Option>> options = new LinkedHashMap<>();
         List<EntityDef.Field> extras = new ArrayList<>();
+        boolean couponBox = basket.supportsCoupon(v);
         for (String col : v.basket.extraColumns) {
+            if (couponBox && "coupon_code".equals(col)) continue;       // entered in the coupon box above the totals instead
             EntityDef.Field f = orderE.field(col);
             extras.add(f);
             if (f.isRef()) options.put(f.column, store.options(v, f, principal.getName(), PlatformSecurity.isAdmin(auth)));
         }
-        model.addAttribute("view", basket.view(session, vk));
+        model.addAttribute("couponBox", couponBox);
+        model.addAttribute("view", basket.quote(session, vk, principal.getName(), PlatformSecurity.isAdmin(auth)));
         model.addAttribute("extras", extras);
         model.addAttribute("emptyValues", new LinkedHashMap<String, String>());
         model.addAttribute("refOptions", options);
@@ -330,7 +398,7 @@ public class WebVerticalController extends WebCommonController {
             basket.add(session, vk, productId, qty);
             flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, "Added to your basket.");
         } catch (PlatformException ex) {
-            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, ex.getMessage());
+            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
         }
         return "redirect:" + safeBack(back, "/v/" + vk + "/basket");
     }
@@ -339,6 +407,27 @@ public class WebVerticalController extends WebCommonController {
     public String basketUpdate(@PathVariable String vk, @RequestParam long productId, @RequestParam int qty, HttpSession session) {
         requireDemoVertical(vk);
         basket.set(session, vk, productId, qty);
+        return "redirect:/v/" + vk + "/basket";
+    }
+
+    @PostMapping("/{vk}/basket/coupon")
+    public String applyCoupon(@PathVariable String vk, @RequestParam(defaultValue = "") String code, Principal principal, Authentication auth,
+                              HttpSession session, RedirectAttributes flash) {
+        requireDemoVertical(vk);
+        try {
+            String applied = basket.applyCoupon(session, vk, code, principal.getName(), PlatformSecurity.isAdmin(auth));
+            flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, "Coupon " + applied + " applied.");
+        } catch (PlatformException ex) {
+            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
+        }
+        return "redirect:/v/" + vk + "/basket";
+    }
+
+    @PostMapping("/{vk}/basket/coupon/remove")
+    public String removeCoupon(@PathVariable String vk, HttpSession session, RedirectAttributes flash) {
+        requireDemoVertical(vk);
+        basket.removeCoupon(session, vk);
+        flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, "Coupon removed.");
         return "redirect:/v/" + vk + "/basket";
     }
 
@@ -351,7 +440,7 @@ public class WebVerticalController extends WebCommonController {
             flash.addFlashAttribute(MODEL_ATT_SUCCESS_MSG, "Thank you - your order has been placed.");
             return "redirect:/v/" + vk + "/" + v.basket.orderEntity + "/" + id;
         } catch (PlatformException ex) {
-            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, ex.getMessage());
+            flash.addFlashAttribute(MODEL_ATT_ERROR_MSG, vfmt.localise(ex.getMessage()));
             return "redirect:/v/" + vk + "/basket";
         }
     }
@@ -366,8 +455,11 @@ public class WebVerticalController extends WebCommonController {
     private VerticalDef prepare(String vk, Principal principal, Authentication auth, HttpSession session, Model model) {
         VerticalDef v = requireDemoVertical(vk);
         boolean admin = PlatformSecurity.isAdmin(auth);
-        if (!admin && !settings.isEnabled(vk)) throw new PlatformException("This demo is currently switched off by the administrator.", 503);
+        if (!admin && !settings.isEnabled(vk)) throw new PlatformException("This demo is currently currently unavailable.", 503);
         setDisplayDefaults(principal, model);
+        String rk = role(v);
+        model.addAttribute("role", v.role(rk));
+        model.addAttribute("roleKey", rk);
         model.addAttribute("v", v);
         model.addAttribute("vEnabled", settings.isEnabled(vk));
         model.addAttribute("basketCount", v.hasBasket() ? basket.count(session, vk) : 0);
@@ -383,7 +475,7 @@ public class WebVerticalController extends WebCommonController {
 
     private EntityDef entity(VerticalDef v, String ek, boolean admin) {
         EntityDef e = v.entity(ek);
-        if (e == null || (e.hidden && !admin)) throw new PlatformException("Unknown item type '" + ek + "'.", 404);
+        if (e == null || (e.hidden && !admin) || (!admin && !e.visibleTo(role(v)))) throw new PlatformException("Unknown item type '" + ek + "'.", 404);
         return e;
     }
 

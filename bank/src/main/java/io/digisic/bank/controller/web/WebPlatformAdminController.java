@@ -41,6 +41,22 @@ public class WebPlatformAdminController extends WebCommonController {
     @Autowired private AdminService adminService;
     @Autowired private UsageService usage;
 
+    /** The demo list for the console's left menu, on every page. */
+    @ModelAttribute("platformVerticals")
+    public List<VerticalDef> platformVerticals() { return new ArrayList<>(registry.all()); }
+
+    // -------------------------------------------------------------- Digital Bank operations
+
+    @GetMapping("/bank")
+    public String bank(Principal principal, Model model) {
+        setDisplayDefaults(principal, model);
+        try {
+            model.addAllAttributes(adminService.dashboard());
+        } catch (Exception ignored) { /* banking figures are a bonus; never block the console */ }
+        model.addAttribute("pageTitle", "Digital Bank operations");
+        return "admin/platform/bank";
+    }
+
     // -------------------------------------------------------------- overview
 
     @GetMapping({"", "/"})
@@ -66,9 +82,6 @@ public class WebPlatformAdminController extends WebCommonController {
         model.addAttribute("topEndpoints", reports.topEndpoints(w[0], w[1], null, 8));
         model.addAttribute("statusMix", reports.statusMix(w[0], w[1], null));
         model.addAllAttributes(rangeModel(range, r));
-        try {
-            model.addAttribute("bank", adminService.dashboard());
-        } catch (Exception ignored) { /* banking figures are a bonus; never block the console */ }
         model.addAttribute("pageTitle", "Platform Console");
         return "admin/platform/overview";
     }

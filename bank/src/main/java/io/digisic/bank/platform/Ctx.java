@@ -9,8 +9,12 @@ public class Ctx {
     public final EntityStore store;
     public final JdbcTemplate jdbc;
     public final VerticalDef vertical;
+    /** Scenario role (e.g. doctor) chosen in the web UI, or null. */
+    public final String role;
 
-    public Ctx(String username, boolean admin, EntityStore store, VerticalDef vertical) {
-        this.username = username; this.admin = admin; this.store = store; this.jdbc = store.jdbc(); this.vertical = vertical;
+    public Ctx(String username, boolean admin, EntityStore store, VerticalDef vertical) { this(username, admin, store, vertical, null); }
+
+    public Ctx(String username, boolean admin, EntityStore store, VerticalDef vertical, String role) {
+        this.username = username; this.admin = admin; this.store = store; this.jdbc = store.jdbc(); this.vertical = vertical; this.role = role;
     }
 }

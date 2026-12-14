@@ -40,11 +40,6 @@
                     </li>
                     </th:block>
 
-                    <h3 class="menu-title">Demo Verticals</h3>
-                    <li th:each="x : ${verticalMenu}" th:if="${!x.builtIn}">
-                        <a th:id="|vertical-menu-${x.key}|" th:href="@{/v/{k}(k=${x.key})}"><i class="menu-icon fa" th:classappend="${x.icon}"></i><span th:text="${x.name}">Vertical</span></a>
-                    </li>
-
                     <h3 class="menu-title" th:if="${isAdmin}">My Banking</h3>
                     <li><a id="home-menu-item" th:href="@{/home}"><i class="menu-icon fa fa-home"></i>Home</a></li>
                     
@@ -204,7 +199,7 @@
     <i class="fa feature-state" th:classappend="${f['enabled']} ? 'fa-check-square-o' : 'fa-square-o'"
        style="float:right; margin-top:3px;"></i>
 </a>
-                                <a class="nav-link" th:href="@{/logout}"><i class="fa fa-power-off"></i>&nbsp;Logout</a> 
+                                <a class="nav-link" th:href="@{/logout(vertical='financial')}"><i class="fa fa-power-off"></i>&nbsp;Logout</a> 
                         </div>
                     </div>
                     <div class="language-select dropdown currency-select" id="language-select">

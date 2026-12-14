@@ -1,0 +1,76 @@
+{
+  "realm": "digitalbank",
+  "displayName": "Digital Bank",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "roles": {
+    "realm": [
+      { "name": "digitalbank-user", "description": "Digital Bank customer" },
+      { "name": "digitalbank-admin", "description": "Digital Bank administrator (maps to ROLE_ADMIN on first sign-in)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "digitalbank-web",
+      "name": "Digital Bank",
+      "description": "Digital Bank web application (OAuth2 authorization code flow)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "digitalbank-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      },
+      "defaultClientScopes": ["web-origins", "profile", "email", "roles"],
+      "protocolMappers": [
+        {
+          "name": "realm roles (flat)",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "sso.user@demo.io",
+      "email": "sso.user@demo.io",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sam",
+      "lastName": "Customer",
+      "credentials": [{ "type": "password", "value": "Demo123!", "temporary": false }],
+      "realmRoles": ["digitalbank-user"]
+    },
+    {
+      "username": "sso.admin@demo.io",
+      "email": "sso.admin@demo.io",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Alex",
+      "lastName": "Administrator",
+      "credentials": [{ "type": "password", "value": "Demo123!", "temporary": false }],
+      "realmRoles": ["digitalbank-user", "digitalbank-admin"]
+    }
+  ]
+}

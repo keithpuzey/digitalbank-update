@@ -108,7 +108,7 @@ public class InsuranceVertical implements VerticalModule {
             Map<String, Object> p = HookUtil.row(c, "product", HookUtil.l(v.get("product_id")));
             BigDecimal cover = HookUtil.bd(v.get("cover_amount")), max = HookUtil.bd(p.get("max_cover"));
             if (cover.signum() <= 0 || cover.compareTo(max) > 0)
-                throw new PlatformException("Cover must be between $1 and " + max.toPlainString() + " for this product.");
+                throw new PlatformException("Cover must be between $1 and $" + max.toPlainString() + " for this product.");
             v.put("premium", premium(HookUtil.bd(p.get("base_premium")), cover, max, HookUtil.i(v.get("applicant_age")),
                     String.valueOf(v.get("risk_level")), HookUtil.i(v.get("claim_free_years"))));
             v.put("valid_until", java.sql.Date.valueOf(LocalDate.now().plusDays(30)));

@@ -55,6 +55,9 @@ public class RoleBasedLoginSuccessHandler extends SavedRequestAwareAuthenticatio
 		// Signed in from a demo's own sign-in page: stay inside that demo (a deep link that was asked for still wins)
 		String vk = verticals == null ? null : verticals.fromParameter(request);
 		if (vk != null) {
+			String scenario = verticals.roleFromParameter(request);
+			if (scenario != null) request.getSession().setAttribute("vt.role." + vk, scenario);
+			else request.getSession().removeAttribute("vt.role." + vk);
 			if (new org.springframework.security.web.savedrequest.HttpSessionRequestCache().getRequest(request, response) != null) {
 				super.onAuthenticationSuccess(request, response, authentication);
 			} else {

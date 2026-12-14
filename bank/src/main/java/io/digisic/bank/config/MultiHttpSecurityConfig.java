@@ -47,7 +47,7 @@ public class MultiHttpSecurityConfig {
             Constants.URI_CONTACT_RES, 
             Constants.URI_ERROR_RES,
             Constants.URI_ROOT,
-            "/demo", "/demo/**",
+            "/demo", "/demo/**", "/demos", "/demos/**", "/img/**",
             Constants.URI_SIGNUP,
             Constants.URI_H2_CONSOLE,
             Constants.URI_SWAGGER_UI,
@@ -117,6 +117,8 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
  // --- Form Login Security Configuration (Default Order) ---
     @Bean
     public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService, io.digisic.bank.platform.VerticalRegistry verticalRegistry,
+                                              io.digisic.bank.security.SsoProperties sso, io.digisic.bank.security.SsoUserService ssoUsers,
+                                              org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> clients,
                                               @Value("${io.digisic.max.sessions}") String propMaxSessions) throws Exception {
         
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
@@ -144,6 +146,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC).permitAll()
                 .requestMatchers("/v/*/login").permitAll()
+                .requestMatchers("/login", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )
@@ -155,7 +158,10 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             )
             .logout(logout -> logout
                 .logoutRequestMatcher(new AntPathRequestMatcher(Constants.URI_LOGOUT))
-                .logoutSuccessHandler(verticals.logoutHandler())
+                .addLogoutHandler(io.digisic.bank.security.SsoLoginHandlers.captureIdToken())
+                .logoutSuccessHandler(sso.isEnabled()
+                        ? io.digisic.bank.security.SsoLoginHandlers.logout(sso, verticals.logoutHandler())
+                        : verticals.logoutHandler())
                 .deleteCookies(Constants.COO_JSESSION_ID)
                 .permitAll()
             )
@@ -170,6 +176,16 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
                     session.maximumSessions(finalMaxSessions).maxSessionsPreventsLogin(true);
                 }
             });
+
+        if (sso.isEnabled() && clients.getIfAvailable() != null) {
+            LOG.info("Single sign-on enabled (Keycloak realm {})", sso.getRealmUrl());
+            http.oauth2Login(o -> o
+                .clientRegistrationRepository(clients.getObject())
+                .loginPage(Constants.URI_LOGIN)
+                .successHandler(io.digisic.bank.security.SsoLoginHandlers.success(ssoUsers, auditService,
+                        new RoleBasedLoginSuccessHandler(auditService, verticals)))
+                .failureHandler(io.digisic.bank.security.SsoLoginHandlers.failure(auditService)));
+        }
 
         return http.build();
     }

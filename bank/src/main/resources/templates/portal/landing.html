@@ -14,16 +14,16 @@
 		<a th:href="@{/#demos}">Demos</a>
 		<a th:href="@{/swagger-ui/index.html}">API docs</a>
 		<a th:if="${signedIn}" th:href="@{/home}">My banking</a>
-		<a th:if="${!signedIn}" th:href="@{/signup}">Register</a>
-		<a class="pt-btn primary" th:if="${!signedIn}" th:href="@{/login}"><i class="fa fa-sign-in"></i> Sign in</a>
+		<a th:if="${!signedIn}" th:href="@{/signup(demo='all')}">Register</a>
 		<a class="pt-btn ghost" th:if="${signedIn}" th:href="@{/logout}">Sign out</a>
 	</div></div></nav>
+<div class="pt-alert ok" style="margin:14px auto;max-width:1100px" th:if="${param.registered}"><i class="fa fa-check-circle"></i> Your account has been created. Choose a demo below and sign in.</div>
 <header class="pt-hero"><div class="in">
-	<h1>One platform. Ten industry demo environments.</h1>
-	<p>Explore realistic, database-backed demo applications for banking, retail, travel, groceries, healthcare, insurance, telecom, logistics, government and utilities. Each one has a web UI and a REST API, and every demo has its own direct link you can share.</p>
+	<h1>One platform. <span th:text="${total}">13</span> industry demo environments.</h1>
+	<p>Explore realistic, database-backed demo applications for banking, retail, travel, groceries, healthcare, insurance, telecom, logistics, government, utilities, manufacturing, streaming and real estate. Each one has a web UI and a REST API, and every demo has its own direct link you can share.</p>
 	<div class="actions">
 		<a class="pt-btn primary" th:href="@{/#demos}"><i class="fa fa-th-large"></i> Browse the demos</a>
-		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup}"><i class="fa fa-user-plus"></i> Create an account</a>
+		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup(demo='all')}"><i class="fa fa-user-plus"></i> Create an account</a>
 		<a class="pt-btn ghost" th:href="@{/swagger-ui/index.html}"><i class="fa fa-code"></i> API documentation</a>
 	</div>
 </div></header>
@@ -38,8 +38,15 @@
 <section class="pt-section" id="demos">
 	<h2>Choose a demo</h2>
 	<p class="lead">Each demo has its own home page that you can bookmark or share. Open one to see what it does and sign in to it.</p>
+	<div class="pt-search" role="search">
+		<i class="fa fa-search" aria-hidden="true"></i>
+		<input type="search" id="demo-search" placeholder="Search demos by name, industry or feature (press / to focus)" aria-label="Search demos" autocomplete="off">
+		<button type="button" id="demo-search-clear" class="pt-search-clear" aria-label="Clear search" hidden><i class="fa fa-times"></i></button>
+		<span id="demo-search-count" class="pt-search-count" aria-live="polite"></span>
+	</div>
 	<div class="pt-grid">
-		<div class="pt-card" th:each="c : ${cards}" th:id="|demo-${c.v.key}|" th:style="|--c:${c.v.color};--c2:${c.v.color2}|">
+		<div class="pt-card" th:each="c : ${cards}" th:id="|demo-${c.v.key}|" th:style="|--c:${c.v.color};--c2:${c.v.color2}|"
+			 th:attr="data-search=${c.v.name + ' ' + c.v.industry + ' ' + c.v.tagline + ' ' + c.v.intro + ' ' + #strings.listJoin(c.v.highlights, ' ') + ' ' + c.v.key}">
 			<div class="band">
 				<span class="ico"><i class="fa" th:classappend="${c.v.icon}"></i></span>
 				<div><h3 th:text="${c.v.name}">Demo</h3><small th:text="${c.v.industry}">Industry</small></div>
@@ -55,19 +62,71 @@
 				<div class="url">Direct link: <code th:text="${c.page}"></code></div>
 			</div>
 		</div>
+		<div class="pt-card" id="demo-directory" style="--c:#455a64;--c2:#1c2b33"
+			 data-search="Demo Directory sample pages tools database demo dashboards process flow SV queries secure portal original demos">
+			<div class="band">
+				<span class="ico"><i class="fa fa-th-list"></i></span>
+				<div><h3>Demo Directory</h3><small>Sample pages &amp; tools</small></div>
+				<span class="state">LIVE</span>
+			</div>
+			<div class="body">
+				<div class="tag">The original demo pages, including the Database Demo</div>
+				<p>Back-end data tools, dashboards, a process-flow view, virtual-service query pages, a secure demo portal and partner sites for travel and product stores.</p>
+				<div class="pt-chips"><span class="pt-chip">Database Demo</span><span class="pt-chip">Dashboards</span><span class="pt-chip">Process flow</span><span class="pt-chip">SV queries</span></div>
+			</div>
+			<div class="foot">
+				<a class="pt-btn primary" id="launch-demo-directory" th:href="@{/demos}"><i class="fa fa-arrow-right"></i> Open directory</a>
+				<div class="url">Direct link: <code>/demos</code></div>
+			</div>
+		</div>
 	</div>
+	<div class="pt-noresults" id="demo-noresults" hidden>No demos match <b id="demo-noresults-q"></b>. <a href="#demos" id="demo-noresults-clear">Show all demos</a></div>
 </section>
 
 <section class="pt-section">
 	<h2>How it works</h2>
 	<div class="pt-how">
 		<div><span class="n">1</span><h4>Pick a scenario</h4><p>Choose an industry. Each demo is a complete little application with its own catalogue, workflows and data.</p></div>
-		<div><span class="n">2</span><h4>Sign in once</h4><p>One account works across every demo. New here? Register, then load sample data from any demo's start page.</p></div>
+		<div><span class="n">2</span><h4>Sign in once</h4><p>One account works across every demo. New here? Register and sign in: your sample data is loaded automatically the first time you open each demo.</p></div>
 		<div><span class="n">3</span><h4>Use it your way</h4><p>Click through the web UI, or call the REST API with the same login to automate and test it.</p></div>
-		<div><span class="n">4</span><h4>Reset and repeat</h4><p>Load sample data or clear your own data from any demo's start page, then run the scenario again.</p></div>
+		<div><span class="n">4</span><h4>Reset and repeat</h4><p>Use Clear my data or Load sample data in the profile menu inside any demo, then run the scenario again.</p></div>
 	</div>
 </section>
 
 <footer class="pt-foot"><span>Demo application &mdash; not a real business of any kind. All data is fictional.</span>
-	<span><a th:href="@{/login}">Sign in</a> &middot; <a th:href="@{/swagger-ui/index.html}">API docs</a></span></footer>
+	<span><a th:href="@{/demos}">Demo Directory</a> &middot; <a th:href="@{/login}">Sign in</a> &middot; <a th:href="@{/swagger-ui/index.html}">API docs</a></span></footer>
+<script>
+(function () {
+	var input = document.getElementById('demo-search'); if (!input) return;
+	var cards = Array.prototype.slice.call(document.querySelectorAll('#demos .pt-card'));
+	var count = document.getElementById('demo-search-count'), none = document.getElementById('demo-noresults'),
+		clear = document.getElementById('demo-search-clear'), nq = document.getElementById('demo-noresults-q');
+	function norm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+	var index = cards.map(function (c) { return norm(c.getAttribute('data-search')); });
+	function apply() {
+		var terms = norm(input.value).split(/\s+/).filter(Boolean), shown = 0;
+		cards.forEach(function (c, i) {
+			var ok = terms.every(function (t) { return index[i].indexOf(t) >= 0; });
+			c.hidden = !ok; if (ok) shown++;
+		});
+		clear.hidden = !input.value;
+		count.textContent = terms.length ? shown + ' of ' + cards.length + ' demos' : '';
+		none.hidden = shown !== 0; nq.textContent = '"' + input.value.trim() + '"';
+	}
+	input.addEventListener('input', apply);
+	input.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') { input.value = ''; apply(); }
+		if (e.key === 'Enter') {
+			var vis = cards.filter(function (c) { return !c.hidden; });
+			if (vis.length === 1) { var a = vis[0].querySelector('a.pt-btn'); if (a) window.location = a.href; }
+		}
+	});
+	clear.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+	document.getElementById('demo-noresults-clear').addEventListener('click', function (e) { e.preventDefault(); input.value = ''; apply(); input.focus(); });
+	document.addEventListener('keydown', function (e) {
+		if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); input.focus(); input.select(); }
+	});
+	apply();
+})();
+</script>
 </body></html>

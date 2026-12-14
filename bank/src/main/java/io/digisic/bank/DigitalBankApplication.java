@@ -9,6 +9,7 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 // Spring Boot's Flyway auto-configuration is excluded in code (not only by property) so that no configuration file can
 // switch it back on: it deadlocks against Hibernate when spring.jpa.defer-datasource-initialization=true.
 // The platform migrations are run by io.digisic.bank.platform.PlatformMigrator instead.
+@org.springframework.boot.web.servlet.ServletComponentScan(basePackages = "io.digisic.bank.service")
 @SpringBootApplication(exclude = org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration.class)
 public class DigitalBankApplication extends SpringBootServletInitializer {
 

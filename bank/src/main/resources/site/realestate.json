@@ -1,0 +1,179 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Properties"
+  ],
+  [
+   "roles",
+   "Sign in"
+  ],
+  [
+   "features",
+   "Why DigiHomes"
+  ],
+  [
+   "pricing",
+   "Market"
+  ]
+ ],
+ "eyebrow": "New listings every day",
+ "headline": "Find a place",
+ "accent": "you will love.",
+ "lead": "Homes to buy and rent, with online viewings and offers. Search properties, book a viewing and make an offer, or list and manage properties as an estate agent.",
+ "cta": "Find a home",
+ "cta2": "Agent login",
+ "stats": [
+  [
+   "16",
+   "Properties listed"
+  ],
+  [
+   "Same day",
+   "Viewing requests"
+  ],
+  [
+   "0%",
+   "Hidden fees"
+  ]
+ ],
+ "panel": {
+  "title": "12 Harbour View",
+  "icon": "fa-home",
+  "big": "$425,000",
+  "rows": [
+   [
+    "3 bed, 2 bath, garden",
+    "For sale",
+    ""
+   ],
+   [
+    "Viewing Saturday 11:00",
+    "Confirmed",
+    "pos"
+   ],
+   [
+    "Your offer",
+    "$415,000",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Featured homes",
+ "offerTitle": "Homes for every stage of life",
+ "offerText": "A mix of apartments, family houses and city studios.",
+ "offers": [
+  [
+   "fa-building",
+   "City apartments",
+   "Modern flats close to work and transport.",
+   "From $240k"
+  ],
+  [
+   "fa-home",
+   "Family houses",
+   "Space, gardens and good schools nearby.",
+   "From $385k"
+  ],
+  [
+   "fa-key",
+   "To rent",
+   "Flexible lets with clear deposits.",
+   "From $1,150/mo"
+  ],
+  [
+   "fa-tree",
+   "Country homes",
+   "Quiet living with room to roam.",
+   "From $520k"
+  ]
+ ],
+ "featKicker": "Why DigiHomes",
+ "featTitle": "Buying and renting, simplified",
+ "features": [
+  [
+   "fa-search",
+   "Smart search",
+   "Filter by price, bedrooms and location."
+  ],
+  [
+   "fa-calendar-check-o",
+   "Book viewings online",
+   "Pick a time and get a confirmation."
+  ],
+  [
+   "fa-gavel",
+   "Make an offer",
+   "Submit and track offers without phone tag."
+  ],
+  [
+   "fa-eye",
+   "Transparent status",
+   "Under offer, sold or let, always up to date."
+  ],
+  [
+   "fa-briefcase",
+   "Agent workspace",
+   "List properties and manage viewings and offers."
+  ],
+  [
+   "fa-lock",
+   "Secure and private",
+   "Your enquiries are visible only to you and your agent."
+  ]
+ ],
+ "tableKicker": "Market snapshot",
+ "tableTitle": "Average prices by type",
+ "tableHead": [
+  "Type",
+  "Average price",
+  "Typical stay on market"
+ ],
+ "rows": [
+  [
+   "Studio / 1 bed",
+   "$245,000",
+   "21 days"
+  ],
+  [
+   "2 bed flat",
+   "$330,000",
+   "26 days"
+  ],
+  [
+   "3 bed house",
+   "$425,000",
+   "30 days"
+  ],
+  [
+   "4 bed house",
+   "$590,000",
+   "38 days"
+  ]
+ ],
+ "ctaTitle": "Your next home is waiting",
+ "ctaText": "Choose how you use DigiHomes and log in.",
+ "ctaButton": "Log in",
+ "footer": [
+  [
+   "Property",
+   [
+    "For sale",
+    "To rent",
+    "Book a viewing",
+    "Make an offer"
+   ]
+  ],
+  [
+   "Agents",
+   [
+    "Agent login",
+    "List a property",
+    "Valuations",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Estate agency. This is a demonstration; all properties and prices are fictional.",
+ "cta2To": "login:agent"
+}

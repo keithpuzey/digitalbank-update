@@ -2,10 +2,10 @@
 <html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{common/sections :: header-css}"/>
 <body>
-	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<aside th:replace="~{admin/platform/fragments :: left(${v.key})}"></aside>
 	<div id="right-panel" class="right-panel">
-		<header th:replace="~{common/menus :: rp-header}"/>
-		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle=${pageTitle})}"/>
+		<header th:replace="~{admin/platform/fragments :: header}"/>
+		<div th:replace="~{admin/platform/fragments :: crumbs (pageTitle=${pageTitle})}"/>
 		<div class="content mt-3">
 			<div class="animated fadeIn">
 				<link rel="stylesheet" th:href="@{/css/admin.css}">

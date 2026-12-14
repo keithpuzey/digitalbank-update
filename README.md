@@ -195,3 +195,77 @@ Each industry demo is its own silo:
 - Opening any `/v/{key}/...` URL while signed out redirects to that demo's own sign-in page, and after sign-in you land back on the page you asked for (or `/v/{key}`).
 - Inside a demo, the header, sidebar, page titles and sign-out show only that vertical (no Digital Bank branding). Sign-out returns to `/demo/{key}`.
 - The Digital Bank demo (`financial`) keeps its original `/login` and banking UI. Admin users see extra "Administration" links in each demo.
+
+### Sample data and the profile menu
+Sample data is loaded automatically the first time a user enters a demo, once per user per demo (tracked in `platform_user_demo`). Clearing your data does not trigger a reload. The profile (avatar) menu in each demo has **Load sample data** and **Clear my data**.
+
+### DigiHealth scenarios
+DigiHealth has three scenarios on one platform: **Patient** (book visits, request refills, collect medicines, lab results), **Doctor** (all patients' appointments, complete visits, approve or deny refills, issue prescriptions, manage availability) and **Pharmacist** (dispensing queue, stock of medicines, restock). Sign in from the demo page as any of them; one account can play every role and switch from the profile menu. The prescription flows patient request, doctor approval, pharmacist dispensing, patient collection.
+
+## Catalogue pictures
+
+Shop products, grocery products, phones and mobile plans show an illustration on the product cards, the detail page and in the basket. The pictures are original SVG drawings generated from the item name (`ProductArt`, served at `/bank/img/{vertical}/{entity}/{id}.svg`), so they need no image files or internet access. New items without a matching drawing get a neutral parcel picture in a colour chosen from the name.
+
+## Display currency in the demos
+
+The currency selector from the Digital Bank is also in the profile menu of every demo (avatar, top right). The choice is the same per-user preference the bank uses, so it follows the user across demos. All prices, totals and KPIs are shown in the chosen currency at the demo rates (editable in the admin rate table); amounts are stored in USD. Amounts typed into forms are read in the chosen currency and converted back to USD, and dollar amounts in validation messages are shown in the chosen currency too. The public demo websites and the REST API stay in USD.
+
+## Single sign-on with Keycloak
+
+The login page can show a **Sign in with Keycloak SSO** button (OAuth2 / OpenID Connect, authorization-code flow).
+It is off by default (`io.digisic.sso.enabled=false`) and switched on by `deploy/docker-compose/docker-compose.yml`.
+
+* Keycloak runs in the compose file on <http://localhost:8080> (admin console login `admin` / `CAdemo123!`).
+  The `digitalbank` realm, the `digitalbank-web` client and two demo users are imported from
+  `deploy/keycloak/digitalbank-realm.json` on first start.
+* Demo users (password `Demo123!`): `sso.user@demo.io` (customer) and `sso.admin@demo.io` (given `ROLE_ADMIN` through the
+  realm role `digitalbank-admin`).
+* The first SSO sign-in creates a local Digital Bank user (matched by verified email) with the standard sample accounts.
+* Signing out of the bank also ends the Keycloak session.
+* To add SSO to another compose file: `docker compose -f docker-compose-mysql.yml -f docker-compose-keycloak.yml up -d`.
+* Settings (`IO_DIGISIC_SSO_*`): `ENABLED`, `REALM_URL` (what the browser uses), `INTERNAL_REALM_URL` (what the bank container
+  calls), `CLIENT_ID`, `CLIENT_SECRET`, `ADMIN_ROLE`.
+* Because Keycloak uses host port 8080, the bank's plain-HTTP port is now 8081 (HTTPS stays on 8443).
+* The imported client accepts any redirect URI and ships with a known secret and admin password: demo use only.
+* The compose file pulls a prebuilt bank image; rebuild and use an image that contains this version.
+
+The platform console overview (`/admin/platform`) now also embeds the Digital Bank dashboard: customers, deposits,
+sign-ins (24h, by channel, with sparkline), audit activity chart and transaction volume.
+
+### Keycloak behind Caddy (automatic certificates)
+
+Give Keycloak its own host name and let the existing Caddy container issue its certificate:
+
+    BANK_DOMAIN=bank.yourdomain.com KEYCLOAK_DOMAIN=sso.yourdomain.com \
+      docker compose -f docker-compose-ssl.yml -f docker-compose-keycloak-ssl.yml up -d
+
+Both names need DNS records pointing at the server and ports 80/443 open. Keycloak is then only reachable at
+`https://sso.yourdomain.com` (admin console login `admin` / `CAdemo123!`), and the bank uses it for SSO.
+
+### DigiShop basket coupons
+
+Enter a coupon in the basket (DigiShop: WELCOME10, SPRING20, VIP30; DigiGrocer: FRESH10, WEEKLY5, GREEN15 are seeded) and the discount, shipping and total update
+straight away, without placing an order. The coupon stays with the basket, can be removed, and is applied when the order is placed. In DigiGrocer the delivery fee is added once a slot is chosen at checkout.
+
+The landing page has a search box above the demo tiles (press `/` to focus it, Enter opens the only match).
+
+### DigiTravel scenarios
+
+DigiTravel now has three sign-in scenarios (switchable from the avatar menu): **Flights**, **Trains** and **Holidays**
+(the original destinations, hotels and packages).
+
+* Flights and Trains list scheduled services between city pairs (about 100 fictional flights and 100 trains, in both directions).
+  Pick **From**, **To** and cabin/class from the drop-downs, choose a service and book seats for your party.
+* Flight bookings choose one way or return and a meal, and can be checked in. Train bookings choose single or return and a seat
+  preference, and can get an e-ticket. Return fares cost two single fares. Either can be cancelled to free the seats.
+* The reference box on the DigiTravel overview finds holiday, flight (`FL-`) and train (`TR-`) bookings.
+* Existing installations: the new tables are created by migration V17, but the flights and trains are part of the demo data. Use
+  **Reset demo data** for DigiTravel in the platform console to load them.
+
+### DigiTravel booking flow (flights and trains)
+
+Flights and Trains follow a step-by-step flow: choose from and to, pick a flight or train, choose cabin or class and extras
+(food, airport or station parking, extra bags or bicycle spaces, seat preference), review a price summary (fare, extras, taxes and fees),
+pay by card and get a confirmation. Start it from "Book a flight" / "Book a train" in the menu. The summary, the payment page and the
+booking all use the same pricing (`TripPricing`). Demo card: 4111 1111 1111 1111 with any future expiry; only the last four digits are stored.
+Migration `V18__travel_trip_options.sql` adds the new booking columns.

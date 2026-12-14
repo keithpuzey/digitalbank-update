@@ -1,0 +1,54 @@
+# Keycloak SSO behind Caddy (automatic Let's Encrypt / ZeroSSL certificates), for use with docker-compose-ssl.yml:
+#
+#   BANK_DOMAIN=bank.yourdomain.com KEYCLOAK_DOMAIN=sso.yourdomain.com \
+#     docker compose -f docker-compose-ssl.yml -f docker-compose-keycloak-ssl.yml up -d
+#
+# Prerequisites: DNS A/AAAA records for BOTH names point at this server; inbound TCP 80/443 (UDP 443) open.
+#   Bank           : https://${BANK_DOMAIN}/bank
+#   Keycloak admin : https://${KEYCLOAK_DOMAIN}   (admin / CAdemo123!)
+#   Demo users     : sso.user@demo.io, sso.admin@demo.io  (password Demo123!)
+# Keycloak is not published on a host port: it is only reachable through Caddy.
+services:
+  bank:
+    environment:
+      IO_DIGISIC_SSO_ENABLED: 'true'
+      IO_DIGISIC_SSO_REALM_URL: https://${KEYCLOAK_DOMAIN:-sso.dbankdemo.com}/realms/digitalbank
+      IO_DIGISIC_SSO_INTERNAL_REALM_URL: http://keycloak:8080/realms/digitalbank
+      IO_DIGISIC_SSO_CLIENT_ID: digitalbank-web
+      IO_DIGISIC_SSO_CLIENT_SECRET: digitalbank-secret
+      IO_DIGISIC_SSO_ADMIN_ROLE: digitalbank-admin
+    depends_on:
+      - keycloak
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    hostname: keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: CAdemo123!
+      KC_HTTP_ENABLED: 'true'                      # Caddy terminates TLS, Keycloak speaks plain HTTP to it
+      KC_HTTP_PORT: 8080
+      KC_PROXY_HEADERS: xforwarded                 # trust X-Forwarded-* from Caddy
+      KC_HOSTNAME: https://${KEYCLOAK_DOMAIN:-sso.dbankdemo.com}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'      # the bank calls http://keycloak:8080 directly
+      KC_HEALTH_ENABLED: 'true'
+    expose:
+      - "8080"
+    volumes:
+      - ../keycloak/digitalbank-realm.json:/opt/keycloak/data/import/digitalbank-realm.json:ro
+      - keycloak:/opt/keycloak/data
+    restart: unless-stopped
+
+  caddy:
+    environment:
+      BANK_DOMAIN: ${BANK_DOMAIN:-dev.dbankdemo.com}
+      KEYCLOAK_DOMAIN: ${KEYCLOAK_DOMAIN:-sso.dbankdemo.com}
+    volumes:
+      - ./Caddyfile.sso:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - keycloak
+
+volumes:
+  keycloak:

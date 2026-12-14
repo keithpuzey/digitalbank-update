@@ -71,6 +71,7 @@ public class EntityDef {
         public List<String> from = List.of();
         public String to;
         public boolean adminOnly;
+        public final java.util.Set<String> roles = new java.util.LinkedHashSet<>();
         public String confirm;
         public final Map<String, Object> sets = new LinkedHashMap<>();
 
@@ -80,6 +81,13 @@ public class EntityDef {
         public Action from(String... s) { this.from = Arrays.asList(s); return this; }
         public Action to(String s) { this.to = s; return this; }
         public Action admin() { this.adminOnly = true; return this; }
+        /** Only these roles (scenarios) may run it, besides platform operators. Implies staff-only. */
+        public Action forRoles(String... r) { this.adminOnly = true; this.roles.addAll(Arrays.asList(r)); return this; }
+        public boolean allowed(boolean admin, String role, boolean owner) {
+            if (admin) return true;
+            if (!roles.isEmpty()) return role != null && roles.contains(role);
+            return !adminOnly && owner;
+        }
         public Action confirm(String c) { this.confirm = c; return this; }
         public Action set(String column, Object value) { this.sets.put(column, value); return this; }
     }
@@ -87,6 +95,7 @@ public class EntityDef {
     /** "Do something with this record": opens the create form of another entity pre-filled with a reference. */
     public static class Cta {
         public final String label, icon, targetEntity, refColumn;
+        public final java.util.Set<String> roles = new java.util.LinkedHashSet<>();
         Cta(String label, String icon, String targetEntity, String refColumn) {
             this.label = label; this.icon = icon; this.targetEntity = targetEntity; this.refColumn = refColumn;
         }
@@ -129,6 +138,11 @@ public class EntityDef {
     public String createLabel;
     /** Not listed in the vertical menu (reachable only as related rows, e.g. tracking events). */
     public boolean hidden;
+    /** Scenario roles: who sees all rows, who may edit the catalogue, who may create, and which roles see the menu entry (empty = all). */
+    public final java.util.Set<String> viewAllRoles = new java.util.LinkedHashSet<>();
+    public final java.util.Set<String> editRoles = new java.util.LinkedHashSet<>();
+    public final java.util.Set<String> createRoles = new java.util.LinkedHashSet<>();
+    public final java.util.Set<String> visibleRoles = new java.util.LinkedHashSet<>();
     private Field last;
     private final Map<String, Field> builtins = new LinkedHashMap<>();
 
@@ -202,6 +216,28 @@ public class EntityDef {
     public EntityDef order(String sql) { this.orderBy = sql; return this; }
     public EntityDef createLabel(String s) { this.createLabel = s; return this; }
     public EntityDef hidden() { this.hidden = true; return this; }
+    public EntityDef viewAll(String... r) { viewAllRoles.addAll(Arrays.asList(r)); return this; }
+    public EntityDef editableBy(String... r) { this.adminEditable = true; editRoles.addAll(Arrays.asList(r)); return this; }
+    public EntityDef createdBy(String... r) { this.userCreatable = true; createRoles.addAll(Arrays.asList(r)); return this; }
+    public EntityDef onlyFor(String... r) { visibleRoles.addAll(Arrays.asList(r)); return this; }
+    public EntityDef staffAction(String role, String key, String label, String icon, String style, String to, String... from) {
+        adminAction(key, label, icon, style, to, from); lastAction().forRoles(role); return this;
+    }
+    public EntityDef ctaFor(String... r) { ctas.get(ctas.size() - 1).roles.addAll(Arrays.asList(r)); return this; }
+    public boolean seesAll(boolean admin, String role) { return admin || (role != null && viewAllRoles.contains(role)); }
+    public boolean canEdit(boolean admin, String role) { return adminEditable && (admin || (role != null && editRoles.contains(role))); }
+    public boolean canCreate(boolean admin, String role) {
+        if (canEdit(admin, role)) return true;
+        return userCreatable && (createRoles.isEmpty() || admin || (role != null && createRoles.contains(role)));
+    }
+    /** Owner-only actions belong to the end customer's role: a doctor or pharmacist who happens to own a row does not get them. */
+    public boolean ownsAs(String role, boolean owner) { return owner && (role == null || !viewAllRoles.contains(role)); }
+    public boolean visibleTo(String role) { return visibleRoles.isEmpty() || role == null || visibleRoles.contains(role); }
+    public List<Cta> ctasFor(String role) {
+        List<Cta> out = new ArrayList<>();
+        for (Cta c : ctas) if (c.roles.isEmpty() || role == null || c.roles.contains(role)) out.add(c);
+        return out;
+    }
     public boolean isGrid() { return grid; }
     public boolean isHidden() { return hidden; }
     public EntityDef systemOnly() { this.userCreatable = false; this.adminEditable = false; return this; }
@@ -247,6 +283,16 @@ public class EntityDef {
     }
 
     /** Columns shown in list tables: explicit list, else the first few visible fields. */
+    /** Relabels the built-in owner column, e.g. "Patient" instead of "Customer". */
+    public EntityDef userLabel(String label) { builtins.put("username", new Field("username", label, Type.TEXT)); return this; }
+
+    /** The list columns, without the owner column when the viewer only sees their own rows. */
+    public List<Field> listFieldsFor(boolean seesAll) {
+        List<Field> out = new ArrayList<>();
+        for (Field f : listFields()) if (seesAll || !"username".equals(f.column)) out.add(f);
+        return out;
+    }
+
     public List<Field> listFields() {
         List<Field> out = new ArrayList<>();
         if (!listColumns.isEmpty()) {

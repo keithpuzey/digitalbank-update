@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Services"
+  ],
+  [
+   "features",
+   "About"
+  ],
+  [
+   "pricing",
+   "Fees"
+  ]
+ ],
+ "eyebrow": "Official online services",
+ "headline": "Government services,",
+ "accent": "all in one place.",
+ "lead": "Apply for permits and licences, book appointments at your local office and track your applications online, without the queue.",
+ "cta": "Sign in to apply",
+ "cta2": "Browse services",
+ "stats": [
+  [
+   "25+",
+   "Online services"
+  ],
+  [
+   "5 days",
+   "Typical decision"
+  ],
+  [
+   "Local",
+   "Offices near you"
+  ]
+ ],
+ "panel": {
+  "title": "Your applications",
+  "icon": "fa-institution",
+  "big": "2 in progress",
+  "rows": [
+   [
+    "Parking permit",
+    "Under review",
+    ""
+   ],
+   [
+    "Change of address",
+    "Approved",
+    "pos"
+   ],
+   [
+    "Appointment, City Hall",
+    "Tue 14:00",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Online services",
+ "offerTitle": "What would you like to do?",
+ "offerText": "The most-used services, available around the clock.",
+ "offers": [
+  [
+   "fa-id-card-o",
+   "Licences and permits",
+   "Apply for or renew licences and permits.",
+   "Online"
+  ],
+  [
+   "fa-home",
+   "Address and residency",
+   "Update your address and proof of residence.",
+   "Online"
+  ],
+  [
+   "fa-car",
+   "Parking and transport",
+   "Residents' parking permits and transport passes.",
+   "Online"
+  ],
+  [
+   "fa-calendar",
+   "Book an appointment",
+   "Reserve a slot at your local office.",
+   "Same week"
+  ]
+ ],
+ "featKicker": "About DigiGov",
+ "featTitle": "Simpler public services",
+ "features": [
+  [
+   "fa-clock-o",
+   "Open 24 hours",
+   "Apply when it suits you, not just office hours."
+  ],
+  [
+   "fa-search",
+   "Track your application",
+   "See each stage from submitted to decision."
+  ],
+  [
+   "fa-upload",
+   "Upload documents",
+   "Send what we need securely."
+  ],
+  [
+   "fa-calendar-check-o",
+   "Skip the queue",
+   "Book a timed appointment only when needed."
+  ],
+  [
+   "fa-universal-access",
+   "Accessible",
+   "Clear language and support for every user."
+  ],
+  [
+   "fa-lock",
+   "Your data protected",
+   "Only you and the officers handling your case can see it."
+  ]
+ ],
+ "tableKicker": "Fees",
+ "tableTitle": "Service fees and timescales",
+ "tableHead": [
+  "Service",
+  "Decision in",
+  "Fee"
+ ],
+ "rows": [
+  [
+   "Parking permit",
+   "5 working days",
+   "$30"
+  ],
+  [
+   "Change of address",
+   "2 working days",
+   "Free"
+  ],
+  [
+   "Business licence",
+   "10 working days",
+   "$120"
+  ],
+  [
+   "Certified copy",
+   "3 working days",
+   "$15"
+  ]
+ ],
+ "ctaTitle": "Get it done online",
+ "ctaText": "Sign in to apply, upload documents and track your case.",
+ "ctaButton": "Sign in",
+ "footer": [
+  [
+   "Services",
+   [
+    "Licences",
+    "Permits",
+    "Residency",
+    "Appointments"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Track an application",
+    "Find an office",
+    "Accessibility",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "A fictional public body used for demonstration. Not a real government service.",
+ "cta2To": "offerings"
+}

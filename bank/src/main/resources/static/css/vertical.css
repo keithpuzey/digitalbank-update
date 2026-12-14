@@ -53,7 +53,7 @@
 
 .vt-pager { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: #6b7a90; }
 .vt-detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; }
-@media (max-width: 992px) { .vt-detail { grid-template-columns: 1fr; } }
+@media (max-width: 992px) { .vt-detail { grid-template-columns: minmax(0, 1fr); } }
 .vt-dl { display: grid; grid-template-columns: 170px 1fr; gap: 10px 14px; margin: 0; }
 .vt-dl dt { color: #6b7a90; font-weight: 500; }
 .vt-dl dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
@@ -70,17 +70,17 @@
 .vt-menu-sep { border-top: 1px solid rgba(255,255,255,.08); margin: 8px 0; }
 
 /* admin console */
-.pc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.pc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 16px; margin-bottom: 20px; }
 .pc-card { background: #fff; border: 1px solid #e3e8f0; border-radius: 14px; border-top: 4px solid var(--vt, #2563eb); padding: 14px 16px; }
 .pc-card h4 { margin: 0; font-size: 16px; font-weight: 700; }
 .pc-card .meta { font-size: 12px; color: #6b7a90; }
-.pc-card .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.pc-card .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
 .pc-card .nums div { text-align: center; }
 .pc-card .nums b { display: block; font-size: 17px; }
 .pc-card .nums span { font-size: 11px; color: #6b7a90; text-transform: uppercase; letter-spacing: .03em; }
 .pc-chart { position: relative; height: 300px; }
 .pc-chart.small { height: 220px; }
-.pc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+.pc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; }
 .pc-toolbar { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-bottom: 16px; }
 .pc-toolbar form { display: contents; }
 .pc-toolbar .form-control { width: auto; display: inline-block; }
@@ -100,3 +100,66 @@
 .header.vt .vt-user { display:inline-flex; align-items:center; gap:8px; color:#1b2537; text-decoration:none; }
 .header.vt .vt-avatar { width:32px; height:32px; border-radius:50%; background:var(--vt); color:#fff; display:inline-flex; align-items:center; justify-content:center; }
 .breadcrumbs .breadcrumb a { color: var(--vt, #2563eb); }
+
+/* profile menu: forms behave like links, role switcher */
+.header.vt .user-menu .vt-menu-form { margin:0; }
+.header.vt .user-menu .vt-menu-form button.nav-link { display:block; width:100%; text-align:left; background:none; border:0; cursor:pointer; padding:.5rem 1rem; font:inherit; color:inherit; }
+.header.vt .user-menu .vt-menu-form button.nav-link:hover, .header.vt .user-menu a.nav-link:hover { background:#f3f5f9; }
+.header.vt .user-menu .vt-menu-label { padding:.35rem 1rem; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#8a97ab; }
+.header.vt .user-menu .vt-menu-sep { border-top:1px solid #e8ecf3; margin:4px 0; }
+.header.vt .user-menu .vt-role-on { color:var(--vt); margin-left:8px; }
+.header.vt .user-menu { min-width: 230px; }
+.header.vt .user-menu .nav-link, .header.vt .user-menu .vt-menu-form button.nav-link { white-space: nowrap; }
+.header.vt .user-menu .nav-link .fa { width: 18px; text-align: center; }
+
+/* catalogue pictures */
+.vt-card .pic { display:block; position:relative; background:#f4f6fb; border-bottom:1px solid #e3e8f0; }
+.vt-card .pic img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+.vt-card .pic .badge { position:absolute; left:10px; top:10px; background:rgba(255,255,255,.92); color:var(--vt2); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.vt-hero-pic { overflow:hidden; }
+.vt-hero-pic img { display:block; width:100%; max-height:300px; object-fit:cover; }
+.vt-thumb { width:64px; height:43px; object-fit:cover; border-radius:8px; border:1px solid #e3e8f0; margin-right:12px; vertical-align:middle; }
+
+/* currency picker in the profile menu */
+.vt-ccy-form { display:flex; align-items:center; gap:8px; padding:4px 20px 2px; }
+.vt-ccy-form select { min-width:190px; }
+.vt-menu-note { font-size:11px; color:#8a97aa; padding:0 20px 6px; }
+.vt-ccy-chip { font-size:11px; font-weight:700; background:#eef3fb; color:#2a3b57; border-radius:99px; padding:2px 9px; margin-left:8px; }
+
+/* Platform console: section heading before the embedded bank dashboard */
+.pc-section { margin: 28px 0 12px; padding-top: 18px; border-top: 2px solid #e3e8ef; }
+.pc-section h3 { font-size: 1.25rem; margin: 0 0 4px; }
+.pc-section h3 .fa { color: #2f6fed; margin-right: 6px; }
+
+/* DigiTravel booking flow */
+.trip-steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 18px; flex-wrap: wrap; }
+.trip-steps li { padding: 4px 12px; border-radius: 14px; background: #e9eef2; color: #6b7a86; font-size: 12px; }
+.trip-steps li.on { background: var(--vt, #0b9cc2); color: #fff; }
+
+/* Platform Console navigation */
+.pc-left .main-menu a.pc-on { background: rgba(255,255,255,.14); color: #fff; border-radius: 8px; }
+.pc-left .nav > li > a { font-size: 14px; }
+
+/* ---------- Responsive ---------- */
+.vt-kpis { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.vt-tiles { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
+.vt-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.vt-kpi, .vt-kpi > div, .vt-tile, .vt-card { min-width: 0; }
+.vt-kpi .val, .vt-card .name, .vt-card dd { overflow-wrap: anywhere; }
+.right-panel .d-flex.justify-content-between.align-items-center { flex-wrap: wrap; gap: 8px 12px; }
+.vt-hero > div { min-width: 0; }
+@media (max-width: 576px) {
+  .vt-dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .vt-dl dd { margin-bottom: 10px; }
+  .vt-hero { padding: 18px; }
+  .vt-hero h2 { font-size: 22px; }
+  .vt-hero .vt-ico { font-size: 34px; margin-right: 12px; }
+  .vt-toolbar .form-control { width: 100%; min-width: 0; }
+  .vt-pager { flex-wrap: wrap; gap: 8px; }
+}
+
+.vt-detail > * { min-width: 0; }
+.vt-detail .card, .vt-detail .card-body { min-width: 0; overflow-wrap: anywhere; }
+.pc-two > *, .pc-cards > * { min-width: 0; }
+.pc-chart canvas { max-width: 100%; }
+@media (max-width: 576px) { .pc-toolbar .form-control { width: 100%; } .pc-card .nums { grid-template-columns: repeat(2, 1fr); } }

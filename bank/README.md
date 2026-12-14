@@ -301,7 +301,7 @@ This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md
 
 ## Multi-vertical demo platform
 
-The same application now hosts ten demo verticals. Financial is the original digital bank (`/home`); the others live under `/v/{vertical}`:
+The same application now hosts thirteen demo verticals. Financial is the original digital bank (`/home`); the others live under `/v/{vertical}`:
 
 | Key | Demo | Industry |
 |-----|------|----------|
@@ -315,6 +315,9 @@ The same application now hosts ten demo verticals. Financial is the original dig
 | logistics | DigiShip | Logistics (shipments, tracking events) |
 | gov | DigiGov | Public sector (applications, appointments) |
 | utilities | DigiPower | Utilities (meter readings, bills, outages) |
+| manufacturing | DigiForge | Manufacturing (parts, work orders through quality check, machine incidents) |
+| streaming | DigiStream | Entertainment and streaming (plans, subscriptions, watchlist, ratings) |
+| realestate | DigiHomes | Real estate (listings, viewings, offers; Buyer and Estate agent scenarios) |
 
 * **REST API**: `/api/v1/verticals/{vertical}/{entity}` using the normal JWT from `/api/v1/auth`.
 * **Schemas**: Flyway migrations in `src/main/resources/db/migration` (history table `platform_schema_history`) run on every start, then `SchemaVerifier` checks every vertical table and column against its definition. Set `io.digisic.platform.schema.fail-on-mismatch=false` to only warn. Works on H2, MySQL, PostgreSQL and SQL Server.

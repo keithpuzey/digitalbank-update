@@ -43,6 +43,13 @@ public class VerticalLoginSupport {
         return m.matches() ? valid(m.group(1)) : null;
     }
 
+    /** The scenario role named by the "role" parameter, if the vertical in the "vertical" parameter defines it, else null. */
+    public String roleFromParameter(HttpServletRequest request) {
+        String key = fromParameter(request);
+        String role = request.getParameter("role");
+        return key != null && role != null && registry.get(key).role(role) != null ? role : null;
+    }
+
     private String valid(String key) {
         return key != null && registry.get(key) != null && !registry.get(key).builtIn ? key : null;
     }
@@ -64,7 +71,8 @@ public class VerticalLoginSupport {
             public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                                 AuthenticationException exception) throws IOException, ServletException {
                 String key = fromParameter(request);
-                setDefaultFailureUrl(key != null ? "/v/" + key + "/login?error" : Constants.URI_LOGIN_ERR);
+                String role = roleFromParameter(request);
+                setDefaultFailureUrl(key != null ? "/v/" + key + "/login?error" + (role != null ? "&role=" + role : "") : Constants.URI_LOGIN_ERR);
                 super.onAuthenticationFailure(request, response, exception);
             }
         };
@@ -73,6 +81,9 @@ public class VerticalLoginSupport {
     public LogoutSuccessHandler logoutHandler() {
         return (HttpServletRequest request, HttpServletResponse response, Authentication auth) -> {
             String key = fromParameter(request);
+            String asked = request.getParameter("vertical");
+            if (key == null && asked != null && registry.get(asked) != null) key = asked;     // Digital Bank returns to its own site too
+            if (key == null && registry.get("financial") != null) key = "financial";           // any other sign-out lands on the Digital Bank site
             response.sendRedirect(request.getContextPath() + (key != null ? "/demo/" + key + "?logout" : Constants.URI_LOGOUT_SUCC));
         };
     }

@@ -12,10 +12,21 @@ public class UserReportServlet extends HttpServlet {
 
     private String dbType, dbHost, dbPort, dbUser, dbPassword;
     private String bankUrl, creditUrl;
+    private boolean standalone;
+
+    /** Connection helper: standalone runs borrow the application's own datasource, otherwise plain JDBC. */
+    private Connection open(String url) throws SQLException {
+        if (standalone) {
+            var ctx = org.springframework.web.context.support.WebApplicationContextUtils.getWebApplicationContext(getServletContext());
+            if (ctx != null) return ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).getDataSource().getConnection();
+        }
+        return DriverManager.getConnection(url, dbUser, dbPassword);
+    }
 
     @Override
     public void init() {
     dbType = System.getenv("DB_TYPE");
+    if (dbType == null || dbType.isBlank()) { dbType = "h2"; standalone = true; } // standalone run: use the application's own in-memory database
     dbUser = System.getenv("DB_USER");
     dbPassword = System.getenv("DB_PASSWORD");
 
@@ -86,7 +97,7 @@ protected void doGet(HttpServletRequest request, HttpServletResponse response) t
         }
 
         // --- Add Database Type and Last Update ---
-        try (Connection conn = DriverManager.getConnection(bankUrl, dbUser, dbPassword);
+        try (Connection conn = open(bankUrl);
              Statement stmt = conn.createStatement()) {
 
             // Get last transaction date
@@ -138,7 +149,7 @@ private Map<String, String[]> loadUsers(String url) throws SQLException {
                    "ORDER BY u.id DESC " +
                    "LIMIT 20";
 
-    try (Connection conn = DriverManager.getConnection(url, dbUser, dbPassword);
+    try (Connection conn = open(url);
          Statement stmt = conn.createStatement();
          ResultSet rs = stmt.executeQuery(query)) {
 

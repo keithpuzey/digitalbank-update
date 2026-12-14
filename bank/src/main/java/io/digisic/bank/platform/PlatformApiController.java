@@ -20,7 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  */
 @RestController
 @RequestMapping("/api/v1/verticals")
-@Tag(name = "Verticals", description = "Retail, travel, grocery, health, insurance, telecom, logistics, public sector and utilities demo APIs")
+@Tag(name = "Verticals", description = "Retail, travel, grocery, health, insurance, telecom, logistics, public sector, utilities, manufacturing, streaming and real estate demo APIs")
 public class PlatformApiController {
 
     private final VerticalRegistry registry;

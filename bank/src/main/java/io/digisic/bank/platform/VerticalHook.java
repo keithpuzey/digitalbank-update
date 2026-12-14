@@ -28,6 +28,11 @@ public interface VerticalHook {
         order.put(b.totalColumn, sub);
     }
 
+    /** Prices the basket for display only (coupon preview in the basket): must not change any data. Defaults to priceBasket. */
+    default void previewBasket(Ctx c, VerticalDef.Basket b, Map<String, Object> order, List<BasketLine> lines) {
+        priceBasket(c, b, order, lines);
+    }
+
     default void afterCheckout(Ctx c, VerticalDef.Basket b, long orderId, Map<String, Object> order, List<BasketLine> lines) {}
 
     /** Repair derived counters (seats left, slots booked ...) after bulk deletes or resets. */
@@ -35,6 +40,9 @@ public interface VerticalHook {
 
     /** Load shared demo data (catalogue, slots ...). Called when the vertical has never been seeded, and on reset. */
     default void seed(Seeder s) {}
+
+    /** Runs at every startup for verticals that were seeded earlier: add catalogue data introduced by a newer release. */
+    default void topUp(Seeder s) {}
 
     /** Create realistic personal sample data for a user (orders, policies, appointments ...). */
     default void seedUser(Seeder s, String username) {}

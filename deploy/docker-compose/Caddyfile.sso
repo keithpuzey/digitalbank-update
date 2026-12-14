@@ -1,0 +1,15 @@
+# Caddy reverse proxy for Digital Bank AND Keycloak (used by docker-compose-keycloak-ssl.yml).
+# Both host names come from environment variables on the caddy service. Caddy obtains and
+# renews a certificate for each one automatically and redirects HTTP to HTTPS.
+{$BANK_DOMAIN} {
+	reverse_proxy bank:8080
+}
+
+{$KEYCLOAK_DOMAIN} {
+	# Keycloak's response headers can be large (tokens), so allow bigger header buffers
+	reverse_proxy keycloak:8080 {
+		transport http {
+			response_header_timeout 60s
+		}
+	}
+}

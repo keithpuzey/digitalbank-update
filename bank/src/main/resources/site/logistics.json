@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Services"
+  ],
+  [
+   "features",
+   "Why DigiShip"
+  ],
+  [
+   "pricing",
+   "Rates"
+  ]
+ ],
+ "eyebrow": "Next-day delivery to 90% of addresses",
+ "headline": "Move anything,",
+ "accent": "anywhere.",
+ "lead": "Parcels, pallets and freight with live tracking from collection to proof of delivery. Book a shipment, get a label and follow it every step.",
+ "cta": "Book a shipment",
+ "cta2": "Track a parcel",
+ "stats": [
+  [
+   "120",
+   "Depots and hubs"
+  ],
+  [
+   "Next-day",
+   "Delivery available"
+  ],
+  [
+   "Live",
+   "Tracking"
+  ]
+ ],
+ "panel": {
+  "title": "Tracking DS-48213",
+  "icon": "fa-truck",
+  "big": "Out for delivery",
+  "rows": [
+   [
+    "Collected, Leeds depot",
+    "09:12",
+    "pos"
+   ],
+   [
+    "Arrived, Manchester hub",
+    "13:40",
+    "pos"
+   ],
+   [
+    "Out for delivery",
+    "Today 16:00",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Our services",
+ "offerTitle": "The right service for every load",
+ "offerText": "From a single parcel to a full pallet.",
+ "offers": [
+  [
+   "fa-cube",
+   "Parcel",
+   "Up to 30kg, door to door, with signature on request.",
+   "From $6"
+  ],
+  [
+   "fa-bolt",
+   "Express",
+   "Guaranteed next-day delivery before noon.",
+   "From $14"
+  ],
+  [
+   "fa-archive",
+   "Pallet",
+   "Standard and oversized pallets with tail-lift.",
+   "From $45"
+  ],
+  [
+   "fa-globe",
+   "International",
+   "Customs-cleared shipping to 40 countries.",
+   "From $22"
+  ]
+ ],
+ "featKicker": "Why DigiShip",
+ "featTitle": "Delivery you can see",
+ "features": [
+  [
+   "fa-map-marker",
+   "Live tracking",
+   "Every scan appears in the shipment timeline."
+  ],
+  [
+   "fa-calculator",
+   "Instant quotes",
+   "Price by weight, distance and speed in seconds."
+  ],
+  [
+   "fa-print",
+   "Labels in one click",
+   "Print a label and book a collection time."
+  ],
+  [
+   "fa-bell",
+   "Delivery alerts",
+   "Know when it is on the way and when it lands."
+  ],
+  [
+   "fa-pencil",
+   "Proof of delivery",
+   "Signature or photo confirmation for every drop."
+  ],
+  [
+   "fa-undo",
+   "Easy returns",
+   "Create a return label in a moment."
+  ]
+ ],
+ "tableKicker": "Rates",
+ "tableTitle": "Indicative rates",
+ "tableHead": [
+  "Service",
+  "Delivery time",
+  "From"
+ ],
+ "rows": [
+  [
+   "Economy parcel",
+   "2-3 days",
+   "$6"
+  ],
+  [
+   "Express parcel",
+   "Next day",
+   "$14"
+  ],
+  [
+   "Pallet",
+   "2 days",
+   "$45"
+  ],
+  [
+   "International parcel",
+   "3-5 days",
+   "$22"
+  ]
+ ],
+ "ctaTitle": "Got something to send?",
+ "ctaText": "Log in to book a shipment and track it live.",
+ "ctaButton": "Log in to ship",
+ "footer": [
+  [
+   "Ship",
+   [
+    "Parcels",
+    "Express",
+    "Pallets",
+    "International"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Track a parcel",
+    "Find a depot",
+    "Rates",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Courier and freight company. This is a demonstration; no real shipments are carried.",
+ "cta2To": "offerings"
+}

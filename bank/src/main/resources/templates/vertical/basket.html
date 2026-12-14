@@ -19,7 +19,7 @@
 						<table class="table mb-0" id="basket-table">
 							<thead><tr><th>Item</th><th class="pc-num">Price</th><th style="width:130px">Qty</th><th class="pc-num">Total</th></tr></thead>
 							<tbody><tr th:each="l : ${view.lines}">
-								<td><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${v.basket.catalogEntity}, id=${l['id']})}" th:text="${l[v.basket.nameColumn]}"></a></td>
+								<td><img class="vt-thumb" th:if="${@productArt.supports(v.key, v.basket.catalogEntity)}" th:src="@{/img/{k}/{en}/{id}.svg(k=${v.key}, en=${v.basket.catalogEntity}, id=${l['id']})}" alt=""><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${v.basket.catalogEntity}, id=${l['id']})}" th:text="${l[v.basket.nameColumn]}"></a></td>
 								<td class="pc-num" th:text="${@vfmt.money(l[v.basket.priceColumn])}"></td>
 								<td><form th:action="@{/v/{k}/basket/update(k=${v.key})}" method="post" class="form-inline">
 									<input type="hidden" name="productId" th:value="${l['id']}">
@@ -27,12 +27,34 @@
 									<button class="btn btn-sm btn-outline-secondary ml-1"><i class="fa fa-refresh"></i></button></form></td>
 								<td class="pc-num" th:text="${@vfmt.money(l['line_total'])}"></td>
 							</tr></tbody></table></div></div>
+					<div class="card" th:if="${couponBox}"><div class="card-body">
+						<h5><i class="fa fa-ticket"></i> Coupon</h5>
+						<div th:if="${view.coupon != null}" class="d-flex justify-content-between align-items-center" id="coupon-applied">
+							<span><span class="badge badge-success" id="coupon-code" th:text="${view.coupon}"></span> applied</span>
+							<form th:action="@{/v/{k}/basket/coupon/remove(k=${v.key})}" method="post" class="mb-0">
+								<button id="coupon-remove" class="btn btn-sm btn-outline-secondary">Remove</button></form>
+						</div>
+						<form th:if="${view.coupon == null}" th:action="@{/v/{k}/basket/coupon(k=${v.key})}" method="post" class="form-inline" id="coupon-form">
+							<input type="text" name="code" id="coupon-input" class="form-control mr-2" maxlength="30" placeholder="Enter coupon code" autocomplete="off" style="max-width:220px">
+							<button id="coupon-apply" class="btn btn-vt">Apply</button>
+						</form>
+					</div></div>
 					<div class="card"><div class="card-body">
 						<h5>Checkout</h5>
 						<form class="vt-form" th:action="@{/v/{k}/basket/checkout(k=${v.key})}" method="post">
 							<th:block th:each="f : ${extras}"><div th:replace="~{vertical/shell :: input(${f}, ${emptyValues}, ${refOptions})}"></div></th:block>
 							<p class="d-flex justify-content-between"><span>Subtotal (<span th:text="${view.items}"></span> items)</span>
 								<strong id="basket-subtotal" th:text="${@vfmt.money(view.subtotal)}"></strong></p>
+							<th:block th:if="${view.quoted}">
+								<p class="d-flex justify-content-between text-success" th:if="${view.discount.signum() > 0}"><span>Discount <span th:if="${view.coupon != null}" th:text="|(${view.coupon})|"></span></span>
+									<strong id="basket-discount" th:text="${'-' + @vfmt.money(view.discount)}"></strong></p>
+								<p class="d-flex justify-content-between" th:if="${!view.shippingPending}"><span>Shipping</span>
+									<strong id="basket-shipping" th:text="${view.shipping.signum() == 0 ? 'Free' : @vfmt.money(view.shipping)}"></strong></p>
+								<p class="d-flex justify-content-between text-muted" th:if="${view.shippingPending}"><span>Delivery</span>
+									<span id="basket-shipping">added when you choose a slot</span></p>
+								<p class="d-flex justify-content-between" style="font-size:1.15rem"><span th:text="${view.shippingPending} ? 'Total (before delivery)' : 'Total'">Total</span>
+									<strong id="basket-total" th:text="${@vfmt.money(view.total)}"></strong></p>
+							</th:block>
 							<button id="checkout-btn" class="btn btn-vt btn-block"><i class="fa fa-lock"></i> Place order</button>
 						</form></div></div>
 				</div>

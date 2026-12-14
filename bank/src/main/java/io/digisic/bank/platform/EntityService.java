@@ -43,11 +43,16 @@ public class EntityService {
 
     @Transactional
     public long create(String vk, String ek, Map<String, ?> params, String username, boolean admin) {
+        return create(vk, ek, params, username, admin, null);
+    }
+
+    @Transactional
+    public long create(String vk, String ek, Map<String, ?> params, String username, boolean admin, String role) {
         VerticalModule m = module(vk);
         EntityDef e = entity(m, ek);
-        if (!(e.userCreatable || (admin && e.adminEditable)))
+        if (!e.canCreate(admin, role))
             throw new PlatformException("You cannot create " + e.plural.toLowerCase() + " here.", 403);
-        Ctx c = new Ctx(username, admin, store, m.definition());
+        Ctx c = new Ctx(username, admin, store, m.definition(), role);
         Map<String, Object> values = parse(c, e, params, true);
         if (e.isRecord()) values.put("username", username);
         m.beforeCreate(c, e, values);
@@ -66,11 +71,16 @@ public class EntityService {
 
     @Transactional
     public void update(String vk, String ek, long id, Map<String, ?> params, String username, boolean admin) {
+        update(vk, ek, id, params, username, admin, null);
+    }
+
+    @Transactional
+    public void update(String vk, String ek, long id, Map<String, ?> params, String username, boolean admin, String role) {
         VerticalModule m = module(vk);
         EntityDef e = entity(m, ek);
-        if (!(admin && e.adminEditable)) throw new PlatformException("Only administrators can change " + e.plural.toLowerCase() + ".", 403);
+        if (!e.canEdit(admin, role)) throw new PlatformException("You are not allowed to change " + e.plural.toLowerCase() + ".", 403);
         if (store.find(e, id) == null) throw new PlatformException(e.label + " not found.", 404);
-        Ctx c = new Ctx(username, admin, store, m.definition());
+        Ctx c = new Ctx(username, admin, store, m.definition(), role);
         Map<String, Object> values = parse(c, e, params, false);
         m.beforeUpdate(c, e, id, values);
         try {
@@ -83,9 +93,14 @@ public class EntityService {
 
     @Transactional
     public void delete(String vk, String ek, long id, String username, boolean admin) {
+        delete(vk, ek, id, username, admin, null);
+    }
+
+    @Transactional
+    public void delete(String vk, String ek, long id, String username, boolean admin, String role) {
         VerticalModule m = module(vk);
         EntityDef e = entity(m, ek);
-        if (!(admin && e.adminEditable)) throw new PlatformException("Only administrators can delete " + e.plural.toLowerCase() + ".", 403);
+        if (!e.canEdit(admin, role)) throw new PlatformException("You are not allowed to delete " + e.plural.toLowerCase() + ".", 403);
         try {
             store.delete(e, id);
         } catch (DataIntegrityViolationException ex) {
@@ -98,6 +113,11 @@ public class EntityService {
 
     @Transactional
     public void action(String vk, String ek, long id, String actionKey, String username, boolean admin) {
+        action(vk, ek, id, actionKey, username, admin, null);
+    }
+
+    @Transactional
+    public void action(String vk, String ek, long id, String actionKey, String username, boolean admin, String role) {
         VerticalModule m = module(vk);
         EntityDef e = entity(m, ek);
         Map<String, Object> rec = store.find(e, id);
@@ -105,11 +125,11 @@ public class EntityService {
         EntityDef.Action a = e.action(actionKey);
         if (a == null) throw new PlatformException("Unknown action.", 404);
         boolean owner = username != null && username.equals(rec.get("username"));
-        if (!admin && (a.adminOnly || !owner)) throw new PlatformException("You are not allowed to do that.", 403);
+        if (!a.allowed(admin, role, e.ownsAs(role, owner))) throw new PlatformException("You are not allowed to do that.", 403);
         String current = (String) rec.get("status");
         if (!a.from.isEmpty() && !a.from.contains(current))
             throw new PlatformException("'" + a.label + "' is not available while the status is " + current + ".");
-        Ctx c = new Ctx(username, admin, store, m.definition());
+        Ctx c = new Ctx(username, admin, store, m.definition(), role);
         Map<String, Object> sets = new LinkedHashMap<>(a.sets);
         m.beforeAction(c, e, rec, a, sets);
         if (a.to != null) sets.put("status", a.to);
@@ -158,8 +178,9 @@ public class EntityService {
         EntityDef target = c.vertical.entity(f.refEntity);
         if (target == null) throw new PlatformException("Invalid reference for " + f.label + ".");
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM " + target.table + " WHERE id = ?");
-        Object[] args = target.isRecord() && !c.admin ? new Object[] { id, c.username } : new Object[] { id };
-        if (target.isRecord() && !c.admin) sql.append(" AND username = ?");
+        boolean scoped = target.isRecord() && !target.seesAll(c.admin, c.role);
+        Object[] args = scoped ? new Object[] { id, c.username } : new Object[] { id };
+        if (scoped) sql.append(" AND username = ?");
         if (f.refWhere != null) sql.append(" AND (").append(f.refWhere).append(")");
         if (store.count(sql.toString(), args) == 0) throw new PlatformException("'" + f.label + "' is not available.");
     }

@@ -22,7 +22,7 @@
 						      onsubmit="return !this.dataset.c || confirm(this.dataset.c)" th:data-c="${a.confirm}">
 							<button class="btn btn-sm" th:id="|action-${a.key}|" th:classappend="'btn-' + ${a.style}"><i class="fa" th:classappend="${a.icon}"></i> <span th:text="${a.label}"></span></button>
 						</form>
-						<a class="btn btn-sm btn-vt" th:each="c : ${e.ctas}" th:href="@{/v/{k}/{en}/new(k=${v.key}, en=${c.targetEntity}, __${c.refColumn}__=${rec['id']})}">
+						<a class="btn btn-sm btn-vt" th:each="c : ${e.ctasFor(roleKey)}" th:href="@{/v/{k}/{en}/new(k=${v.key}, en=${c.targetEntity}, __${c.refColumn}__=${rec['id']})}">
 							<i class="fa" th:classappend="${c.icon}"></i> <span th:text="${c.label}"></span></a>
 						<form th:if="${basketable}" th:action="@{/v/{k}/basket/add(k=${v.key})}" method="post" class="form-inline">
 							<input type="hidden" name="productId" th:value="${rec['id']}">
@@ -37,6 +37,7 @@
 
 				<div class="vt-detail">
 					<div>
+						<div class="card vt-hero-pic" th:if="${@productArt.supports(v.key, e.key)}"><img id="item-image" th:src="@{/img/{k}/{en}/{id}.svg(k=${v.key}, en=${e.key}, id=${rec['id']})}" th:alt="${@vfmt.title(e, rec)}"></div>
 						<div class="card"><div class="card-body">
 							<dl class="vt-dl">
 								<th:block th:each="f : ${e.fields.values()}" th:if="${rec[f.column] != null and !(f.column == e.titleField and false)}">
@@ -45,6 +46,7 @@
 										<span th:if="${f.type.name() == 'MONEY'}" th:text="${@vfmt.cell(f, rec)}"></span>
 										<th:block th:if="${!f.isRef() and f.type.name() != 'MONEY'}" th:text="${f.isSelect()} ? ${@vfmt.pretty('' + rec[f.column])} : ${@vfmt.cell(f, rec)}"></th:block></dd>
 								</th:block>
+								<dt th:if="${seesAll and e.isRecord() and rec['username'] != null}" th:text="${e.builtin('username').label}"></dt><dd th:if="${seesAll and e.isRecord() and rec['username'] != null}" th:text="${rec['username']}"></dd>
 								<dt>Created</dt><dd th:text="${@vfmt.datetime(rec['created_at'])}" th:if="${rec['created_at'] != null}"></dd>
 							</dl></div></div>
 					</div>

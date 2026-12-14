@@ -13,26 +13,27 @@
 	<aside class="pt-login-side">
 		<a class="pt-login-brand" th:href="@{/demo/{k}(k=${v.key})}"><i class="fa" th:classappend="${v.icon}"></i> <span th:text="${v.name}">Demo</span></a>
 		<div>
-			<div class="ind" th:text="${v.industry}"></div>
-			<h1 th:text="${v.tagline}"></h1>
-			<ul><li th:each="h : ${v.highlights}"><i class="fa fa-check"></i> <span th:text="${h}"></span></li></ul>
+			<div class="ind" th:text="${role != null} ? ${v.industry} + ' - ' + ${role.label} : ${v.industry}"></div>
+			<h1 th:text="${role != null} ? ${role.tagline} : ${v.tagline}"></h1>
+			<ul><li th:each="h : ${role != null} ? ${role.highlights} : ${v.highlights}"><i class="fa fa-check"></i> <span th:text="${h}"></span></li></ul>
 		</div>
 		<div class="small"><a th:href="@{/demo/{k}(k=${v.key})}">&larr; Back to the <span th:text="${v.name}"></span> home page</a></div>
 	</aside>
 	<main class="pt-login-main">
 		<div class="pt-login-card">
-			<h2>Sign in to <span th:text="${v.name}"></span></h2>
+			<h2>Sign in to <span th:text="${v.name}"></span><span th:if="${role != null}"> as a <span th:text="${role.label}"></span></span></h2>
 			<p class="muted">Use your demo account. One account works in every demo.</p>
 			<div class="pt-alert err" id="login-error" th:if="${param.error}"><i class="fa fa-exclamation-circle"></i> That username or password was not accepted.</div>
 			<form th:action="@{/login}" method="post">
 				<input type="hidden" name="vertical" th:value="${v.key}">
+				<input type="hidden" name="role" th:if="${role != null}" th:value="${role.key}">
 				<label for="username">Username</label>
 				<input id="username" name="username" type="text" autocomplete="username" required autofocus>
 				<label for="password">Password</label>
 				<input id="password" name="password" type="password" autocomplete="current-password" required>
 				<button type="submit" id="login-btn" class="pt-btn primary block"><i class="fa fa-sign-in"></i> Sign in</button>
 			</form>
-			<p class="muted center">New here? <a th:href="@{/signup}">Create an account</a></p>
+			<p class="muted center">New here? <a th:href="@{/signup(demo=${v.key})}">Create an account</a></p>
 		</div>
 	</main>
 </div>

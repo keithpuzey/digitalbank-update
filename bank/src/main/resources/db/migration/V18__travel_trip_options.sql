@@ -1,0 +1,21 @@
+-- DigiTravel trip flow: cabin or class, food, parking and baggage choices, taxes and fees, and the payment details of the booking (card last four only).
+ALTER TABLE travel_flight_booking ADD cabin VARCHAR(20);
+ALTER TABLE travel_flight_booking ADD food VARCHAR(30);
+ALTER TABLE travel_flight_booking ADD parking VARCHAR(30);
+ALTER TABLE travel_flight_booking ADD parking_days INTEGER;
+ALTER TABLE travel_flight_booking ADD extra_bags INTEGER;
+ALTER TABLE travel_flight_booking ADD fees DECIMAL(12,2);
+ALTER TABLE travel_flight_booking ADD card_type VARCHAR(12);
+ALTER TABLE travel_flight_booking ADD card_last4 VARCHAR(4);
+ALTER TABLE travel_flight_booking ADD auth_code VARCHAR(12);
+ALTER TABLE travel_flight_booking ADD payment_ref VARCHAR(20);
+ALTER TABLE travel_train_booking ADD coach_class VARCHAR(20);
+ALTER TABLE travel_train_booking ADD food VARCHAR(30);
+ALTER TABLE travel_train_booking ADD parking VARCHAR(30);
+ALTER TABLE travel_train_booking ADD parking_days INTEGER;
+ALTER TABLE travel_train_booking ADD bike_spaces INTEGER;
+ALTER TABLE travel_train_booking ADD fees DECIMAL(12,2);
+ALTER TABLE travel_train_booking ADD card_type VARCHAR(12);
+ALTER TABLE travel_train_booking ADD card_last4 VARCHAR(4);
+ALTER TABLE travel_train_booking ADD auth_code VARCHAR(12);
+ALTER TABLE travel_train_booking ADD payment_ref VARCHAR(20);

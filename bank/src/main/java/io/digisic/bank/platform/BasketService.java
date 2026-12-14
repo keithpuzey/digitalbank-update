@@ -19,6 +19,16 @@ public class BasketService {
         public final List<Map<String, Object>> lines = new ArrayList<>();
         public BigDecimal subtotal = BigDecimal.ZERO;
         public int items;
+        /** Coupon preview (only for verticals with a coupon_code field): filled in by quote(). */
+        public String coupon;
+        public boolean quoted, shippingPending;
+        public boolean isShippingPending() { return shippingPending; }
+        public BigDecimal discount = BigDecimal.ZERO, shipping = BigDecimal.ZERO, total = BigDecimal.ZERO;
+        public String getCoupon() { return coupon; }
+        public boolean isQuoted() { return quoted; }
+        public BigDecimal getDiscount() { return discount; }
+        public BigDecimal getShipping() { return shipping; }
+        public BigDecimal getTotal() { return total; }
         public List<Map<String, Object>> getLines() { return lines; }
         public BigDecimal getSubtotal() { return subtotal; }
         public int getItems() { return items; }
@@ -90,6 +100,64 @@ public class BasketService {
         return view;
     }
 
+    // ------------------------------------------------------------ coupon preview
+
+    public boolean supportsCoupon(VerticalDef v) {
+        return v != null && v.hasBasket() && v.basket.extraColumns.contains("coupon_code");
+    }
+
+    public String coupon(HttpSession session, String vk) {
+        Object o = session.getAttribute("basketCoupon:" + vk);
+        return o == null ? null : o.toString();
+    }
+
+    public void removeCoupon(HttpSession session, String vk) { session.removeAttribute("basketCoupon:" + vk); }
+
+    /** Validates the code against the current basket (nothing is saved or charged) and remembers it for this basket. Returns the normalised code. */
+    public String applyCoupon(HttpSession session, String vk, String code, String username, boolean admin) {
+        VerticalDef v = registry.get(vk);
+        if (!supportsCoupon(v)) throw new PlatformException("Coupons are not available here.", 404);
+        if (code == null || code.isBlank()) throw new PlatformException("Enter a coupon code.");
+        if (cart(session, vk).isEmpty()) throw new PlatformException("Add something to your basket before applying a coupon.");
+        View probe = view(session, vk);
+        priceFor(vk, probe, code.trim(), username, admin);      // throws "Coupon 'X' is not valid." for unknown / retired codes
+        session.setAttribute("basketCoupon:" + vk, probe.coupon);
+        return probe.coupon;
+    }
+
+    /** The basket with the applied coupon's discount, shipping and total worked out, without placing an order. */
+    public View quote(HttpSession session, String vk, String username, boolean admin) {
+        View view = view(session, vk);
+        VerticalDef v = registry.get(vk);
+        if (!supportsCoupon(v) || view.lines.isEmpty()) return view;
+        String code = coupon(session, vk);
+        try {
+            priceFor(vk, view, code, username, admin);
+        } catch (PlatformException ex) {
+            if (code != null) { removeCoupon(session, vk); view.coupon = null; }   // retired since it was applied
+            priceFor(vk, view, null, username, admin);
+        }
+        return view;
+    }
+
+    private void priceFor(String vk, View view, String code, String username, boolean admin) {
+        VerticalModule m = registry.module(vk);
+        VerticalDef v = m.definition();
+        List<BasketLine> lines = new ArrayList<>();
+        for (Map<String, Object> l : view.lines)
+            lines.add(new BasketLine(((Number) l.get("id")).longValue(), String.valueOf(l.get(v.basket.nameColumn)),
+                    ((Number) l.get("qty")).intValue(), (BigDecimal) l.get(v.basket.priceColumn)));
+        Map<String, Object> order = new LinkedHashMap<>();
+        order.put("coupon_code", code);
+        m.previewBasket(new Ctx(username, admin, store, v), v.basket, order, lines);
+        view.shippingPending = Boolean.TRUE.equals(order.get("shipping_pending"));
+        view.coupon = code == null || code.isBlank() ? null : String.valueOf(order.get("coupon_code"));
+        view.discount = (BigDecimal) order.getOrDefault("discount", BigDecimal.ZERO);
+        view.shipping = (BigDecimal) order.getOrDefault("shipping", BigDecimal.ZERO);
+        view.total = (BigDecimal) order.get(v.basket.totalColumn);
+        view.quoted = true;
+    }
+
     private boolean isActive(Map<String, Object> p) {
         Object a = p.get("active");
         return a == null || ((Number) a).intValue() == 1;
@@ -98,8 +166,14 @@ public class BasketService {
     @Transactional
     public long checkout(HttpSession session, String vk, Map<String, String> params, String username, boolean admin) {
         Map<Long, Integer> cart = cart(session, vk);
+        VerticalDef v = registry.get(vk);
+        if (supportsCoupon(v) && coupon(session, vk) != null && (params.get("coupon_code") == null || params.get("coupon_code").isBlank())) {
+            params = new LinkedHashMap<>(params);
+            params.put("coupon_code", coupon(session, vk));         // the coupon applied in the basket
+        }
         long id = checkoutCart(vk, cart, params, username, admin);
         cart.clear();
+        removeCoupon(session, vk);
         return id;
     }
 

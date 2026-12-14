@@ -1,0 +1,187 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Destinations"
+  ],
+  [
+   "features",
+   "Why DigiTravel"
+  ],
+  [
+   "pricing",
+   "Fares"
+  ]
+ ],
+ "eyebrow": "Summer sale: save up to 25% on city breaks",
+ "headline": "Your next trip,",
+ "accent": "sorted in minutes.",
+ "lead": "Compare flights and hotels, book a package and manage your trip in one place. Over fifty destinations across six continents.",
+ "cta": "Plan a trip",
+ "cta2": "Explore destinations",
+ "stats": [
+  [
+   "50+",
+   "Destinations"
+  ],
+  [
+   "24/7",
+   "Trip support"
+  ],
+  [
+   "Free",
+   "Changes up to 48h"
+  ]
+ ],
+ "panel": {
+  "title": "Your booking",
+  "icon": "fa-plane",
+  "big": "Lisbon, 5 nights",
+  "rows": [
+   [
+    "Flights (2 adults)",
+    "$612",
+    ""
+   ],
+   [
+    "Hotel, breakfast incl.",
+    "$540",
+    ""
+   ],
+   [
+    "Summer offer",
+    "-$115",
+    "pos"
+   ]
+  ]
+ },
+ "offerKicker": "Popular destinations",
+ "offerTitle": "Where to next?",
+ "offerText": "Hand-picked places travellers book again and again.",
+ "offers": [
+  [
+   "fa-university",
+   "Rome",
+   "Ancient sites, espresso bars and long dinners.",
+   "From $520"
+  ],
+  [
+   "fa-sun-o",
+   "Lisbon",
+   "Tiled streets, tram rides and ocean sunsets.",
+   "From $480"
+  ],
+  [
+   "fa-bicycle",
+   "Amsterdam",
+   "Canals, museums and cycling everywhere.",
+   "From $450"
+  ],
+  [
+   "fa-tree",
+   "Banff",
+   "Mountain lakes and trails in the Rockies.",
+   "From $690"
+  ],
+  [
+   "fa-building",
+   "New York",
+   "Skyline, shows and the world on one island.",
+   "From $610"
+  ],
+  [
+   "fa-umbrella",
+   "Bali",
+   "Beaches, rice terraces and wellness retreats.",
+   "From $890"
+  ]
+ ],
+ "featKicker": "Why book with us",
+ "featTitle": "Travel made simple",
+ "features": [
+  [
+   "fa-search",
+   "One search, everything",
+   "Flights, hotels and extras priced together."
+  ],
+  [
+   "fa-tags",
+   "Honest offers",
+   "Special offers show the real saving before you pay."
+  ],
+  [
+   "fa-calendar",
+   "Flexible bookings",
+   "Change or cancel eligible trips from your account."
+  ],
+  [
+   "fa-suitcase",
+   "All trips in one place",
+   "Confirmed, pending and past bookings at a glance."
+  ],
+  [
+   "fa-shield",
+   "Protected payments",
+   "Clear fares with no hidden charges."
+  ],
+  [
+   "fa-phone",
+   "Real help",
+   "Support when plans change."
+  ]
+ ],
+ "tableKicker": "Sample fares",
+ "tableTitle": "Popular fares this month",
+ "tableHead": [
+  "Route",
+  "Typical duration",
+  "From"
+ ],
+ "rows": [
+  [
+   "New York to Lisbon",
+   "7h 10m",
+   "$480"
+  ],
+  [
+   "London to Rome",
+   "2h 40m",
+   "$120"
+  ],
+  [
+   "Toronto to Banff",
+   "1h 55m",
+   "$210"
+  ],
+  [
+   "San Francisco to Bali",
+   "21h",
+   "$890"
+  ]
+ ],
+ "ctaTitle": "Ready to go?",
+ "ctaText": "Log in to search destinations, apply offers and book your trip.",
+ "ctaButton": "Log in to book",
+ "footer": [
+  [
+   "Travel",
+   [
+    "Destinations",
+    "Offers",
+    "My bookings",
+    "Packages"
+   ]
+  ],
+  [
+   "Support",
+   [
+    "Manage booking",
+    "Baggage",
+    "Contact us",
+    "Travel advice"
+   ]
+  ]
+ ],
+ "about": "Online travel agency. This is a demonstration site; no real bookings are made.",
+ "cta2To": "offerings"
+}

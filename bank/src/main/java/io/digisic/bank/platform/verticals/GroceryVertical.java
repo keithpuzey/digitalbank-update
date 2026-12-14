@@ -47,10 +47,20 @@ public class GroceryVertical implements VerticalModule {
                 .money("fee", "Delivery fee").req()
                 .title("slot_label").list("slot_label", "capacity", "booked", "fee").order("slot_date, window_label").adminOnlyCreate());
 
+        v.entity(EntityDef.catalog("coupon", "grocery_coupon", "Coupon", "Coupons", "fa-ticket")
+                .text("code", "Code").req().len(30)
+                .text("description", "Description").len(200)
+                .intf("percent_off", "Percent off").req().range(1, 90)
+                .flag("active", "Active").def("1")
+                .title("code").list("code", "description", "percent_off", "active").adminOnlyCreate()
+                .intro("Codes shoppers can enter in the basket."));
+
         v.entity(EntityDef.record("order", "grocery_order", "Order", "Orders", "fa-shopping-basket")
                 .statuses("PLACED", "PICKING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED")
                 .ref("slot_id", "Delivery slot", "slot", "slot_label").req().where("booked < capacity")
                 .money("subtotal", "Subtotal").sys()
+                .money("discount", "Discount").sys()
+                .text("coupon_code", "Coupon").len(30)
                 .money("delivery_fee", "Delivery").sys()
                 .money("total", "Total").sys()
                 .text("delivery_address", "Delivery address").req().len(250)
@@ -70,7 +80,7 @@ public class GroceryVertical implements VerticalModule {
                 .list("product_id", "qty", "unit_price", "line_total").systemOnly().hidden());
 
         v.basket("product", "order", "order_line").noun("item")
-                .extras("slot_id", "delivery_address", "substitutions", "notes");
+                .extras("slot_id", "delivery_address", "substitutions", "notes", "coupon_code");
 
         v.kpi("Products", "fa-lemon-o", "SELECT COUNT(*) FROM grocery_product WHERE active = 1")
          .kpi("Slots with space", "fa-clock-o", "SELECT COUNT(*) FROM grocery_slot WHERE booked < capacity AND slot_date >= CURRENT_DATE")
@@ -88,12 +98,38 @@ public class GroceryVertical implements VerticalModule {
         Map<String, Object> slot = HookUtil.row(c, "slot", slotId);
         if (slot == null) throw new PlatformException("Please choose a delivery slot.");
         if (sub.compareTo(BigDecimal.valueOf(25)) < 0) throw new PlatformException("The minimum order is $25.00.");
+        BigDecimal discount = couponDiscount(c, order, sub);
+        BigDecimal after = sub.subtract(discount);
         int taken = c.jdbc.update("UPDATE grocery_slot SET booked = booked + 1 WHERE id = ? AND booked < capacity", slotId);
         if (taken != 1) throw new PlatformException("That delivery slot has just filled up. Please pick another.");
-        BigDecimal fee = sub.compareTo(BigDecimal.valueOf(100)) >= 0 ? BigDecimal.ZERO : HookUtil.bd(slot.get("fee"));
+        BigDecimal fee = after.compareTo(BigDecimal.valueOf(100)) >= 0 ? BigDecimal.ZERO : HookUtil.bd(slot.get("fee"));
         order.put("subtotal", HookUtil.round(sub));
+        order.put("discount", HookUtil.round(discount));
         order.put("delivery_fee", fee);
-        order.put("total", HookUtil.round(sub.add(fee)));
+        order.put("total", HookUtil.round(after.add(fee)));
+    }
+
+    /** Basket preview: applies the coupon but books nothing; delivery is added once a slot is chosen at checkout. */
+    @Override
+    public void previewBasket(Ctx c, VerticalDef.Basket b, Map<String, Object> order, List<BasketLine> lines) {
+        BigDecimal sub = BigDecimal.ZERO;
+        for (BasketLine l : lines) sub = sub.add(l.lineTotal());
+        BigDecimal discount = couponDiscount(c, order, sub);
+        order.put("subtotal", HookUtil.round(sub));
+        order.put("discount", HookUtil.round(discount));
+        order.put("shipping_pending", Boolean.TRUE);
+        order.put("total", HookUtil.round(sub.subtract(discount)));
+    }
+
+    /** Looks the coupon_code on the order up (normalising it) and returns the discount on the subtotal; zero when none was entered. */
+    private static BigDecimal couponDiscount(Ctx c, Map<String, Object> order, BigDecimal sub) {
+        String code = (String) order.get("coupon_code");
+        if (code == null || code.isBlank()) return BigDecimal.ZERO;
+        code = code.trim().toUpperCase();
+        List<Map<String, Object>> found = c.jdbc.queryForList("SELECT percent_off FROM grocery_coupon WHERE UPPER(code) = ? AND active = 1", code);
+        if (found.isEmpty()) throw new PlatformException("Coupon '" + code + "' is not valid.");
+        order.put("coupon_code", code);
+        return HookUtil.round(sub.multiply(HookUtil.bd(found.get(0).get("percent_off"))).divide(BigDecimal.valueOf(100)));
     }
 
     @Override
@@ -111,6 +147,13 @@ public class GroceryVertical implements VerticalModule {
 
     @Override
     public void seed(Seeder s) {
+        Integer coupons = s.store.jdbc().queryForObject("SELECT COUNT(*) FROM grocery_coupon", Integer.class);
+        if (coupons == null || coupons == 0) {
+            s.add("coupon", "code", "FRESH10", "description", "10% off your shop", "percent_off", 10, "active", 1);
+            s.add("coupon", "code", "WEEKLY5", "description", "5% off, every week", "percent_off", 5, "active", 1);
+            s.add("coupon", "code", "GREEN15", "description", "15% off for new customers", "percent_off", 15, "active", 1);
+            s.add("coupon", "code", "OLDSHOP5", "description", "Retired code", "percent_off", 5, "active", 0);
+        }
         Object[][] p = {
             { "FV-001", "Bananas", "Fruit & Veg", "1 kg", 1.45, 1, "None" }, { "FV-002", "Organic Baby Spinach", "Fruit & Veg", "200 g", 2.20, 1, "Vegan" },
             { "FV-003", "Vine Tomatoes", "Fruit & Veg", "500 g", 2.75, 0, "Vegan" }, { "FV-004", "Gala Apples", "Fruit & Veg", "6 pack", 2.99, 0, "Vegan" },

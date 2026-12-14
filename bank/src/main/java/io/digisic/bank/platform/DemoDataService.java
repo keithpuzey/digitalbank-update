@@ -39,6 +39,7 @@ public class DemoDataService {
     // ------------------------------------------------------------- catalogue
 
     /** Seeds every vertical that has never been seeded. Returns the keys that were seeded. */
+    @Transactional
     public List<String> seedMissing() {
         List<String> done = new ArrayList<>();
         for (VerticalModule m : registry.modules()) {
@@ -46,6 +47,8 @@ public class DemoDataService {
             if (s == null || s.seededAt == null) {
                 seed(m.definition().key);
                 done.add(m.definition().key);
+            } else {
+                m.topUp(new Seeder(m.definition(), store));
             }
         }
         return done;
@@ -79,7 +82,30 @@ public class DemoDataService {
         VerticalModule m = registry.module(vk);
         if (m == null) throw new PlatformException("Unknown vertical.", 404);
         m.seedUser(new Seeder(m.definition(), store), username);
+        markSampleLoaded(vk, username);
         usage.event(vk, "vertical", "SAMPLE_DATA", "Sample data created", username, null);
+    }
+
+    /** Loads the sample data the first time a user enters a demo; later visits (and Clear my data) never reload it. */
+    @Transactional
+    public boolean ensureSampleData(String vk, String username) {
+        if (username == null || sampleLoaded(vk, username)) return false;
+        VerticalModule m = registry.module(vk);
+        if (m == null || m.definition().builtIn) return false;
+        markSampleLoaded(vk, username);
+        m.seedUser(new Seeder(m.definition(), store), username);
+        usage.event(vk, "vertical", "SAMPLE_DATA", "Sample data created on first sign-in", username, null);
+        return true;
+    }
+
+    private boolean sampleLoaded(String vk, String username) {
+        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM platform_user_demo WHERE username = ? AND vertical_key = ?", Integer.class, username, vk);
+        return n != null && n > 0;
+    }
+
+    private void markSampleLoaded(String vk, String username) {
+        if (!sampleLoaded(vk, username))
+            jdbc.update("INSERT INTO platform_user_demo (username, vertical_key, loaded_at) VALUES (?, ?, ?)", username, vk, new java.sql.Timestamp(System.currentTimeMillis()));
     }
 
     @Transactional
@@ -122,6 +148,9 @@ public class DemoDataService {
         MONEY.put("logistics", new double[] { 8, 160 });
         MONEY.put("gov", new double[] { 10, 250 });
         MONEY.put("utilities", new double[] { 30, 260 });
+        MONEY.put("manufacturing", new double[] { 120, 9000 });
+        MONEY.put("streaming", new double[] { 5, 15 });
+        MONEY.put("realestate", new double[] { 800, 600000 });
     }
 
     private static final double[] HOUR_CURVE = { .15, .1, .08, .08, .1, .2, .4, .7, 1.0, 1.2, 1.3, 1.3, 1.4, 1.3, 1.2, 1.2, 1.2, 1.3, 1.4, 1.4, 1.2, .9, .6, .3 };

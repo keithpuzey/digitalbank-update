@@ -14,7 +14,7 @@
 		<a th:href="@{/#demos}">Demos</a>
 		<a th:href="@{/swagger-ui/index.html}">API docs</a>
 		<a th:if="${signedIn}" th:href="@{/home}">My banking</a>
-		<a th:if="${!signedIn}" th:href="@{/signup}">Register</a>
+		<a th:if="${!signedIn}" th:href="@{/signup(demo=${v.key})}">Register</a>
 		<a class="pt-btn primary" th:if="${!signedIn}" th:href="@{/login}"><i class="fa fa-sign-in"></i> Sign in</a>
 		<a class="pt-btn ghost" th:if="${signedIn}" th:href="@{/logout}">Sign out</a>
 	</div></div></nav>
@@ -23,12 +23,16 @@
 	<div><div class="ind" th:text="${v.industry}"></div><h1 th:text="${v.name}">Demo</h1><p th:text="${v.tagline}"></p></div>
 	<div class="actions">
 		<a class="pt-btn primary" id="launch-demo" th:if="${signedIn}" th:classappend="${!c.live} ? 'disabled'" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Open <span th:text="${v.name}"></span></a>
-		<a class="pt-btn primary" id="signin-demo" th:if="${!signedIn}" th:classappend="${!c.live} ? 'disabled'" th:href="${v.builtIn} ? @{/login} : @{/v/{k}/login(k=${v.key})}"><i class="fa fa-sign-in"></i> Sign in to <span th:text="${v.name}"></span></a>
-		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup}">Create an account</a>
+		<th:block th:if="${!signedIn and !v.builtIn and v.hasRoles()}">
+			<a th:each="r : ${v.roleList}" class="pt-btn" th:classappend="${rStat.first} ? 'primary' : 'ghost'" th:id="|signin-${r.key}|" th:href="@{/v/{k}/login(k=${v.key}, role=${r.key})}"><i class="fa" th:classappend="${r.icon}"></i> Sign in as <span th:text="${r.label}"></span></a>
+		</th:block>
+		<a class="pt-btn primary" id="signin-demo" th:if="${!signedIn and !(!v.builtIn and v.hasRoles())}" th:classappend="${!c.live} ? 'disabled'" th:href="${v.builtIn} ? @{/login} : @{/v/{k}/login(k=${v.key})}"><i class="fa fa-sign-in"></i> Sign in to <span th:text="${v.name}"></span></a>
+		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup(demo=${v.key})}">Create an account</a>
 	</div>
 </div></header>
 
 <section class="pt-section" th:style="|--c:${v.color}|">
+	<div class="pt-alert ok" style="margin:0 0 18px" th:if="${param.registered}"><i class="fa fa-check-circle"></i> Your account has been created. Sign in to start using this demo.</div>
 	<div class="pt-alert ok" style="margin:0 0 18px" th:if="${param.logout}"><i class="fa fa-check-circle"></i> You have been signed out.</div>
 	<div class="pt-two">
 		<div>
@@ -37,6 +41,17 @@
 				<p th:text="${v.intro}"></p>
 				<div class="pt-chips"><span class="pt-chip" th:each="h : ${v.highlights}" th:text="${h}"></span></div>
 				<p class="mt-2" th:if="${!c.live}" style="color:#b45309"><i class="fa fa-exclamation-triangle"></i> This demo is currently unavailable.</p>
+			</div>
+
+			<div class="pt-box" style="margin-top:20px" th:if="${!v.builtIn and v.hasRoles()}">
+				<h3>Choose a scenario</h3>
+				<div class="pt-tiles">
+					<a class="pt-tile" th:each="r : ${v.roleList}" th:id="|scenario-${r.key}|" th:href="${signedIn} ? @{/v/{k}/role/{r}(k=${v.key}, r=${r.key})} : @{/v/{k}/login(k=${v.key}, role=${r.key})}">
+						<div class="t"><i class="fa" th:classappend="${r.icon}"></i><span th:text="${r.label}"></span></div>
+						<div class="s" th:text="${r.tagline}"></div>
+					</a>
+				</div>
+				<p style="color:var(--muted);font-size:13px;margin:12px 0 0">The same account can play every role. You can switch role at any time from the profile menu.</p>
 			</div>
 
 			<div class="pt-box" style="margin-top:20px" th:if="${!tiles.isEmpty()}">

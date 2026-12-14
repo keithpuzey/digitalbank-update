@@ -14,6 +14,8 @@ public class VerticalDef {
         public final String label, icon, sql;
         public final boolean perUser;
         public final Format format;
+        /** Null = shown to every role. */
+        public String role;
         Kpi(String label, String icon, String sql, boolean perUser, Format format) {
             this.label = label; this.icon = icon; this.sql = sql; this.perUser = perUser; this.format = format;
         }
@@ -32,9 +34,27 @@ public class VerticalDef {
         public Basket noun(String n) { this.itemNoun = n; return this; }
     }
 
+    /** A scenario inside one demo (for example Doctor, Patient, Pharmacist): its own menu, data scope, actions and home page. */
+    public static class Role {
+        public final String key, label, icon, tagline;
+        public String intro = "";
+        public final List<String> highlights = new ArrayList<>();
+        public Role(String key, String label, String icon, String tagline) { this.key = key; this.label = label; this.icon = icon; this.tagline = tagline; }
+        public Role intro(String s) { this.intro = s; return this; }
+        public Role highlight(String... h) { for (String x : h) highlights.add(x); return this; }
+        public String getKey() { return key; }
+        public String getLabel() { return label; }
+        public String getIcon() { return icon; }
+        public String getTagline() { return tagline; }
+        public String getIntro() { return intro; }
+        public List<String> getHighlights() { return highlights; }
+    }
+
     public static class Lookup {
         public final String entity, column, label;
         Lookup(String entity, String column, String label) { this.entity = entity; this.column = column; this.label = label; }
+        /** Further entities searched with the same reference box (entity -> column). */
+        public final java.util.Map<String, String> also = new java.util.LinkedHashMap<>();
     }
 
     public final String key;
@@ -53,6 +73,8 @@ public class VerticalDef {
     public Basket basket;
     public Lookup lookup;
     public List<String> highlights = new ArrayList<>();
+    public final Map<String, Role> roles = new LinkedHashMap<>();
+    public String defaultRole;
 
     public VerticalDef(String key, String name, String industry, String icon, String color, String color2) {
         this.key = key; this.name = name; this.industry = industry; this.icon = icon; this.color = color; this.color2 = color2;
@@ -67,7 +89,15 @@ public class VerticalDef {
     /** SQL contains one '?' placeholder that receives the signed-in username. */
     public VerticalDef myKpi(String label, String icon, String sql) { kpis.add(new Kpi(label, icon, sql, true, Format.NUMBER)); return this; }
     public VerticalDef myKpiMoney(String label, String icon, String sql) { kpis.add(new Kpi(label, icon, sql, true, Format.MONEY)); return this; }
+    public VerticalDef role(Role r) { roles.put(r.key, r); if (defaultRole == null) defaultRole = r.key; return this; }
+    public VerticalDef defaultRole(String k) { this.defaultRole = k; return this; }
+    /** Marks the KPI added last as belonging to one role only. */
+    public VerticalDef forRole(String role) { kpis.get(kpis.size() - 1).role = role; return this; }
+    public boolean hasRoles() { return !roles.isEmpty(); }
+    public List<Role> getRoleList() { return new ArrayList<>(roles.values()); }
+    public Role role(String key) { return key == null ? null : roles.get(key); }
     public VerticalDef lookup(String entity, String column, String label) { this.lookup = new Lookup(entity, column, label); return this; }
+    public VerticalDef lookupAlso(String entity, String column) { this.lookup.also.put(entity, column); return this; }
 
     public Basket basket(String catalog, String order, String line) {
         basket = new Basket();
@@ -81,6 +111,12 @@ public class VerticalDef {
     public List<EntityDef> menuEntities() {
         List<EntityDef> out = new ArrayList<>();
         for (EntityDef e : entities.values()) if (!e.hidden) out.add(e);
+        return out;
+    }
+
+    public List<EntityDef> menuEntities(String role) {
+        List<EntityDef> out = new ArrayList<>();
+        for (EntityDef e : menuEntities()) if (e.visibleTo(role)) out.add(e);
         return out;
     }
 
