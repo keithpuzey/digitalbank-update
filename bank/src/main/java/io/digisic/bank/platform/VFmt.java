@@ -123,7 +123,11 @@ public class VFmt {
 
     public String pretty(String s) {
         if (s == null) return "";
-        String t = s.replace('_', ' ').toLowerCase();
+        if (s.isEmpty()) return s;
+        // Status-style codes (UPPER_CASE) become "Upper case"; names that already have mixed case (MediPlus Pharmacy, Vitamin D3) are left alone.
+        boolean code = s.equals(s.toUpperCase());
+        String t = s.replace('_', ' ');
+        if (code) t = t.toLowerCase();
         return Character.toUpperCase(t.charAt(0)) + t.substring(1);
     }
 

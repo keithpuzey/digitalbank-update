@@ -29,6 +29,8 @@ public class EntityDef {
         public boolean system;
         public boolean hideList;
         public List<String> options = List.of();
+        /** When set, the option list is read from the database each time it is needed (for example the medicines in stock). */
+        public String optionsSql;
         public String refEntity;
         public String refColumn;
         public String refWhere;
@@ -182,6 +184,14 @@ public class EntityDef {
     public EntityDef select(String c, String l, String... options) {
         add(new Field(c, l, Type.SELECT));
         last.options = Arrays.asList(options);
+        return this;
+    }
+
+    /** A drop-down whose choices come from a query returning one text column; {@code fallback} is used when the query returns nothing. */
+    public EntityDef selectFrom(String c, String l, String sql, String... fallback) {
+        add(new Field(c, l, Type.SELECT));
+        last.options = Arrays.asList(fallback);
+        last.optionsSql = sql;
         return this;
     }
 

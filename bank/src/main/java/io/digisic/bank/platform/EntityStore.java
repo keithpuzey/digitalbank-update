@@ -72,6 +72,17 @@ public class EntityStore {
 
     public JdbcTemplate jdbc() { return jdbc; }
 
+    /** Reloads the choices of drop-downs that are backed by a query, so newly added rows (a new medicine, say) show up straight away. */
+    public void refreshOptions(EntityDef e) {
+        for (EntityDef.Field f : e.fields.values()) {
+            if (f.optionsSql == null) continue;
+            try {
+                List<String> rows = jdbc.queryForList(f.optionsSql, String.class);
+                if (!rows.isEmpty()) f.options = rows;
+            } catch (RuntimeException ex) { /* keep the previous or fallback options */ }
+        }
+    }
+
     // ------------------------------------------------------------------ reads
 
     public Map<String, Object> find(EntityDef e, long id) {

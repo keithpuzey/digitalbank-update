@@ -144,6 +144,7 @@ public class EntityService {
     /** Converts raw form/JSON input into typed column values, enforcing required fields, ranges, options and references. */
     private Map<String, Object> parse(Ctx c, EntityDef e, Map<String, ?> params, boolean creating) {
         Map<String, Object> values = new LinkedHashMap<>();
+        store.refreshOptions(e);
         for (EntityDef.Field f : e.formFields()) {
             boolean present = params.containsKey(f.column);
             if (!creating && !present && f.type != EntityDef.Type.FLAG) continue;

@@ -162,6 +162,7 @@ public class WebVerticalController extends WebCommonController {
         }
         String status = all.get("f_status");
         if (e.hasStatus() && status != null && !status.isBlank()) { query.filters.put("status", status); selected.put("status", status); }
+        store.refreshOptions(e);
         EntityStore.Page result = store.list(v, e, query);
 
         List<Map<String, Object>> facets = new ArrayList<>();
@@ -293,6 +294,7 @@ public class WebVerticalController extends WebCommonController {
     }
 
     private String form(VerticalDef v, EntityDef e, Long id, Map<String, String> values, Principal principal, boolean admin, Model model) {
+        store.refreshOptions(e);
         Map<String, List<EntityStore.Option>> options = new LinkedHashMap<>();
         for (EntityDef.Field f : e.formFields()) if (f.isRef()) {
             EntityDef target = v.entity(f.refEntity);
