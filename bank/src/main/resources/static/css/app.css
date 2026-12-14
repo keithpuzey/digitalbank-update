@@ -357,7 +357,7 @@ label, .form-control-label { font-weight: 600; color: var(--db-text); font-size:
 /* Sidebar + content use a flex row from tablet width up, so wide content can never push the page sideways. */
 @media (min-width: 768px) {
     body:has(> #left-panel), .basix-container { display: flex; align-items: stretch; }
-    aside.left-panel, #left-panel { display: block; flex: 0 0 280px; width: 280px; max-width: 280px; }
+    aside.left-panel, #left-panel { display: block; flex: 0 0 280px; width: 280px; max-width: 280px; height: auto; min-height: 100vh; align-self: stretch; }
     .right-panel { display: block; flex: 1 1 0; min-width: 0; width: auto; }
     .open .right-panel { margin-left: 0; }
     .open aside.left-panel { flex-basis: 70px; width: 70px; }
