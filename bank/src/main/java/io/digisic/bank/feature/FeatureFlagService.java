@@ -26,18 +26,18 @@ public class FeatureFlagService {
     @Autowired private UserFeatureFlagRepository repository;
 
     public boolean isEnabled(String username, String key) {
-        Feature.fromKey(key);
+        Feature f = Feature.fromKey(key);
         if (username == null) return false;
         return repository.findByUsernameAndFeatureKey(username, key)
-                .map(UserFeatureFlag::isEnabled).orElse(false);
+                .map(UserFeatureFlag::isEnabled).orElse(f.isDefaultEnabled());
     }
 
     /** Flips the flag for the given user, persists it and returns the new value. */
     @Transactional
     public boolean toggle(String username, String key) {
-        Feature.fromKey(key);
+        Feature f = Feature.fromKey(key);
         UserFeatureFlag flag = repository.findByUsernameAndFeatureKey(username, key)
-                .orElseGet(() -> new UserFeatureFlag(username, key, false));
+                .orElseGet(() -> new UserFeatureFlag(username, key, f.isDefaultEnabled()));
         flag.setEnabled(!flag.isEnabled());
         repository.save(flag);
         clearRequestCache();
@@ -116,11 +116,11 @@ public class FeatureFlagService {
         }
 
         Set<Feature> enabled = EnumSet.noneOf(Feature.class);
+        for (Feature f : Feature.values()) if (f.isDefaultEnabled()) enabled.add(f);
         for (UserFeatureFlag flag : repository.findByUsername(username)) {
-            if (!flag.isEnabled()) continue;
             Arrays.stream(Feature.values())
                   .filter(f -> f.getKey().equals(flag.getFeatureKey()))
-                  .findFirst().ifPresent(enabled::add);
+                  .findFirst().ifPresent(f -> { if (flag.isEnabled()) enabled.add(f); else enabled.remove(f); });
         }
         if (attrs != null) attrs.setAttribute(REQUEST_CACHE_ATTR, enabled, RequestAttributes.SCOPE_REQUEST);
         return enabled;

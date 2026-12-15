@@ -61,6 +61,7 @@
 											<div class="small text-muted dp-details" th:if="${d.details}" th:text="${d.details}"></div></td>
 										<td>
 											<form method="post" th:id="|dispute-decision-form-${d.id}|">
+												<input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 												<input type="text" name="note" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Note (required to reject)" th:id="|dispute-note-${d.id}|">
 												<button type="submit" class="btn btn-success btn-sm" th:formaction="@{/admin/disputes/{id}/refund(id=${d.id})}" th:id="|refund-${d.id}|"
 														onclick="return confirm('Refund this amount to the customer\'s account?');"><i class="fa fa-undo"></i> Refund</button>

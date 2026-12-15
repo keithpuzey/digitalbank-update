@@ -151,7 +151,14 @@ public class AdminController extends WebCommonController {
         setDisplayDefaults(principal, model);
         List<Users> users = adminService.searchCustomers(null, null);
         Map<String, Set<String>> enabled = new LinkedHashMap<>();
-        for (Feature f : Feature.values()) enabled.put(f.getKey(), featureFlags.enabledUsernames(f.getKey()));
+        for (Feature f : Feature.values()) {
+            Set<String> names = featureFlags.enabledUsernames(f.getKey());
+            if (f.isDefaultEnabled()) {
+                names = new HashSet<>();
+                for (Users u : users) if (featureFlags.isEnabled(u.getUsername(), f.getKey())) names.add(u.getUsername());
+            }
+            enabled.put(f.getKey(), names);
+        }
         model.addAttribute("features", Feature.values());
         model.addAttribute("users", users);
         model.addAttribute("enabled", enabled);

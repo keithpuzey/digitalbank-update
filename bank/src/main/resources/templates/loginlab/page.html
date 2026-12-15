@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${title} + ' - Digital Bank'">Sign-in options</title>
+<style>
+:root{--navy:#0b1f3a;--primary:#1463ff;--teal:#12b5a6;--text:#0f172a;--muted:#5b6b82;--border:#e5e9f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f8fafc;color:var(--text)}
+.bar{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.bar a{color:#fff;text-decoration:none;font-weight:700}
+.bar .back{font-weight:400;opacity:.85;font-size:14px}
+.wrap{max-width:960px;margin:0 auto;padding:28px 16px 48px}
+.narrow{max-width:440px}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 12px 30px rgba(15,23,42,.06)}
+h1{font-size:24px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+input[type=text],input[type=password]{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:15px}
+input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(20,99,255,.15)}
+button,.btn{display:inline-block;background:var(--primary);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;margin-top:18px}
+.btn.full,button.full{width:100%;text-align:center}
+.err{background:#fdecec;color:#b91c1c;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.note{color:var(--muted);font-size:13px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.opt{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.opt h3{margin:0 0 6px;font-size:17px}
+.opt p{margin:0 0 12px;color:var(--muted);font-size:14px;flex:1}
+.opt a.go{color:var(--primary);font-weight:600;text-decoration:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:2px 9px;margin-bottom:8px;align-self:flex-start;background:#e7f7ee;color:#15803d}
+.tag.new{background:#e8f0ff;color:#1463ff}
+h2{font-size:18px;margin:30px 0 12px}
+code{background:#eef2f8;border-radius:6px;padding:1px 6px;font-size:13px;word-break:break-all}
+iframe{width:100%;height:340px;border:1px solid var(--border);border-radius:12px;background:#fff}
+img.cap{display:block;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;max-width:100%}
+.who{font-weight:600;background:#eef2f8;border-radius:10px;padding:10px 14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left}
+</style>
+</head>
+<body>
+<div class="bar" th:unless="${mode == 'bare'}">
+	<a th:href="@{/}">Digital Bank</a>
+	<span><a class="back" th:href="@{/login-options}" th:if="${mode != 'index'}">&larr; All sign-in options</a>
+	<a class="back" th:href="@{/login}" style="margin-left:14px">Normal sign-in</a></span>
+</div>
+
+<!-- ============================= index ============================= -->
+<div class="wrap" th:if="${mode == 'index'}">
+	<h1>Sign-in options</h1>
+	<p class="sub" id="opt-vertical" th:if="${vName != null}"><strong>Signing in to <span th:text="${vName}"></span>.</strong> Every option below lands you in this demo. <a th:href="@{/v/{k}/login(k=${vKey})}">Back to the normal sign-in</a></p>
+	<p class="sub">Different ways to sign in to Digital Bank, for scripting, HAR capture and correlation demos. Every option signs in to the same account as the normal sign-in, which stays the default. Use any Digital Bank customer account.</p>
+
+	<h2>Sign-in pages</h2>
+	<div class="grid">
+		<div class="opt"><span class="tag new">New</span><h3>Dynamic field names</h3><p>The user name and password fields get new names, and the form carries a one-time id, every time the page is shown.</p><a class="go" id="opt-dynamic" th:href="@{/login-options/dynamic}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Two-page sign-in</h3><p>User name on the first page. A one-time flow id carries you to a second page for the password.</p><a class="go" id="opt-steps" th:href="@{/login-options/steps}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Delayed sign-in</h3><p>The sign-in pauses for a random 2 to 7 seconds before it answers.</p><a class="go" id="opt-delayed" th:href="@{/login-options/delayed}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Security question</h3><p>After the password you answer a randomly chosen security question.</p><a class="go" id="opt-questions" th:href="@{/login-options/questions}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Image code</h3><p>Type the five digits shown in a distorted picture.</p><a class="go" id="opt-captcha" th:href="@{/login-options/captcha}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Form in an iframe</h3><p>The sign-in form is shown inside an iframe on the page.</p><a class="go" id="opt-iframe" th:href="@{/login-options/iframe}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Form in a new window</h3><p>The sign-in form opens in a pop-up window, and the main page continues when it closes.</p><a class="go" id="opt-popup" th:href="@{/login-options/popup}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>HTTP Basic</h3><p>A 401 challenge asking for credentials, for a web page and a JSON endpoint.</p><a class="go" id="opt-basic" th:href="@{/login-options/basic}">Open &rarr;</a></div>
+	</div>
+
+	<h2>Form token (CSRF)</h2>
+	<div class="card">
+		<p>With Correlation mode on, every form carries a hidden <code>_csrf</code> value. Choose how it behaves for this browser:</p>
+		<p th:if="${!tokenPerPage}"><strong>Current: one token per session.</strong> The same value is used on every page until you sign out. One extractor is enough to correlate it.</p>
+		<p th:if="${tokenPerPage}"><strong>Current: a new token on every page.</strong> Each page view issues a different value, so each form needs its own extractor.</p>
+		<p>
+			<a class="go" id="token-session" th:href="@{/login-options/token-mode(mode='session')}">One token per session</a> &nbsp;
+			<a class="go" id="token-page" th:href="@{/login-options/token-mode(mode='page')}">New token on every page</a>
+		</p>
+	</div>
+
+	<h2>Already available</h2>
+	<div class="grid">
+		<div class="opt"><span class="tag">Available</span><h3>Simple form</h3><p>The normal Digital Bank sign-in.</p><a class="go" th:href="@{/login}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag">Available</span><h3>Form tokens (CSRF)</h3><p>With Correlation mode on, every form carries a hidden <code>_csrf</code> value (one per session, or one per page if you choose that above).</p><a class="go" th:href="@{/login}">See the sign-in form &rarr;</a></div>
+		<div class="opt"><span class="tag">Available</span><h3>Bearer token</h3><p><code>POST /api/v1/auth</code> returns a JWT to send as <code>Authorization: Bearer ...</code>.</p><a class="go" th:href="@{/swagger-ui/index.html}">Open the API &rarr;</a></div>
+		<div class="opt"><span class="tag">Available</span><h3>Session cookie replay</h3><p>Copy the <code>JSESSIONID</code> cookie of a signed-in browser into another client to reuse the session.</p></div>
+	</div>
+
+	<h2>Security question answers</h2>
+	<div class="card"><table>
+		<tr><th>Question</th><th>Answer</th></tr>
+		<tr th:each="q : ${questions}"><td th:text="${q[0]}"></td><td><code th:text="${q[1]}"></code></td></tr>
+	</table></div>
+</div>
+
+<!-- ============================= single forms ============================= -->
+<div class="wrap narrow" th:if="${mode != 'index' and mode != 'bare' and mode != 'iframe' and mode != 'popup' and mode != 'basic'}">
+	<div class="card">
+		<h1 th:text="${title}">Title</h1>
+		<p class="sub" th:text="${sub}">Sub</p>
+		<div class="err" id="login-error" th:if="${error}">Sign-in failed. Please try again.</div>
+
+		<form th:if="${mode == 'dynamic'}" th:action="@{/login-options/dynamic}" method="post" id="dynamic-form">
+			<input type="hidden" name="form_id" th:value="${formId}">
+			<label for="dyn-user">User name</label>
+			<input type="text" id="dyn-user" th:name="${uField}" autocomplete="username" required>
+			<label for="dyn-pass">Password</label>
+			<input type="password" id="dyn-pass" th:name="${pField}" autocomplete="current-password" required>
+			<button type="submit" id="submit" class="full">Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'steps1'}" th:action="@{/login-options/steps}" method="post">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<button type="submit" id="submit" class="full">Next</button>
+		</form>
+
+		<form th:if="${mode == 'steps2'}" th:action="@{/login-options/steps/password}" method="post">
+			<input type="hidden" name="flow" th:value="${flow}">
+			<div class="who" th:text="${who}">user</div>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+			<button type="submit" id="submit" class="full">Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'delayed'}" th:action="@{/login-options/delayed}" method="post">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<button type="submit" id="submit" class="full">Sign in</button>
+			<p class="note">Please wait after pressing the button, the answer can take several seconds.</p>
+		</form>
+
+		<form th:if="${mode == 'questions1'}" th:action="@{/login-options/questions}" method="post">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<button type="submit" id="submit" class="full">Continue</button>
+		</form>
+
+		<form th:if="${mode == 'questions2'}" th:action="@{/login-options/questions/challenge}" method="post">
+			<input type="hidden" name="question_id" th:value="${qid}">
+			<label for="answer" id="question-text" th:text="${question}">Question</label>
+			<input type="text" id="answer" name="answer" autocomplete="off" required autofocus>
+			<button type="submit" id="submit" class="full">Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'captcha'}" th:action="@{/login-options/captcha}" method="post">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<label for="captcha">Code from the picture</label>
+			<img class="cap" id="captcha-image" th:src="@{/login-options/captcha/image}" alt="Image code" width="197" height="65">
+			<input type="text" id="captcha" name="captcha" inputmode="numeric" maxlength="5" autocomplete="off" required>
+			<button type="submit" id="submit" class="full">Sign in</button>
+		</form>
+	</div>
+</div>
+
+<!-- ============================= iframe host ============================= -->
+<div class="wrap narrow" th:if="${mode == 'iframe'}">
+	<div class="card">
+		<h1 th:text="${title}">Title</h1>
+		<p class="sub" th:text="${sub}">Sub</p>
+		<iframe id="login-frame" name="login-frame" th:src="@{/login-options/iframe/form}" title="Sign in"></iframe>
+	</div>
+</div>
+
+<!-- ============================= pop-up host ============================= -->
+<div class="wrap narrow" th:if="${mode == 'popup'}">
+	<div class="card">
+		<h1 th:text="${title}">Title</h1>
+		<p class="sub" th:text="${sub}">Sub</p>
+		<button type="button" id="open-login" class="full" th:attr="data-url=@{/login-options/popup/form}"
+		        onclick="var w=window.open(this.dataset.url,'dbLogin','width=440,height=520'); if(!w){document.getElementById('popup-blocked').style.display='block';}">Open sign-in window</button>
+		<p class="note" id="popup-blocked" style="display:none">The pop-up was blocked. Allow pop-ups for this site and try again.</p>
+	</div>
+</div>
+
+<!-- ============================= bare form (inside iframe / pop-up) ============================= -->
+<div style="padding:16px" th:if="${mode == 'bare'}">
+	<div class="err" id="login-error" th:if="${error}">Sign-in failed. Please try again.</div>
+	<form th:action="@{${action}}" method="post" th:target="${target}">
+		<label for="username" style="margin-top:0">User name</label>
+		<input type="text" id="username" name="username" autocomplete="username" required>
+		<label for="password">Password</label>
+		<input type="password" id="password" name="password" autocomplete="current-password" required>
+		<button type="submit" id="submit" class="full">Sign in</button>
+	</form>
+</div>
+
+<!-- ============================= basic ============================= -->
+<div class="wrap" th:if="${mode == 'basic'}">
+	<div class="card">
+		<h1 th:text="${title}">Title</h1>
+		<p class="sub" th:text="${sub}">Sub</p>
+		<p>Send the Digital Bank user name and password in an <code>Authorization: Basic ...</code> header.</p>
+		<a class="btn" id="basic-web" th:href="@{/login-options/basic/secure}">Open the protected page</a>
+		<p class="note">Your browser shows its own credentials dialog. After a successful sign-in you land in Digital Bank.</p>
+		<h2>JSON endpoint</h2>
+		<p><code>GET <span th:text="@{/login-options/basic/api}">/login-options/basic/api</span></code> answers 401 with a <code>WWW-Authenticate: Basic</code> header, or the signed-in user as JSON when the header is valid.</p>
+		<p><code th:text="'curl -u USER:PASSWORD ' + @{/login-options/basic/api}">curl</code></p>
+	</div>
+</div>
+</body>
+</html>

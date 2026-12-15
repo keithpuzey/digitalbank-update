@@ -68,6 +68,7 @@
 										<td class="small" style="max-width:260px" th:text="${a.decisionReason}"></td>
 										<td>
 											<form method="post" class="dbl-admin-decision" th:id="|decision-form-${a.id}|">
+												<input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 												<input type="text" name="note" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Note (optional)" th:id="|decision-note-${a.id}|">
 												<button type="submit" class="btn btn-success btn-sm" th:formaction="@{/admin/loans/{id}/approve(id=${a.id})}" th:id="|approve-${a.id}|"
 														onclick="return confirm('Approve and disburse this loan?');"><i class="fa fa-check"></i> Approve</button>

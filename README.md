@@ -269,3 +269,32 @@ Flights and Trains follow a step-by-step flow: choose from and to, pick a flight
 pay by card and get a confirmation. Start it from "Book a flight" / "Book a train" in the menu. The summary, the payment page and the
 booking all use the same pricing (`TripPricing`). Demo card: 4111 1111 1111 1111 with any future expiry; only the last four digits are stored.
 Migration `V18__travel_trip_options.sql` adds the new booking columns.
+
+## Correlation mode (HAR and correlation demos)
+
+Correlation mode is on by default. Every form carries a hidden `_csrf` field and a POST that does not send the matching value back is rejected with HTTP 403. This includes the sign-in forms (`/login` and each demo's branded login). A HAR recorded in a browser therefore contains dynamic values that a replay has to correlate, which makes Digital Bank a good source for BlazeMeter's HAR-to-correlated-JMeter feature.
+
+- By default the token is the same for the whole session, so one extractor on the sign-in page correlates every form. On the sign-in options page (`/login-options`, section "Form token (CSRF)") a browser can switch to a new token on every page view, where each form needs its own extractor. The choice is kept in a `csrf-mode` cookie.
+- The REST API is not affected. `POST /api/v1/auth` returns a bearer token (valid one hour, renewable with `/api/v1/auth/refresh`) that is sent in the `Authorization` header on later calls.
+- A signed-in user can switch it off or on from the avatar menu ("Correlation mode (CSRF tokens)"). When it is off, no token is issued or checked for that user.
+- To stop the sign-in forms requiring a token, set `io.digisic.correlation.login-csrf=false` (environment variable `IO_DIGISIC_CORRELATION_LOGIN_CSRF=false`).
+- Existing scripts that post forms without the token will now get 403 until they correlate it or the user switches the mode off.
+
+## Sign-in options
+
+`/login-options` (also linked as "More sign-in options" on the normal sign-in page) lists extra ways to sign in for scripting and HAR/correlation demos. Each one signs in to the same Digital Bank account as the normal sign-in, which stays the default.
+
+| Option | URL | What a script has to handle |
+|---|---|---|
+| Dynamic field names | `/login-options/dynamic` | New user name and password field names and a one-time `form_id` on every page view |
+| Two-page sign-in | `/login-options/steps` | User name page, then a password page reached through a one-time `flow` id |
+| Delayed sign-in | `/login-options/delayed` | A random 2 to 7 second pause before the answer |
+| Security question | `/login-options/questions` | A randomly chosen question after the password (answers are listed on the options page) |
+| Image code | `/login-options/captcha` | Five digits in a distorted image |
+| Form in an iframe | `/login-options/iframe` | The form lives in an iframe |
+| Form in a new window | `/login-options/popup` | The form opens in a pop-up window |
+| HTTP Basic | `/login-options/basic` | `/login-options/basic/secure` (web page) and `/login-options/basic/api` (JSON) answer 401 with `WWW-Authenticate: Basic` until a valid `Authorization` header is sent |
+
+Each demo vertical's own sign-in page has a "More sign-in options" link that opens the same options with `?vertical=<key>` (for example `/login-options?vertical=travel`). Every option then lands the person in that demo instead of the bank home page. The options page opened without `vertical` (from the Digital Bank sign-in) lands on the bank home page as before. The Keycloak SSO button stays on the Digital Bank sign-in page only.
+
+Already available: the simple form sign-in, form tokens (Correlation mode), bearer tokens from `POST /api/v1/auth`, and session cookie replay. TOTP and other multi-factor sign-in are not included.

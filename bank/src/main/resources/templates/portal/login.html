@@ -33,6 +33,7 @@
 				<input id="password" name="password" type="password" autocomplete="current-password" required>
 				<button type="submit" id="login-btn" class="pt-btn primary block"><i class="fa fa-sign-in"></i> Sign in</button>
 			</form>
+			<p class="muted center"><a id="login-options-link" th:if="${role == null}" th:href="@{/login-options(vertical=${v.key})}">More sign-in options</a><a id="login-options-link" th:if="${role != null}" th:href="@{/login-options(vertical=${v.key},role=${role != null ? role.key : ''})}">More sign-in options</a></p>
 			<p class="muted center">New here? <a th:href="@{/signup(demo=${v.key})}">Create an account</a></p>
 		</div>
 	</main>

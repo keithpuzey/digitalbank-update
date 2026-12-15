@@ -119,6 +119,8 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
     public SecurityFilterChain formFilterChain(HttpSecurity http, AuditService auditService, io.digisic.bank.platform.VerticalRegistry verticalRegistry,
                                               io.digisic.bank.security.SsoProperties sso, io.digisic.bank.security.SsoUserService ssoUsers,
                                               org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> clients,
+                                              io.digisic.bank.feature.FeatureFlagService featureFlags,
+                                              @Value("${io.digisic.correlation.login-csrf:true}") boolean correlationLoginCsrf,
                                               @Value("${io.digisic.max.sessions}") String propMaxSessions) throws Exception {
         
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
@@ -140,6 +142,8 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
 
         http
             .csrf(csrf -> csrf.disable())
+            .addFilterAfter(new io.digisic.bank.security.CorrelationCsrfFilter(featureFlags, correlationLoginCsrf),
+                    org.springframework.security.web.context.SecurityContextHolderFilter.class)
             .cors(cors -> cors.disable())
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
             .exceptionHandling(ex -> ex.authenticationEntryPoint(verticals.entryPoint()))
@@ -147,6 +151,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
                 .requestMatchers(PUBLIC).permitAll()
                 .requestMatchers("/v/*/login").permitAll()
                 .requestMatchers("/login", "/oauth2/**", "/login/oauth2/**").permitAll()
+                .requestMatchers("/login-options", "/login-options/**").permitAll()
                 .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )
