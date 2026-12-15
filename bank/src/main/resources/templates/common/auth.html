@@ -2,6 +2,11 @@
 <body>
 
 <!-- Brand panel with registration progress for the sign-up flow (step = 1 or 2) -->
+<!-- Notice shown on both registration steps -->
+<div th:fragment="demoNotice" class="demo-notice" id="demo-notice" role="note" style="background:#FFF7E0;border:1px solid #F2C94C;border-left:5px solid #E0A800;border-radius:10px;padding:12px 14px;margin:0 0 18px;color:#5F4500;font-size:.92rem;line-height:1.45">
+    <strong><i class="fa fa-info-circle"></i> This is a demo.</strong> Please don't enter real personal information. Use made-up names, addresses, phone numbers, dates of birth and Social Security numbers. Nothing you enter here is used to contact you.
+</div>
+
 <aside th:fragment="brand (step)" class="auth-brand">
     <a th:href="@{/home}" class="brand-logo" id="auth-logo"><span class="brand-mark">&#9670;</span>Digital Bank</a>
     <div>
@@ -24,7 +29,7 @@
             <li><i class="fa fa-paper-plane"></i>Send money instantly by email</li>
             <li><i class="fa fa-snowflake-o"></i>Freeze cards and set limits anytime</li>
         </ul>
-        <div class="auth-foot mt-3">Demo application &mdash; not a real financial institution.</div>
+        <div class="auth-foot mt-3">Demo application &mdash; not a real financial institution. Use made-up details only.</div>
     </div>
 </aside>
 
@@ -50,7 +55,7 @@
         <ul class="auth-points">
             <li th:each="h : ${v.highlights}"><i class="fa fa-check-circle"></i><span th:text="${h}"></span></li>
         </ul>
-        <div class="auth-foot mt-3">Demo application &mdash; not a real organisation.</div>
+        <div class="auth-foot mt-3">Demo application &mdash; not a real organisation. Use made-up details only.</div>
     </div>
 </aside>
 
@@ -77,7 +82,7 @@
             <li><i class="fa fa-database"></i>Sample data loads on your first sign-in</li>
             <li><i class="fa fa-refresh"></i>Clear or reload your data anytime</li>
         </ul>
-        <div class="auth-foot mt-3">Demo applications &mdash; none are real organisations.</div>
+        <div class="auth-foot mt-3">Demo applications &mdash; none are real organisations. Use made-up details only.</div>
     </div>
 </aside>
 

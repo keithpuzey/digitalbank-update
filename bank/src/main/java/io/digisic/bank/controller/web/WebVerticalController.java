@@ -223,6 +223,7 @@ public class WebVerticalController extends WebCommonController {
             m.put("child", c);
             m.put("entity", ce);
             m.put("rows", store.children(v, e, c, id, 25));
+            m.put("linkable", admin || ce.visibleTo(rk));     // a role that cannot open the child's own pages gets plain text, not links that 404
             children.add(m);
         }
         boolean owner = principal.getName().equals(rec.get("username"));

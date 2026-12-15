@@ -56,7 +56,11 @@
 							<div class="card-body p-0"><div th:if="${c.rows.isEmpty()}" class="p-3 text-muted">None yet.</div>
 								<table class="table table-sm mb-0" th:if="${!c.rows.isEmpty()}">
 									<tbody><tr th:each="row : ${c.rows}">
-										<td th:each="f : ${c.entity.listFields()}" th:if="${f.column != c.child.fkColumn}"><th:block th:replace="~{vertical/shell :: cell(${f}, ${row}, ${c.entity}, ${v})}"></th:block></td>
+										<td th:each="f : ${c.entity.listFields()}" th:if="${f.column != c.child.fkColumn}">
+											<th:block th:if="${c.linkable}"><th:block th:replace="~{vertical/shell :: cell(${f}, ${row}, ${c.entity}, ${v})}"></th:block></th:block>
+											<th:block th:if="${!c.linkable}"><span th:if="${f.column == 'status'}" class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(row['status'])}" th:text="${@vfmt.pretty(row['status'])}"></span><span th:if="${f.column != 'status'}" th:text="${@vfmt.cell(f, row)}"></span></th:block>
+										</td>
+										<td th:if="${!c.linkable and c.entity.key == 'slot' and row['status'] == 'AVAILABLE'}" class="text-right"><a class="btn btn-sm btn-primary book-slot" th:href="@{/v/{k}/appointment/new(k=${v.key}, provider_id=${row['provider_id']}, slot_id=${row['id']})}">Book</a></td>
 									</tr></tbody></table></div>
 						</div>
 					</div>

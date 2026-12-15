@@ -16,7 +16,7 @@
             <div class="auth-card">
                 <div class="head">
                     <div class="step-label">Step 1 of 2</div>
-                    <h1>Tell us about yourself</h1>
+                    <h1>Create a demo profile</h1>
                     <div class="sub">Already have an account? <span class="auth-link"><a th:href="${demoV != null} ? @{/demo/{k}(k=${demoV.key})} : (${demoAll != null} ? @{/} : @{/login})" id="signin-link">Sign in</a></span></div>
                     <div class="auth-progress"><i style="width:50%"></i></div>
                 </div>
@@ -26,6 +26,8 @@
                     <span th:text="${@money.localize(errorMsg)}"></span>
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 </div>
+
+                <div th:replace="~{common/auth :: demoNotice}"></div>
 
                 <form th:action="@{/signup}" method="post" id="signup-form">
                     <section class="auth-section">
@@ -42,11 +44,11 @@
                             </div>
                             <div class="form-group col-sm-4">
                                 <label for="firstName">First Name</label>
-                                <input type="text" class="form-control" id="firstName" th:field="${userProfile.firstName}" placeholder="James" autocomplete="given-name" required>
+                                <input type="text" class="form-control" id="firstName" th:field="${userProfile.firstName}" placeholder="James" autocomplete="off" required>
                             </div>
                             <div class="form-group col-sm-5">
                                 <label for="lastName">Last Name</label>
-                                <input type="text" class="form-control" id="lastName" th:field="${userProfile.lastName}" placeholder="Smith" autocomplete="family-name" required>
+                                <input type="text" class="form-control" id="lastName" th:field="${userProfile.lastName}" placeholder="Smith" autocomplete="off" required>
                             </div>
                         </div>
                         <div class="form-row">
@@ -58,15 +60,15 @@
                                 </div>
                             </div>
                             <div class="form-group col-sm-7">
-                                <label for="dob">Date of Birth</label>
-                                <input type="text" class="form-control" id="dob" th:field="${userProfile.dob}" required th:pattern="${patternDOB}" placeholder="MM/DD/YYYY" autocomplete="bday">
-                                <small class="form-text">ex. MM/DD/YYYY</small>
+                                <label for="dob">Date of Birth <span class="optional">(demo only, made up)</span></label>
+                                <input type="text" class="form-control" id="dob" th:field="${userProfile.dob}" required th:pattern="${patternDOB}" placeholder="MM/DD/YYYY" autocomplete="off">
+                                <small class="form-text">Not your real date of birth. Any date works, for example 01/15/1990.</small>
                             </div>
                         </div>
                         <div class="form-group mb-0">
-                            <label for="ssn">Social Security Number</label>
-                            <input type="text" class="form-control" id="ssn" th:field="${userProfile.ssn}" required autocomplete="off" th:pattern="${patternSSN}" th:title="${patternSSNMSG}" placeholder="123-45-6789" inputmode="numeric" maxlength="11">
-                            <small class="form-text"><i class="fa fa-lock"></i> Encrypted in transit and only shown masked to bank staff. ex. 123-45-6789</small>
+                            <label for="ssn">Social Security Number <span class="optional">(demo only, made up and unique)</span></label>
+                            <input type="text" class="form-control" id="ssn" th:field="${userProfile.ssn}" required autocomplete="off" th:pattern="${patternSSN}" th:title="${patternSSNMSG}" placeholder="made-up number, e.g. 123-45-6789" inputmode="numeric" maxlength="11">
+                            <small class="form-text" id="ssn-demo-note"><i class="fa fa-exclamation-triangle"></i> <strong>Do not enter your real SSN.</strong> Make up a number in the format 123-45-6789. It must be unique: each number can only be used for one account, so if it is rejected, make up a different one.</small>
                         </div>
                     </section>
 
@@ -74,8 +76,8 @@
                         <h3><i class="fa fa-key"></i> Sign-in details</h3>
                         <div class="form-group">
                             <label for="emailAddress">Email Address</label>
-                            <input type="email" class="form-control" id="emailAddress" th:field="${userProfile.emailAddress}" required th:pattern="${patternEmail}" placeholder="user@gmail.com" autocomplete="email">
-                            <small class="form-text">This will be your user name.</small>
+                            <input type="email" class="form-control" id="emailAddress" th:field="${userProfile.emailAddress}" required th:pattern="${patternEmail}" placeholder="jane@demo.io" autocomplete="off">
+                            <small class="form-text">This will be your user name. Use a made-up email, such as yourname@demo.io.</small>
                         </div>
                         <div class="form-row">
                             <div class="form-group col-sm-6">
