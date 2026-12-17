@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('policies')}"></header>
+<section class="ph-band"><div class="ph-wrap"><div class="ph-crumbs"><a th:href="@{/policy}">Home</a> / <a th:href="@{${p.path}}" th:text="${p.code}">POL</a> / <b>Acknowledge</b></div>
+  <h1>Acknowledge this policy</h1><p class="ph-lead" th:text="${p.title}">Policy</p></div></section>
+<section class="ph-section ph-tight"><div class="ph-wrap ph-narrow">
+  <div class="ph-box ph-form">
+    <div class="ph-error" th:if="${error != null}" th:text="${error}">Error</div>
+    <p>Confirm that you have read and understood <b th:text="${p.title}">policy</b>. No account is needed; use a made-up name for the demo.</p>
+    <form th:action="@{/policy/policy/{id}/acknowledge(id=${p.id})}" method="post"><th:block th:replace="~{policyhub/layout :: csrf}"></th:block>
+      <label for="ack-name">Your name</label><input id="ack-name" name="name" maxlength="100" required>
+      <label for="ack-comment">Comment (optional)</label><textarea id="ack-comment" name="comment" rows="3" maxlength="300"></textarea>
+      <label class="ph-check"><input type="checkbox" name="confirm" value="yes" id="ack-confirm"> I have read and understood this policy</label>
+      <div class="ph-btn-row"><button class="ph-btn ph-btn-accent" id="ack-submit">Acknowledge</button><a class="ph-btn ph-btn-line" th:href="@{${p.path}}">Cancel</a></div>
+    </form></div>
+</div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

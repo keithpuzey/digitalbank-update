@@ -301,7 +301,7 @@ This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md
 
 ## Multi-vertical demo platform
 
-The same application now hosts thirteen demo verticals. Financial is the original digital bank (`/home`); the others live under `/v/{vertical}`:
+The same application now hosts fourteen demo verticals. Financial is the original digital bank (`/home`); the others live under `/v/{vertical}`:
 
 | Key | Demo | Industry |
 |-----|------|----------|
@@ -318,6 +318,19 @@ The same application now hosts thirteen demo verticals. Financial is the origina
 | manufacturing | DigiForge | Manufacturing (parts, work orders through quality check, machine incidents) |
 | streaming | DigiStream | Entertainment and streaming (plans, subscriptions, watchlist, ratings) |
 | realestate | DigiHomes | Real estate (listings, viewings, offers; Buyer and Estate agent scenarios) |
+| policy | DigiPolicy | Governance, risk and compliance: Policy & Control Hub (see below) |
+
+### DigiPolicy: Policy & Control Hub (open website, no login)
+
+A public knowledge-base website with its own look (not the DigiBank layout), built to give recordings and HAR captures many different, deep journeys with lots of cross-links. The home page tile opens `/bank/policy` directly: no sign-in, registration or demo menu.
+
+* **Four levels of depth**: Domain (8) > Policy (21) > Control (34) > Procedure (24), plus knowledge articles (15) and frameworks (7). Around 500 distinct URLs once filters are counted.
+* **Cross-references**: 70+ links between any two kinds of node (Depends on, Implements, See also, Evidence for, Escalates to). Every detail page shows *Related nodes* and *Referenced by*.
+* **Industry lenses**: Enterprise, Finance, Healthcare, Retail, Public Sector and Technology. Open `/policy/lens/{code}` (ENT, FIN, HLT, RET, PUB, TEC), use the lens filter on any list, or search a lens name.
+* **Search and filters**: `/policy/search?q=`, plus filters for domain, lifecycle, control type, risk, framework and article category.
+* **Actions without an account**: acknowledge a policy, request an exception (then track it by reference), and rate an article. Entered names are free text, so use made-up names.
+* Example journeys: Domain > Policy > Control > Procedure > related article; Industries > a lens > a policy > a cross-reference > a framework > its controls; Search "Healthcare" > policy > acknowledge; Policy > Request an exception > track it.
+* Main URLs: `/policy`, `/policy/domains`, `/policy/policies`, `/policy/controls`, `/policy/procedures`, `/policy/knowledge`, `/policy/frameworks`, `/policy/industries`, `/policy/{domain|policy|control|procedure|article|framework}/{id}`.
 
 * **REST API**: `/api/v1/verticals/{vertical}/{entity}` using the normal JWT from `/api/v1/auth`.
 * **Schemas**: Flyway migrations in `src/main/resources/db/migration` (history table `platform_schema_history`) run on every start, then `SchemaVerifier` checks every vertical table and column against its definition. Set `io.digisic.platform.schema.fail-on-mismatch=false` to only warn. Works on H2, MySQL, PostgreSQL and SQL Server.

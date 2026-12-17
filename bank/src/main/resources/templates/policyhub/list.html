@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header(${active})}"></header>
+<section class="ph-band"><div class="ph-wrap"><div class="ph-crumbs"><a th:href="@{/policy}">Home</a> / <b th:text="${kicker}">List</b></div>
+  <h1 th:text="${heading}">Heading</h1><p class="ph-lead" th:text="${intro}">Intro</p>
+  <form th:if="${showType}" class="ph-hero-search ph-inline-search" th:action="@{/policy/search}" method="get" role="search">
+    <input type="search" name="q" th:value="${q}" placeholder="Search policies, controls, procedures" aria-label="Search" id="ph-results-search">
+    <button class="ph-btn ph-btn-accent" type="submit">Search</button></form></div></section>
+<section class="ph-section ph-tight"><div class="ph-wrap ph-layout">
+  <aside class="ph-filters" th:if="${!facets.isEmpty()}">
+    <div class="ph-facet" th:each="f : ${facets}"><h4 th:text="${f.title}">Facet</h4>
+      <a th:each="o : ${f.opts}" th:href="@{${o.href}}" th:classappend="${o.active} ? 'on'" th:text="${o.label}">Option</a></div>
+  </aside>
+  <div class="ph-results">
+    <div class="ph-count"><span th:text="${total + (total == 1 ? ' result' : ' results')}">0 results</span>
+      <span th:if="${lensActive != null}"> for the <b th:text="${lensActive.name}">Lens</b> lens &middot; <a th:href="@{${clearPath}}">clear</a></span></div>
+    <div class="ph-list" th:if="${total > 0}"><th:block th:each="i : ${items}"><th:block th:replace="~{policyhub/layout :: row(${i}, ${showType})}"></th:block></th:block></div>
+    <div class="ph-empty" th:if="${total == 0}"><h3>Nothing matched</h3><p>Try a different word, or remove a filter.</p><a class="ph-btn ph-btn-accent" th:href="@{/policy}">Back to the hub</a></div>
+  </div>
+</div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

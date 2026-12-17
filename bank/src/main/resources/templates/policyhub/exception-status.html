@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('')}"></header>
+<section class="ph-band"><div class="ph-wrap"><div class="ph-crumbs"><a th:href="@{/policy}">Home</a> / <a th:href="@{/policy/exception/track}">Exceptions</a> / <b th:text="${x['ref_no']}">EXC</b></div>
+  <h1 th:text="${x['title']}">Exception</h1><div class="ph-meta-row"><span class="ph-code" th:text="${x['ref_no']}" id="x-ref">EXC</span><span class="ph-badge info" th:text="${statusLabel}">Submitted</span></div></div></section>
+<section class="ph-section ph-tight"><div class="ph-wrap ph-narrow">
+  <div class="ph-notice" th:if="${submitted}">Your request has been submitted. Keep this reference: <b th:text="${x['ref_no']}">EXC</b></div>
+  <div class="ph-box"><dl class="ph-facts">
+    <dt>Policy</dt><dd><a th:href="@{${policy.path}}" th:text="${policy.code + ' ' + policy.title}">Policy</a></dd>
+    <th:block th:if="${control != null}"><dt>Control</dt><dd><a th:href="@{${control.path}}" th:text="${control.code + ' ' + control.title}">Control</a></dd></th:block>
+    <dt>Requested by</dt><dd th:text="${x['username']}">Name</dd>
+    <dt>Needed until</dt><dd th:text="${expires}">Date</dd>
+    <dt>Justification</dt><dd th:text="${x['justification']}">Why</dd>
+    <th:block th:if="${x['decision_note'] != null}"><dt>Reviewer note</dt><dd th:text="${x['decision_note']}">Note</dd></th:block>
+  </dl></div>
+</div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

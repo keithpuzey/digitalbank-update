@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header(${active})}"></header>
+<section class="ph-band"><div class="ph-wrap">
+  <div class="ph-crumbs"><th:block th:each="c, s : ${n.crumbs}"><a th:if="${c.path != null}" th:href="@{${c.path}}" th:text="${c.label}">Home</a><b th:if="${c.path == null}" th:text="${c.label}">Here</b><span th:unless="${s.last}"> / </span></th:block></div>
+  <div class="ph-meta-row"><span class="ph-tag" th:text="${n.typeLabel}">Policy</span>
+    <span class="ph-badge" th:if="${n.badge != null and !n.badge.isEmpty()}" th:classappend="${n.badgeClass}" th:text="${n.badge}">Published</span>
+    <span class="ph-code" th:text="${n.code}">CODE</span></div>
+  <h1 th:text="${n.title}" id="ph-title">Title</h1>
+  <p class="ph-lead" th:if="${n.summary != null and !n.summary.isEmpty()}" th:text="${n.summary}">Summary</p>
+  <div class="ph-browse-as" th:if="${n.type != 'lens' and !n.lenses.isEmpty()}"><span>Applies to:</span>
+    <a class="ph-chip" th:each="l : ${n.lenses}" th:classappend="${'lens-' + l.slug}" th:href="@{/policy/lens/{c}(c=${l.code})}" th:text="${l.name}">Lens</a></div>
+</div></section>
+<div class="ph-wrap ph-notice-wrap" th:if="${done != null}">
+  <div class="ph-notice" th:if="${done == 'ack'}">Thank you. Your acknowledgement has been recorded.</div>
+  <div class="ph-notice" th:if="${done == 'fb'}">Thanks for the feedback.</div>
+</div>
+<section class="ph-section ph-tight"><div class="ph-wrap ph-detail">
+  <main class="ph-main">
+    <div th:each="p : ${n.body}" th:if="${n.body != null}"><h2 th:if="${n.type == 'policy'}">Policy statement</h2><p class="ph-body" th:text="${p}">Body</p></div>
+    <div th:if="${!n.steps.isEmpty()}"><h2>Steps</h2><ol class="ph-steps-list"><li th:each="s : ${n.steps}" th:text="${s}">Step</li></ol></div>
+    <div th:each="s : ${n.sections}"><h2 th:text="${s.heading}">Section</h2>
+      <div class="ph-list"><th:block th:each="i : ${s.items}"><th:block th:replace="~{policyhub/layout :: row(${i}, false)}"></th:block></th:block></div></div>
+    <div th:if="${n.canFeedback}" class="ph-feedback"><h2>Was this helpful?</h2>
+      <form th:action="@{/policy/article/{id}/feedback(id=${n.id})}" method="post"><th:block th:replace="~{policyhub/layout :: csrf}"></th:block>
+        <input type="text" name="comment" maxlength="300" placeholder="Add a comment (optional)" aria-label="Comment">
+        <div class="ph-btn-row"><button class="ph-btn ph-btn-accent" name="rating" value="Helpful" id="fb-yes">Helpful</button><button class="ph-btn ph-btn-line" name="rating" value="Partly helpful">Partly</button><button class="ph-btn ph-btn-line" name="rating" value="Not helpful">Not helpful</button></div></form></div>
+  </main>
+  <aside class="ph-side">
+    <div class="ph-box" th:if="${n.canAck or n.canException}"><h3>Take action</h3>
+      <a th:if="${n.canAck}" class="ph-btn ph-btn-accent ph-block" th:href="@{/policy/policy/{id}/acknowledge(id=${n.id})}" id="act-ack">Acknowledge this policy</a>
+      <a th:if="${n.canException}" class="ph-btn ph-btn-line ph-block" th:href="@{/policy/exception/new(policy=${n.exceptionPolicy},control=${n.exceptionControl})}" id="act-exception">Request an exception</a></div>
+    <div class="ph-box" th:if="${!n.facts.isEmpty()}"><h3>At a glance</h3>
+      <dl class="ph-facts"><th:block th:each="f : ${n.facts}"><dt th:text="${f.label}">Label</dt><dd><a th:if="${f.path != null}" th:href="@{${f.path}}" th:text="${f.value}">Value</a><span th:if="${f.path == null}" th:text="${f.value}">Value</span></dd></th:block></dl></div>
+    <div class="ph-box" th:if="${!n.related.isEmpty()}"><h3>Related nodes</h3>
+      <a class="ph-rel" th:each="r : ${n.related}" th:href="@{${r.item.path}}"><small th:text="${r.relation}">See also</small><b><span class="ph-relcode" th:text="${r.item.code}">CODE</span> <span th:text="${r.item.title}">Title</span></b></a></div>
+    <div class="ph-box" th:if="${!n.referencedBy.isEmpty()}"><h3>Referenced by</h3>
+      <a class="ph-rel" th:each="r : ${n.referencedBy}" th:href="@{${r.item.path}}"><small th:text="${r.relation}">Required by</small><b><span class="ph-relcode" th:text="${r.item.code}">CODE</span> <span th:text="${r.item.title}">Title</span></b></a></div>
+    <div class="ph-box" th:if="${!n.frameworks.isEmpty()}"><h3>Mapped frameworks</h3>
+      <div class="ph-chips"><a class="ph-fw" th:each="f : ${n.frameworks}" th:href="@{${f.path}}" th:text="${f.title}">Framework</a></div></div>
+    <div class="ph-box" th:if="${n.type == 'lens'}"><h3>Other lenses</h3>
+      <a class="ph-rel" th:each="l : ${lenses}" th:if="${l.code != n.code}" th:href="@{/policy/lens/{c}(c=${l.code})}"><b th:text="${l.name}">Lens</b><small th:text="${l.nodes + ' nodes'}">0</small></a></div>
+  </aside>
+</div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

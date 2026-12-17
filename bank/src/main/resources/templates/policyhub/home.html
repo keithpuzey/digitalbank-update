@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('')}"></header>
+<section class="ph-hero"><div class="ph-wrap ph-hero-in">
+  <div class="ph-hero-text">
+    <span class="ph-eyebrow">Governance, risk and compliance</span>
+    <h1>Every policy and control, in one connected hub.</h1>
+    <p>Find the rule, see the control behind it, follow the procedure, and jump to anything related. Filter all of it by your industry.</p>
+    <form class="ph-hero-search" th:action="@{/policy/search}" method="get" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg>
+      <input type="search" name="q" placeholder="Search policies, controls, procedures" aria-label="Search" id="ph-hero-search">
+      <button class="ph-btn ph-btn-accent" type="submit" id="ph-hero-go">Search</button>
+    </form>
+    <div class="ph-browse-as"><span>Browse as:</span>
+      <a class="ph-chip" th:each="l : ${lenses}" th:classappend="${'lens-' + l.slug}" th:href="@{/policy/lens/{c}(c=${l.code})}" th:text="${l.name}">Lens</a></div>
+  </div>
+  <div class="ph-hero-art"><th:block th:replace="~{policyhub/hero :: hero}"></th:block></div>
+</div></section>
+
+<section class="ph-stats"><div class="ph-wrap ph-stats-in">
+  <div><b th:text="${nDomains}">8</b><span>Domains</span></div>
+  <div><b th:text="${nPolicies}">21</b><span>Policies</span></div>
+  <div><b th:text="${nControls}">34</b><span>Controls</span></div>
+  <div><b th:text="${nProcedures}">24</b><span>Procedures</span></div>
+  <div><b th:text="${nLinks}">70</b><span>Cross-links</span></div>
+</div></section>
+
+<section class="ph-section"><div class="ph-wrap">
+  <div class="ph-head"><div class="ph-kicker">Browse</div><h2>Start from a domain</h2><p>Eight domains, each with its own policies, controls and procedures.</p></div>
+  <div class="ph-grid ph-grid-domains">
+    <a class="ph-card ph-domain" th:each="d : ${domains}" th:href="@{${d.path}}" th:id="${'domain-' + d.code}">
+      <span class="ph-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path th:attr="d=${d.icon}"/></svg></span>
+      <h3 th:text="${d.title}">Domain</h3><span class="ph-muted" th:text="${d.meta}">3 policies</span>
+      <span class="ph-chips"><span class="ph-chip" th:each="l : ${d.lenses}" th:classappend="${'lens-' + l.slug}" th:text="${l.name}">Lens</span></span>
+    </a>
+  </div>
+</div></section>
+
+<section class="ph-section ph-alt"><div class="ph-wrap">
+  <div class="ph-head"><div class="ph-kicker">Industry lenses</div><h2>See the hub through your industry</h2><p>Every node is tagged, so one click narrows the whole site to what applies to you.</p></div>
+  <div class="ph-grid ph-grid-lenses"><th:block th:each="l : ${lenses}"><th:block th:replace="~{policyhub/layout :: lensTile(${l})}"></th:block></th:block></div>
+</div></section>
+
+<section class="ph-section"><div class="ph-wrap">
+  <div class="ph-head"><div class="ph-kicker">Structure</div><h2>Four levels deep, linked in every direction</h2></div>
+  <div class="ph-steps">
+    <a class="ph-step" th:href="@{/policy/domains}"><span>Level 1</span><h3>Domain</h3><small><b th:text="${nDomains}">8</b> in the hub</small></a><i aria-hidden="true">&rarr;</i>
+    <a class="ph-step" th:href="@{/policy/policies}"><span>Level 2</span><h3>Policy</h3><small><b th:text="${nPolicies}">21</b> in the hub</small></a><i aria-hidden="true">&rarr;</i>
+    <a class="ph-step" th:href="@{/policy/controls}"><span>Level 3</span><h3>Control</h3><small><b th:text="${nControls}">34</b> in the hub</small></a><i aria-hidden="true">&rarr;</i>
+    <a class="ph-step" th:href="@{/policy/procedures}"><span>Level 4</span><h3>Procedure</h3><small><b th:text="${nProcedures}">24</b> in the hub</small></a>
+  </div>
+  <p class="ph-muted ph-note">Every page also lists related nodes and what refers back to it, so you can cross from a policy to a control, an article or a framework in one click.</p>
+</div></section>
+
+<section class="ph-section ph-alt"><div class="ph-wrap ph-two">
+  <div><div class="ph-head"><div class="ph-kicker">Popular</div><h2>Popular policies</h2></div>
+    <div class="ph-list"><th:block th:each="i : ${policies}"><th:block th:replace="~{policyhub/layout :: row(${i}, false)}"></th:block></th:block></div></div>
+  <div><div class="ph-head"><div class="ph-kicker">Knowledge base</div><h2>Guidance and how-tos</h2></div>
+    <div class="ph-list"><th:block th:each="i : ${articles}"><th:block th:replace="~{policyhub/layout :: row(${i}, false)}"></th:block></th:block></div></div>
+</div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

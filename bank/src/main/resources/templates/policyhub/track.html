@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('')}"></header>
+<section class="ph-band"><div class="ph-wrap"><div class="ph-crumbs"><a th:href="@{/policy}">Home</a> / <b>Track a request</b></div>
+  <h1>Track an exception request</h1><p class="ph-lead">Enter the reference you were given when you submitted the request.</p></div></section>
+<section class="ph-section ph-tight"><div class="ph-wrap ph-narrow"><div class="ph-box ph-form">
+  <div class="ph-error" th:if="${error != null}" th:text="${error}">Error</div>
+  <form th:action="@{/policy/exception/track}" method="get"><label for="t-ref">Reference</label><input id="t-ref" name="ref" placeholder="EXC-2026-000123" required>
+    <div class="ph-btn-row"><button class="ph-btn ph-btn-accent" id="t-go">Find request</button><a class="ph-btn ph-btn-line" th:href="@{/policy/exception/new}">New request</a></div></form>
+</div></div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

@@ -1,0 +1,175 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Explore"
+  ],
+  [
+   "features",
+   "Why a hub"
+  ],
+  [
+   "pricing",
+   "Lenses"
+  ]
+ ],
+ "eyebrow": "Governance, risk and compliance",
+ "headline": "Every policy and control,",
+ "accent": "one connected hub.",
+ "lead": "Browse domains, policies, controls and procedures, follow the cross-references between them and narrow everything to the lens of your industry.",
+ "cta": "Sign in to explore",
+ "cta2": "See the structure",
+ "stats": [
+  [
+   "4 levels",
+   "Domain to procedure"
+  ],
+  [
+   "100+",
+   "Cross-linked nodes"
+  ],
+  [
+   "6 lenses",
+   "Enterprise to Retail"
+  ]
+ ],
+ "panel": {
+  "title": "Your compliance view",
+  "icon": "fa-balance-scale",
+  "big": "2 policies acknowledged",
+  "rows": [
+   [
+    "Access Control and Identity",
+    "Acknowledged",
+    "pos"
+   ],
+   [
+    "Exception request",
+    "In review",
+    ""
+   ],
+   [
+    "Healthcare lens",
+    "14 nodes",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Explore the hub",
+ "offerTitle": "Find what you need, your way",
+ "offerText": "Start from a domain, search by keyword, or choose an industry lens.",
+ "offers": [
+  [
+   "fa-sitemap",
+   "Browse by domain",
+   "Eight domains from security to ethics.",
+   "4 levels"
+  ],
+  [
+   "fa-share-alt",
+   "Follow cross-links",
+   "Jump between policies, controls, procedures and articles.",
+   "Linked"
+  ],
+  [
+   "fa-filter",
+   "Choose a lens",
+   "Enterprise, Finance, Healthcare, Retail and more.",
+   "Filter"
+  ],
+  [
+   "fa-flag-o",
+   "Request an exception",
+   "Raise, track and withdraw requests.",
+   "Workflow"
+  ]
+ ],
+ "featKicker": "About DigiPolicy",
+ "featTitle": "Clarity from policy to procedure",
+ "features": [
+  [
+   "fa-sitemap",
+   "Four levels deep",
+   "Domain, policy, control and procedure, each one click apart."
+  ],
+  [
+   "fa-share-alt",
+   "Everything cross-linked",
+   "Related nodes and backlinks on every page."
+  ],
+  [
+   "fa-filter",
+   "Industry lenses",
+   "Tag and filter by Enterprise, Finance, Healthcare, Retail and more."
+  ],
+  [
+   "fa-check-square-o",
+   "Acknowledge policies",
+   "Confirm you have read what applies to you."
+  ],
+  [
+   "fa-flag-o",
+   "Exception workflow",
+   "Request, review and track exceptions."
+  ],
+  [
+   "fa-lightbulb-o",
+   "Knowledge articles",
+   "FAQs, how-tos, templates and case studies."
+  ]
+ ],
+ "tableKicker": "Lenses",
+ "tableTitle": "Industry lenses at a glance",
+ "tableHead": [
+  "Lens",
+  "Typical focus",
+  "Example"
+ ],
+ "rows": [
+  [
+   "Enterprise",
+   "Conduct, access, resilience",
+   "Code of Conduct"
+  ],
+  [
+   "Finance",
+   "Payments, AML, reporting",
+   "Dual approval"
+  ],
+  [
+   "Healthcare",
+   "Patient safety, health data",
+   "Medication check"
+  ],
+  [
+   "Retail",
+   "Product safety, pricing",
+   "Product recall"
+  ]
+ ],
+ "ctaTitle": "Explore the hub",
+ "ctaText": "Sign in to browse, cross-link and filter by lens.",
+ "ctaButton": "Sign in",
+ "footer": [
+  [
+   "Explore",
+   [
+    "Domains",
+    "Policies",
+    "Controls",
+    "Procedures"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Industry lenses",
+    "Cross-references",
+    "Exception requests",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "A fictional organisation used for demonstration. Not real policies or legal advice.",
+ "cta2To": "offerings"
+}

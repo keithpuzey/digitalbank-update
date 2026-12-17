@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('')}"></header>
+<section class="ph-band"><div class="ph-wrap"><div class="ph-crumbs"><a th:href="@{/policy}">Home</a> / <b>Request an exception</b></div>
+  <h1>Request an exception</h1><p class="ph-lead">Ask for a time-limited exception to a policy or control. Keep the reference to track the decision.</p></div></section>
+<section class="ph-section ph-tight"><div class="ph-wrap ph-narrow">
+  <div class="ph-box ph-form">
+    <div class="ph-error" th:if="${error != null}" th:text="${error}">Error</div>
+    <form th:action="@{/policy/exception/new}" method="post"><th:block th:replace="~{policyhub/layout :: csrf}"></th:block>
+      <label for="x-name">Your name</label><input id="x-name" name="name" maxlength="100" th:value="${form['name']}" required>
+      <label for="x-policy">Policy</label>
+      <select id="x-policy" name="policy" required><option value="">Select...</option>
+        <option th:each="p : ${policies}" th:value="${p.id}" th:text="${p.code + '  ' + p.title}" th:selected="${selPolicy != null and p.id == selPolicy}"></option></select>
+      <label for="x-control">Control (optional)</label>
+      <select id="x-control" name="control"><option value="">None</option>
+        <option th:each="c : ${controls}" th:value="${c.id}" th:text="${c.code + '  ' + c.title}" th:selected="${selControl != null and c.id == selControl}"></option></select>
+      <label for="x-title">What do you need an exception for?</label><input id="x-title" name="title" maxlength="140" th:value="${form['title']}" required>
+      <label for="x-just">Business justification</label><textarea id="x-just" name="justification" rows="4" maxlength="600" th:text="${form['justification']}" required></textarea>
+      <label for="x-exp">Needed until</label><input id="x-exp" type="date" name="expires" th:min="${minDate}" th:value="${form['expires']}" required>
+      <div class="ph-btn-row"><button class="ph-btn ph-btn-accent" id="x-submit">Submit request</button><a class="ph-btn ph-btn-line" th:href="@{/policy/exception/track}">Track a request</a></div>
+    </form></div>
+</div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

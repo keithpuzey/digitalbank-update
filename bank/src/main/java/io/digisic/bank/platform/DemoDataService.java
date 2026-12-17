@@ -151,6 +151,7 @@ public class DemoDataService {
         MONEY.put("manufacturing", new double[] { 120, 9000 });
         MONEY.put("streaming", new double[] { 5, 15 });
         MONEY.put("realestate", new double[] { 800, 600000 });
+        MONEY.put("policy", new double[] { 0, 0 });
     }
 
     private static final double[] HOUR_CURVE = { .15, .1, .08, .08, .1, .2, .4, .7, 1.0, 1.2, 1.3, 1.3, 1.4, 1.3, 1.2, 1.2, 1.2, 1.3, 1.4, 1.4, 1.2, .9, .6, .3 };

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${title}">DigiPolicy Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" th:href="@{/css/policyhub.css}">
+</head>
+<body>
+<header class="ph-header" th:fragment="header(active)">
+  <div class="ph-wrap ph-header-in">
+    <a class="ph-brand" th:href="@{/policy}" id="ph-logo"><span class="ph-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>DigiPolicy <span class="ph-brand-sub">Hub</span></a>
+    <nav class="ph-nav" aria-label="Main">
+      <a th:href="@{/policy/policies}" th:classappend="${active == 'policies'} ? 'on'" id="nav-policies">Policies</a>
+      <a th:href="@{/policy/controls}" th:classappend="${active == 'controls'} ? 'on'" id="nav-controls">Controls</a>
+      <a th:href="@{/policy/knowledge}" th:classappend="${active == 'knowledge'} ? 'on'" id="nav-knowledge">Knowledge base</a>
+      <a th:href="@{/policy/industries}" th:classappend="${active == 'industries'} ? 'on'" id="nav-industries">Industries</a>
+    </nav>
+    <form class="ph-search" th:action="@{/policy/search}" method="get" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg>
+      <input type="search" name="q" placeholder="Search the hub" aria-label="Search the hub" id="ph-header-search">
+    </form>
+    <a class="ph-btn ph-btn-dark" th:href="@{/policy/exception/new}" id="nav-exception">Request an exception</a>
+  </div>
+</header>
+
+<footer class="ph-footer" th:fragment="footer">
+  <div class="ph-wrap ph-footer-in">
+    <div class="ph-footer-brand"><div class="ph-footer-name">DigiPolicy Hub</div><p>A fictional organisation used for demonstration. These are not real policies or legal advice.</p></div>
+    <div><h4>Explore</h4><a th:href="@{/policy/domains}">Domains</a><a th:href="@{/policy/policies}">Policies</a><a th:href="@{/policy/controls}">Controls</a><a th:href="@{/policy/procedures}">Procedures</a></div>
+    <div><h4>Knowledge</h4><a th:href="@{/policy/knowledge}">Articles</a><a th:href="@{/policy/knowledge(category='Template')}">Templates</a><a th:href="@{/policy/knowledge(category='Case study')}">Case studies</a><a th:href="@{/policy/frameworks}">Frameworks</a></div>
+    <div><h4>Industries</h4><a th:each="l : ${T(java.util.List).of('ENT','FIN','HLT','RET')}" th:href="@{/policy/lens/{c}(c=${l})}" th:text="${l == 'ENT' ? 'Enterprise' : l == 'FIN' ? 'Finance' : l == 'HLT' ? 'Healthcare' : 'Retail'}">Lens</a></div>
+    <div><h4>Help</h4><a th:href="@{/policy/exception/new}">Request an exception</a><a th:href="@{/policy/exception/track}">Track a request</a><a th:href="@{/}">All demo environments</a></div>
+  </div>
+</footer>
+
+<a th:fragment="row(i, showType)" class="ph-row" th:href="@{${i.path}}">
+  <span class="ph-code" th:text="${i.code}">POL-001</span>
+  <span class="ph-row-main"><b th:text="${i.title}">Title</b><small th:if="${i.summary != null and !i.summary.isEmpty()}" th:text="${i.summary}">Summary</small></span>
+  <span class="ph-row-tags">
+    <span class="ph-tag" th:if="${showType}" th:text="${i.typeLabel}">Type</span>
+    <span class="ph-badge" th:if="${i.badge != null and !i.badge.isEmpty()}" th:classappend="${i.badgeClass}" th:text="${i.badge}">Badge</span>
+    <span class="ph-chip" th:each="l : ${i.lenses}" th:classappend="${'lens-' + l.slug}" th:text="${l.name}">Lens</span>
+  </span>
+</a>
+
+<a th:fragment="lensTile(l)" class="ph-lens-tile" th:classappend="${'tile-' + l.slug}" th:href="@{/policy/lens/{c}(c=${l.code})}" th:id="${'lens-' + l.code}">
+  <h3 th:text="${l.name}">Lens</h3><p th:text="${l.description}">Description</p>
+  <span class="ph-lens-go"><span th:text="${l.nodes + ' nodes'}">0 nodes</span> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</a>
+
+<input th:fragment="csrf" type="hidden" th:if="${_csrf != null}" name="_csrf" th:value="${_csrf.token}">
+</body>
+</html>

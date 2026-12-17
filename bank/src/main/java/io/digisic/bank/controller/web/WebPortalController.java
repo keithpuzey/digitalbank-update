@@ -52,6 +52,7 @@ public class WebPortalController {
     /** A demo's public website: what a real business in that industry would show, with a Login button. */
     @GetMapping("/demo/{key}")
     public String site(@PathVariable String key, Principal principal, Model model) {
+        if ("policy".equals(key)) return "redirect:/policy"; // DigiPolicy is an open website: no sign-in page in between
         VerticalDef v = registry.get(key);
         if (v == null) throw new PlatformException("There is no demo called '" + key + "'.", 404);
         Map<String, Object> c = card(v);

@@ -439,6 +439,15 @@ public class AccountController extends CommonController {
 			throw new RestBadRequestException("From and to accounts must be different.");
 		}
 		
+		// Same rules as the web transfer page
+		if (transfer.getAmount() == null || transfer.getAmount().signum() != 1) {
+			throw new RestBadRequestException("The transfer amount must be greater than $0.00.");
+		}
+		if (fromAccount.getCurrentBalance().compareTo(transfer.getAmount()) < 0) {
+			throw new RestBadRequestException("The amount ($" + transfer.getAmount()
+					+ ") requested for transfer is more than the available balance ($" + fromAccount.getCurrentBalance() + ").");
+		}
+		
 		accountService.transfer(fromAccount, toAccount, transaction);
 		
 		return ResponseEntity.ok(accountService.getLastTwoAccountTransactions(fromAccount));

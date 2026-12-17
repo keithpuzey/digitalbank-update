@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('industries')}"></header>
+<section class="ph-band"><div class="ph-wrap"><div class="ph-crumbs"><a th:href="@{/policy}">Home</a> / <b>Industries</b></div>
+  <h1>Industry lenses</h1><p class="ph-lead">Every domain, policy, control, procedure and article is tagged with the industries it applies to. Pick a lens to see only what matters to you.</p></div></section>
+<section class="ph-section"><div class="ph-wrap"><div class="ph-grid ph-grid-lenses"><th:block th:each="l : ${lenses}"><th:block th:replace="~{policyhub/layout :: lensTile(${l})}"></th:block></th:block></div></div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

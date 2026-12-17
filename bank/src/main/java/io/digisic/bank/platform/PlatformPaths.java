@@ -16,6 +16,7 @@ public final class PlatformPaths {
         String key = segment(path, "/v/");
         if (key == null) key = segment(path, "/demo/");
         if (key == null) key = segment(path, "/api/v1/verticals/");
+        if (key == null && (path.equals("/policy") || path.startsWith("/policy/"))) key = "policy";
         if (key != null) return registry.exists(key) ? key : null;
         return VerticalRegistry.FINANCIAL;
     }

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{policyhub/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{policyhub/layout :: header('')}"></header>
+<section class="ph-section"><div class="ph-wrap ph-narrow"><div class="ph-empty"><h1>We could not find that page</h1><p>It may have been moved or retired.</p><a class="ph-btn ph-btn-accent" th:href="@{/policy}">Back to the hub</a></div></div></section>
+<footer th:replace="~{policyhub/layout :: footer}"></footer>
+</body></html>

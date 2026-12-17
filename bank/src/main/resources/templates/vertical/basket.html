@@ -23,7 +23,7 @@
 								<td class="pc-num" th:text="${@vfmt.money(l[v.basket.priceColumn])}"></td>
 								<td><form th:action="@{/v/{k}/basket/update(k=${v.key})}" method="post" class="form-inline">
 									<input type="hidden" name="productId" th:value="${l['id']}">
-									<input type="number" name="qty" th:value="${l['qty']}" min="0" class="form-control form-control-sm" style="width:64px">
+									<select name="qty" class="form-control form-control-sm" style="width:64px"><option th:each="n : ${#numbers.sequence(0, l['qty'] > 10 ? l['qty'] : 10)}" th:value="${n}" th:text="${n}" th:selected="${n == l['qty']}"></option></select>
 									<button class="btn btn-sm btn-outline-secondary ml-1"><i class="fa fa-refresh"></i></button></form></td>
 								<td class="pc-num" th:text="${@vfmt.money(l['line_total'])}"></td>
 							</tr></tbody></table></div></div>

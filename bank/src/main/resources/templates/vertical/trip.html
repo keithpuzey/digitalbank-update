@@ -100,7 +100,7 @@
 							<div class="col-md-4"><label for="lead_passenger">Lead passenger</label>
 								<input class="form-control" id="lead_passenger" name="lead_passenger" maxlength="120" th:value="${values['lead_passenger']}" required></div>
 							<div class="col-md-2"><label for="travelers">Passengers</label>
-								<input class="form-control" type="number" id="travelers" name="travelers" min="1" max="9" th:value="${values['travelers']}" required></div>
+								<select class="form-control" id="travelers" name="travelers"><option th:each="n : ${#numbers.sequence(1, 9)}" th:value="${n}" th:text="${n}" th:selected="${'' + n == '' + (values['travelers'] ?: '1')}"></option></select></div>
 							<div class="col-md-3"><label for="trip">Trip</label>
 								<select class="form-control" id="trip" name="trip">
 									<option th:each="t : ${flight ? T(java.util.List).of('One way','Return') : T(java.util.List).of('Single','Return')}" th:value="${t}" th:text="${t == 'Return'} ? 'Return (2 journeys)' : ${t}" th:selected="${values['trip'] == t}"></option>
@@ -122,15 +122,15 @@
 									<option th:each="o : ${parkingOpts}" th:value="${o.label}" th:text="${o.price.signum() == 0} ? ${o.label} : ${o.label} + ' (' + ${@vfmt.money(o.price)} + ' per day)'" th:selected="${values['parking'] == o.label}"></option>
 								</select></div>
 							<div class="col-md-4"><label for="parking_days">Parking days</label>
-								<input class="form-control" type="number" id="parking_days" name="parking_days" min="0" max="60" th:value="${values['parking_days'] ?: '0'}"></div>
+								<select class="form-control" id="parking_days" name="parking_days"><option th:each="n : ${#numbers.sequence(0, 14)}" th:value="${n}" th:text="${n}" th:selected="${'' + n == '' + (values['parking_days'] ?: '0')}"></option></select></div>
 							<div class="col-md-4 mt-3" th:if="${flight}"><label for="extra_bags" th:text="'Extra checked bags (+' + ${@vfmt.money(bagPrice)} + ' each per journey)'">Bags</label>
-								<input class="form-control" type="number" id="extra_bags" name="extra_bags" min="0" max="6" th:value="${values['extra_bags'] ?: '0'}"></div>
+								<select class="form-control" id="extra_bags" name="extra_bags"><option th:each="n : ${#numbers.sequence(0, 6)}" th:value="${n}" th:text="${n}" th:selected="${'' + n == '' + (values['extra_bags'] ?: '0')}"></option></select></div>
 							<div class="col-md-4 mt-3" th:if="${flight}"><label for="meal">Dietary requirement</label>
 								<select class="form-control" id="meal" name="meal">
 									<option th:each="o : ${T(java.util.List).of('Standard','Vegetarian','Vegan','Halal','Kosher','Gluten free')}" th:value="${o}" th:text="${o}" th:selected="${values['meal'] == o}"></option>
 								</select></div>
 							<div class="col-md-4 mt-3" th:unless="${flight}"><label for="bike_spaces" th:text="'Bicycle spaces (+' + ${@vfmt.money(bagPrice)} + ' each per journey)'">Bikes</label>
-								<input class="form-control" type="number" id="bike_spaces" name="bike_spaces" min="0" max="6" th:value="${values['bike_spaces'] ?: '0'}"></div>
+								<select class="form-control" id="bike_spaces" name="bike_spaces"><option th:each="n : ${#numbers.sequence(0, 6)}" th:value="${n}" th:text="${n}" th:selected="${'' + n == '' + (values['bike_spaces'] ?: '0')}"></option></select></div>
 							<div class="col-md-4 mt-3" th:unless="${flight}"><label for="seat_pref">Seat preference</label>
 								<select class="form-control" id="seat_pref" name="seat_pref">
 									<option th:each="o : ${seatOpts}" th:value="${o.label}" th:text="${o.price.signum() == 0} ? ${o.label} : ${o.label} + ' (+' + ${@vfmt.money(o.price)} + ' per passenger per journey)'" th:selected="${values['seat_pref'] == o.label}"></option>
@@ -198,8 +198,8 @@
 										<option th:each="t : ${T(java.util.List).of('Visa','Mastercard','Amex')}" th:value="${t}" th:text="${t}" th:selected="${pay['cardType'] == t}"></option>
 									</select></div>
 								<div class="col-md-4 mt-3"><label for="cardNumber">Credit Card Number</label><input class="form-control" id="cardNumber" name="cardNumber" placeholder="Credit Card Number" inputmode="numeric" required></div>
-								<div class="col-md-2 mt-3"><label for="expMonth">Month</label><input class="form-control" id="expMonth" name="expMonth" type="number" min="1" max="12" th:value="${pay['expMonth']}" required></div>
-								<div class="col-md-2 mt-3"><label for="expYear">Year</label><input class="form-control" id="expYear" name="expYear" type="number" th:value="${pay['expYear']}" required></div>
+								<div class="col-md-2 mt-3"><label for="expMonth">Month</label><select required class="form-control" id="expMonth" name="expMonth"><option th:each="n : ${#numbers.sequence(1, 12)}" th:value="${n}" th:text="${n}" th:selected="${'' + n == '' + (pay['expMonth'] ?: '1')}"></option></select></div>
+								<div class="col-md-2 mt-3"><label for="expYear">Year</label><select required class="form-control" id="expYear" name="expYear"><option th:each="n : ${#numbers.sequence(T(java.time.Year).now().getValue(), T(java.time.Year).now().getValue() + 10)}" th:value="${n}" th:text="${n}" th:selected="${'' + n == '' + (pay['expYear'] ?: ('' + (T(java.time.Year).now().getValue() + 2)))}"></option></select></div>
 								<div class="col-md-4 mt-3"><label for="nameOnCard">Name on Card</label><input class="form-control" id="nameOnCard" name="nameOnCard" placeholder="John Smith" th:value="${pay['nameOnCard']}" required></div>
 							</div>
 							<div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="remember" name="remember" th:checked="${pay['remember'] != null}"><label class="form-check-label" for="remember">Remember me</label></div>

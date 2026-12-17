@@ -20,7 +20,7 @@
 <div class="pt-alert ok" style="margin:14px auto;max-width:1100px" th:if="${param.registered}"><i class="fa fa-check-circle"></i> Your account has been created. Choose a demo below and sign in.</div>
 <header class="pt-hero"><div class="in">
 	<h1>One platform. <span th:text="${total}">13</span> industry demo environments.</h1>
-	<p>Explore realistic, database-backed demo applications for banking, retail, travel, groceries, healthcare, insurance, telecom, logistics, government, utilities, manufacturing, streaming and real estate. Each one has a web UI and a REST API, and every demo has its own direct link you can share.</p>
+	<p>Explore realistic, database-backed demo applications for banking, retail, travel, groceries, healthcare, insurance, telecom, logistics, government, utilities, manufacturing, streaming, real estate and a policy and control hub. Each one has a web UI and a REST API, and every demo has its own direct link you can share.</p>
 	<div class="actions">
 		<a class="pt-btn primary" th:href="@{/#demos}"><i class="fa fa-th-large"></i> Browse the demos</a>
 		<a class="pt-btn ghost" th:if="${!signedIn}" th:href="@{/signup(demo='all')}"><i class="fa fa-user-plus"></i> Create an account</a>

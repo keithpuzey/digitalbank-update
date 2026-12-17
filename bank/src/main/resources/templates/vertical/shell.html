@@ -126,8 +126,22 @@
     <th:block th:switch="${f.type.name()}">
         <textarea th:case="'TEXTAREA'" class="form-control" rows="3" th:id="${'f-' + f.column}" th:name="${f.column}" th:maxlength="${f.maxLen}"
                   th:text="${values[f.column]}" th:required="${f.required}"></textarea>
-        <input th:case="'INT'" type="number" step="1" class="form-control" th:id="${'f-' + f.column}" th:name="${f.column}"
-               th:value="${values[f.column] != null ? values[f.column] : f.def}" th:min="${f.min}" th:max="${f.max}" th:required="${f.required}">
+        <th:block th:case="'INT'">
+            <!-- small ranges become a drop-down, larger ones get a number box with - / + buttons -->
+            <select th:if="${f.min != null and f.max != null and f.max - f.min <= 24}" class="form-control" th:id="${'f-' + f.column}" th:name="${f.column}" th:required="${f.required}">
+                <option value="" th:if="${values[f.column] == null and f.def == null}">Select...</option>
+                <option th:each="n : ${#numbers.sequence(f.min, f.max)}" th:value="${n}" th:text="${n}"
+                        th:selected="${'' + n == '' + (values[f.column] != null ? values[f.column] : f.def)}"></option>
+            </select>
+            <div th:unless="${f.min != null and f.max != null and f.max - f.min <= 24}" class="input-group vt-stepper">
+                <div class="input-group-prepend"><button type="button" class="btn btn-outline-secondary" tabindex="-1" aria-label="Decrease"
+                        th:attr="data-n=${f.max != null and f.min != null and f.max - f.min >= 1000 ? -10 : -1}" onclick="var i=this.closest('.input-group').querySelector('input');i.stepUp(parseInt(this.dataset.n));"><i class="fa fa-minus"></i></button></div>
+                <input type="number" step="1" class="form-control" th:id="${'f-' + f.column}" th:name="${f.column}"
+                       th:value="${values[f.column] != null ? values[f.column] : f.def}" th:min="${f.min}" th:max="${f.max}" th:required="${f.required}">
+                <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" tabindex="-1" aria-label="Increase"
+                        th:attr="data-n=${f.max != null and f.min != null and f.max - f.min >= 1000 ? 10 : 1}" onclick="var i=this.closest('.input-group').querySelector('input');i.stepUp(parseInt(this.dataset.n));"><i class="fa fa-plus"></i></button></div>
+            </div>
+        </th:block>
         <input th:case="'DECIMAL'" type="number" step="any" class="form-control" th:id="${'f-' + f.column}" th:name="${f.column}"
                th:value="${values[f.column] != null ? values[f.column] : f.def}" th:required="${f.required}">
         <input th:case="'MONEY'" type="number" step="0.01" min="0" class="form-control" th:id="${'f-' + f.column}" th:name="${f.column}"

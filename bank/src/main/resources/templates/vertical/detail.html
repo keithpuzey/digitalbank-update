@@ -26,7 +26,7 @@
 							<i class="fa" th:classappend="${c.icon}"></i> <span th:text="${c.label}"></span></a>
 						<form th:if="${basketable}" th:action="@{/v/{k}/basket/add(k=${v.key})}" method="post" class="form-inline">
 							<input type="hidden" name="productId" th:value="${rec['id']}">
-							<input type="number" name="qty" value="1" min="1" class="form-control form-control-sm mr-1" style="width:64px">
+							<select name="qty" class="form-control form-control-sm mr-1" style="width:64px"><option th:each="n : ${#numbers.sequence(1, 10)}" th:value="${n}" th:text="${n}"></option></select>
 							<button class="btn btn-sm btn-vt" id="add-to-basket"><i class="fa fa-cart-plus"></i> Add to basket</button>
 						</form>
 						<a class="btn btn-sm btn-outline-secondary" th:if="${canEdit}" id="edit-btn" th:href="@{/v/{k}/{en}/{id}/edit(k=${v.key}, en=${e.key}, id=${rec['id']})}"><i class="fa fa-pencil"></i> Edit</a>

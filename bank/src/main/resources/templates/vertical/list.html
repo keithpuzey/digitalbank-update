@@ -53,7 +53,7 @@
 							<form th:if="${basketable}" th:action="@{/v/{k}/basket/add(k=${v.key})}" method="post">
 								<input type="hidden" name="productId" th:value="${row['id']}">
 								<input type="hidden" name="back" th:value="@{/v/{k}/{en}(k=${v.key}, en=${e.key})}">
-								<input type="number" name="qty" value="1" min="1" class="form-control form-control-sm">
+								<select name="qty" class="form-control form-control-sm"><option th:each="n : ${#numbers.sequence(1, 10)}" th:value="${n}" th:text="${n}"></option></select>
 								<button class="btn btn-sm btn-vt" th:id="|add-${row['id']}|"><i class="fa fa-cart-plus"></i> Add</button>
 							</form>
 						</div>
