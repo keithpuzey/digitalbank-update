@@ -33,6 +33,7 @@
 				<input id="password" name="password" type="password" autocomplete="current-password" required>
 				<button type="submit" id="login-btn" class="pt-btn primary block"><i class="fa fa-sign-in"></i> Sign in</button>
 			</form>
+			<p class="center" style="margin:10px 0 0"><a id="oauth2-login" class="pt-btn block" th:href="@{/login-options/oauth2/start(vertical=${v.key},role=${role != null ? role.key : ''})}"><i class="fa fa-shield"></i> Sign in with OAuth 2</a></p>
 			<p class="muted center"><a id="login-options-link" th:if="${role == null}" th:href="@{/login-options(vertical=${v.key})}">More sign-in options</a><a id="login-options-link" th:if="${role != null}" th:href="@{/login-options(vertical=${v.key},role=${role != null ? role.key : ''})}">More sign-in options</a></p>
 			<p class="muted center">New here? <a th:href="@{/signup(demo=${v.key})}">Create an account</a></p>
 		</div>

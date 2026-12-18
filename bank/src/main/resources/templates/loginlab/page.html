@@ -54,6 +54,7 @@ td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left}
 
 	<h2>Sign-in pages</h2>
 	<div class="grid">
+		<div class="opt"><span class="tag new">New</span><h3>OAuth 2 (built-in server)</h3><p>Authorization Code with PKCE, state and nonce. Digital Bank issues the code and the tokens itself.</p><a class="go" id="opt-oauth2" th:href="@{/login-options/oauth2}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Dynamic field names</h3><p>The user name and password fields get new names, and the form carries a one-time id, every time the page is shown.</p><a class="go" id="opt-dynamic" th:href="@{/login-options/dynamic}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Two-page sign-in</h3><p>User name on the first page. A one-time flow id carries you to a second page for the password.</p><a class="go" id="opt-steps" th:href="@{/login-options/steps}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Delayed sign-in</h3><p>The sign-in pauses for a random 2 to 7 seconds before it answers.</p><a class="go" id="opt-delayed" th:href="@{/login-options/delayed}">Open &rarr;</a></div>
@@ -188,6 +189,75 @@ td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left}
 		<button type="submit" id="submit" class="full">Sign in</button>
 	</form>
 </div>
+
+<!-- ============================= oauth2 ============================= -->
+<div class="wrap" th:if="${mode == 'oauth2'}">
+	<div class="card">
+		<h1 th:text="${title}">Title</h1>
+		<p class="sub" th:text="${sub}">Sub</p>
+		<div class="err" id="login-error" th:if="${error}">The OAuth 2 sign-in did not complete. Please try again.</div>
+		<p>You are sent to the Digital Bank identity page (<code>/idp/authorize</code>), sign in there with any Digital Bank account, allow access, and come back with a one-time code that is swapped for an ID token and an access token.</p>
+		<p>
+			<a class="btn" id="oauth2-server" th:href="@{/login-options/oauth2/start}">Sign in (server-side code exchange)</a>
+		</p>
+		<p>
+			<a class="btn" id="oauth2-spa" th:href="@{/login-options/oauth2/spa-start}">Sign in (browser client)</a>
+		</p>
+		<p class="note"><strong>Server-side:</strong> the bank keeps the PKCE verifier and swaps the code itself, so a HAR shows <code>state</code> and <code>code</code> in the redirects.<br>
+		<strong>Browser client:</strong> JavaScript creates <code>state</code>, <code>nonce</code> and the PKCE <code>code_verifier</code>/<code>code_challenge</code> and calls <code>POST /idp/token</code>, so the HAR also shows the token response (<code>id_token</code>, <code>access_token</code>, <code>refresh_token</code>) and the verifier.</p>
+		<h2>Endpoints</h2>
+		<table>
+			<tr><td>Client id</td><td><code th:text="${clientId}">id</code> (public client, no secret)</td></tr>
+			<tr><td>Discovery</td><td><code th:text="${issuer} + '/.well-known/openid-configuration'">url</code></td></tr>
+			<tr><td>Authorize</td><td><code th:text="${issuer} + '/authorize'">url</code></td></tr>
+			<tr><td>Token</td><td><code th:text="${issuer} + '/token'">url</code></td></tr>
+			<tr><td>User info</td><td><code th:text="${issuer} + '/userinfo'">url</code></td></tr>
+			<tr><td>Keys</td><td><code th:text="${issuer} + '/jwks'">url</code></td></tr>
+		</table>
+	</div>
+</div>
+
+<!-- ============================= oauth2 browser client ============================= -->
+<div class="wrap narrow" th:if="${mode == 'oauth2spastart'}">
+	<div class="card"><h1 th:text="${title}">Title</h1><p class="sub" id="oauth2-status">Starting the sign-in...</p>
+	<noscript><p class="err">JavaScript is needed for the browser client.</p></noscript></div>
+</div>
+<script th:if="${mode == 'oauth2spastart'}" th:inline="javascript">
+(function(){
+	var issuer=/*[[${issuer}]]*/'', clientId=/*[[${clientId}]]*/'', redirect=/*[[${redirectUri}]]*/'';
+	function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return b64(a)}
+	function b64(a){var s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+	var verifier=rnd(48), state=rnd(16), nonce=rnd(16);
+	crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)).then(function(h){
+		sessionStorage.setItem('oauth2.verifier',verifier);sessionStorage.setItem('oauth2.state',state);sessionStorage.setItem('oauth2.nonce',nonce);
+		location.href=issuer+'/authorize?response_type=code&client_id='+encodeURIComponent(clientId)+'&redirect_uri='+encodeURIComponent(redirect)
+			+'&scope='+encodeURIComponent('openid profile email')+'&state='+state+'&nonce='+nonce+'&code_challenge='+b64(new Uint8Array(h))+'&code_challenge_method=S256';
+	});
+})();
+</script>
+
+<div class="wrap narrow" th:if="${mode == 'oauth2spa'}">
+	<div class="card"><h1 th:text="${title}">Title</h1><p class="sub" id="oauth2-status">Exchanging the authorization code for tokens...</p>
+	<form id="oauth2-session" th:action="@{/login-options/oauth2/session}" method="post"><input type="hidden" name="id_token" id="f-id"><input type="hidden" name="nonce" id="f-nonce"></form></div>
+</div>
+<script th:if="${mode == 'oauth2spa'}" th:inline="javascript">
+(function(){
+	var issuer=/*[[${issuer}]]*/'', clientId=/*[[${clientId}]]*/'', redirect=/*[[${redirectUri}]]*/'', loginUrl=/*[[@{/login-options/oauth2?error}]]*/'';
+	var q=new URLSearchParams(location.search), st=document.getElementById('oauth2-status');
+	function fail(m){st.textContent=m;setTimeout(function(){location.href=loginUrl},1500)}
+	var state=sessionStorage.getItem('oauth2.state'), verifier=sessionStorage.getItem('oauth2.verifier'), nonce=sessionStorage.getItem('oauth2.nonce');
+	if(q.get('error')||!q.get('code')||!state||q.get('state')!==state){fail('The sign-in was cancelled or the state did not match.');return}
+	var body=new URLSearchParams({grant_type:'authorization_code',code:q.get('code'),client_id:clientId,redirect_uri:redirect,code_verifier:verifier});
+	fetch(issuer+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(function(r){return r.json()}).then(function(t){
+		if(!t.id_token){fail('Token request failed: '+(t.error_description||t.error));return}
+		sessionStorage.removeItem('oauth2.state');sessionStorage.removeItem('oauth2.verifier');sessionStorage.removeItem('oauth2.nonce');
+		var pl=JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+		if(pl.nonce!==nonce){fail('The nonce did not match.');return}
+		document.getElementById('f-id').value=t.id_token;document.getElementById('f-nonce').value=nonce;
+		document.getElementById('oauth2-session').submit();
+	}).catch(function(){fail('Could not reach the token endpoint.')});
+})();
+</script>
 
 <!-- ============================= basic ============================= -->
 <div class="wrap" th:if="${mode == 'basic'}">

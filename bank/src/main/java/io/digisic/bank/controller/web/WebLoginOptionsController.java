@@ -437,6 +437,96 @@ public class WebLoginOptionsController {
         return sb.append(']').toString();
     }
 
+
+    // ------------------------------------------------------------------ OAuth 2 (built-in authorization server)
+
+    @Autowired private io.digisic.bank.idp.IdpService idp;
+    @Autowired private io.digisic.bank.service.UserSecurityService userSecurity;
+
+    @GetMapping("/oauth2")
+    public String oauth2(Model model, HttpServletRequest req) {
+        model.addAttribute("issuer", io.digisic.bank.idp.IdpController.issuer(req));
+        model.addAttribute("clientId", io.digisic.bank.idp.IdpService.CLIENT_ID);
+        return page(model, "oauth2", "Sign in with OAuth 2", "Authorization Code with PKCE, state and nonce, issued by Digital Bank's own authorization server.", null);
+    }
+
+    private String redirectUri(HttpServletRequest req, String leaf) {
+        String issuer = io.digisic.bank.idp.IdpController.issuer(req);
+        return issuer.substring(0, issuer.length() - "/idp".length()) + "/login-options/oauth2/" + leaf;
+    }
+
+    private static String enc(String s) { return java.net.URLEncoder.encode(s, StandardCharsets.UTF_8); }
+
+    /** Server-side client: the bank builds the request, keeps the PKCE verifier and swaps the code for tokens itself. */
+    @GetMapping("/oauth2/start")
+    public void oauth2Start(HttpServletRequest req, HttpServletResponse res) throws Exception {
+        HttpSession s = req.getSession();
+        String state = io.digisic.bank.idp.IdpService.random(16), nonce = io.digisic.bank.idp.IdpService.random(16);
+        String verifier = io.digisic.bank.idp.IdpService.random(48);
+        s.setAttribute("oauth2.state", state); s.setAttribute("oauth2.nonce", nonce); s.setAttribute("oauth2.verifier", verifier);
+        res.sendRedirect(io.digisic.bank.idp.IdpController.issuer(req) + "/authorize?response_type=code&client_id=" + io.digisic.bank.idp.IdpService.CLIENT_ID
+                + "&redirect_uri=" + enc(redirectUri(req, "callback")) + "&scope=" + enc("openid profile email")
+                + "&state=" + state + "&nonce=" + nonce + "&code_challenge=" + io.digisic.bank.idp.IdpService.challengeOf(verifier) + "&code_challenge_method=S256");
+    }
+
+    @GetMapping("/oauth2/callback")
+    public void oauth2Callback(@RequestParam Map<String, String> p, HttpServletRequest req, HttpServletResponse res) throws Exception {
+        HttpSession s = req.getSession();
+        String state = (String) s.getAttribute("oauth2.state"), nonce = (String) s.getAttribute("oauth2.nonce"), verifier = (String) s.getAttribute("oauth2.verifier");
+        s.removeAttribute("oauth2.state"); s.removeAttribute("oauth2.nonce"); s.removeAttribute("oauth2.verifier");
+        if (p.get("error") != null || state == null || !state.equals(p.get("state")) || p.get("code") == null) { redirect(req, res, "/login-options/oauth2?error"); return; }
+        try {
+            Map<String, String> form = new HashMap<>();
+            form.put("grant_type", "authorization_code"); form.put("code", p.get("code")); form.put("client_id", io.digisic.bank.idp.IdpService.CLIENT_ID);
+            form.put("redirect_uri", redirectUri(req, "callback")); form.put("code_verifier", verifier);
+            String issuer = io.digisic.bank.idp.IdpController.issuer(req);
+            Map<String, Object> tokens = idp.token(form, issuer);
+            if (!finishOauth2((String) tokens.get("id_token"), nonce, issuer, req, res)) redirect(req, res, "/login-options/oauth2?error");
+        } catch (RuntimeException e) {
+            auditService.record("oauth2", AuditService.LOGIN_FAILURE, null, "OAuth 2: " + e.getMessage(), false);
+            redirect(req, res, "/login-options/oauth2?error");
+        }
+    }
+
+    /** Checks the ID token and signs the person in to the matching Digital Bank account. */
+    private boolean finishOauth2(String idToken, String nonce, String issuer, HttpServletRequest req, HttpServletResponse res) throws Exception {
+        var claims = idp.verify(idToken, issuer);
+        if (!io.digisic.bank.idp.IdpService.CLIENT_ID.equals(String.valueOf(claims.getAudience().iterator().next()))) return false;
+        if (nonce != null && !nonce.equals(claims.get("nonce"))) return false;
+        var user = userSecurity.loadUserByUsername(claims.getSubject());
+        if (!user.isEnabled() || !user.isAccountNonLocked()) return false;
+        Authentication a = UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities());
+        auditService.record(claims.getSubject(), AuditService.LOGIN_SUCCESS, null, "OAuth 2 (built-in server)", true);
+        signInAndGo(a, req, res);
+        return true;
+    }
+
+    /** Browser client: JavaScript makes the PKCE pair and state, and exchanges the code, so every step shows up in a HAR. */
+    @GetMapping("/oauth2/spa-start")
+    public String oauth2SpaStart(Model model, HttpServletRequest req) {
+        model.addAttribute("issuer", io.digisic.bank.idp.IdpController.issuer(req));
+        model.addAttribute("clientId", io.digisic.bank.idp.IdpService.CLIENT_ID);
+        model.addAttribute("redirectUri", redirectUri(req, "spa"));
+        return page(model, "oauth2spastart", "Sign in with OAuth 2 (browser client)", "Starting the sign-in...", null);
+    }
+
+    @GetMapping("/oauth2/spa")
+    public String oauth2Spa(Model model, HttpServletRequest req) {
+        model.addAttribute("issuer", io.digisic.bank.idp.IdpController.issuer(req));
+        model.addAttribute("clientId", io.digisic.bank.idp.IdpService.CLIENT_ID);
+        model.addAttribute("redirectUri", redirectUri(req, "spa"));
+        return page(model, "oauth2spa", "Completing sign-in", "Exchanging the authorization code for tokens...", null);
+    }
+
+    @PostMapping("/oauth2/session")
+    public void oauth2Session(@RequestParam("id_token") String idToken, @RequestParam(value = "nonce", required = false) String nonce,
+                              HttpServletRequest req, HttpServletResponse res) throws Exception {
+        try {
+            if (finishOauth2(idToken, nonce, io.digisic.bank.idp.IdpController.issuer(req), req, res)) return;
+        } catch (RuntimeException e) { /* falls through */ }
+        redirect(req, res, "/login-options/oauth2?error");
+    }
+
     // ------------------------------------------------------------------ image code drawing (no fonts needed)
 
     static final class Captcha {

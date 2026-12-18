@@ -151,7 +151,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
                 .requestMatchers(PUBLIC).permitAll()
                 .requestMatchers("/v/*/login").permitAll()
                 .requestMatchers("/login", "/oauth2/**", "/login/oauth2/**").permitAll()
-                .requestMatchers("/login-options", "/login-options/**").permitAll()
+                .requestMatchers("/login-options", "/login-options/**", "/idp", "/idp/**").permitAll()
                 .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )

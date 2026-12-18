@@ -286,6 +286,7 @@ Correlation mode is on by default. Every form carries a hidden `_csrf` field and
 
 | Option | URL | What a script has to handle |
 |---|---|---|
+| OAuth 2 (built-in server) | `/login-options/oauth2` | Authorization Code with PKCE: one-time `state`, `nonce`, `code_challenge`, a single-use `code`, then `code_verifier` and tokens (see below) |
 | Dynamic field names | `/login-options/dynamic` | New user name and password field names and a one-time `form_id` on every page view |
 | Two-page sign-in | `/login-options/steps` | User name page, then a password page reached through a one-time `flow` id |
 | Delayed sign-in | `/login-options/delayed` | A random 2 to 7 second pause before the answer |
@@ -295,6 +296,25 @@ Correlation mode is on by default. Every form carries a hidden `_csrf` field and
 | Form in a new window | `/login-options/popup` | The form opens in a pop-up window |
 | HTTP Basic | `/login-options/basic` | `/login-options/basic/secure` (web page) and `/login-options/basic/api` (JSON) answer 401 with `WWW-Authenticate: Basic` until a valid `Authorization` header is sent |
 
-Each demo vertical's own sign-in page has a "More sign-in options" link that opens the same options with `?vertical=<key>` (for example `/login-options?vertical=travel`). Every option then lands the person in that demo instead of the bank home page. The options page opened without `vertical` (from the Digital Bank sign-in) lands on the bank home page as before. The Keycloak SSO button stays on the Digital Bank sign-in page only.
+Each demo vertical's own sign-in page has a "More sign-in options" link that opens the same options with `?vertical=<key>` (for example `/login-options?vertical=travel`). Every option then lands the person in that demo instead of the bank home page. The options page opened without `vertical` (from the Digital Bank sign-in) lands on the bank home page as before. The Keycloak SSO button stays on the Digital Bank sign-in page only; the OAuth 2 button is on every sign-in page.
+
+### OAuth 2 sign-in (built-in authorization server)
+
+Digital Bank includes its own OAuth 2.0 / OpenID Connect authorization server, so the OAuth 2 sign-in needs no Keycloak and no setup. It is offered as a "Sign in with OAuth 2" button on the Digital Bank sign-in page and on every demo vertical's sign-in page (a vertical's button lands the person back in that demo).
+
+**Flow (Authorization Code with PKCE, public client `digitalbank-oauth`):**
+1. The client sends the browser to `/idp/authorize` with `response_type=code`, `client_id`, `redirect_uri`, `scope`, a random `state` and `nonce`, and a `code_challenge` (S256).
+2. The person signs in on the Digital Bank identity page with any Digital Bank account and approves the consent screen.
+3. The browser returns to the redirect URI with a single-use `code` (valid 2 minutes) and the same `state`.
+4. The code is exchanged at `POST /idp/token` with `grant_type=authorization_code`, `code`, `client_id`, `redirect_uri` and the `code_verifier`. The server checks the verifier against the challenge and returns `access_token`, `id_token`, `refresh_token`, `expires_in` and `scope`. Tokens are RS256 JWTs; a refresh token is used once and replaced (`grant_type=refresh_token`).
+5. The client checks `state` and the ID token `nonce`, and the person is signed in.
+
+Two clients are built in, chosen on `/login-options/oauth2`:
+- **Server-side** (`/login-options/oauth2/start`): the bank keeps the verifier and swaps the code itself. A HAR shows `state` and `code` in the redirects.
+- **Browser client** (`/login-options/oauth2/spa-start`): JavaScript creates `state`, `nonce` and the PKCE pair, and calls `/idp/token` itself, so a HAR also contains the verifier and the token response. This is the better source for BlazeMeter AI correlation demos.
+
+**Endpoints** (relative to `/bank/idp`): `/.well-known/openid-configuration`, `/authorize`, `/token`, `/userinfo` (Bearer access token), `/jwks`, and `/debug`, a redirect target that displays the returned `code` and `state` for trying the flow with curl or Postman. Allowed redirect URIs are the built-in callback pages and `/idp/debug`; add more with `io.digisic.idp.redirect-uris` (comma separated; environment `IO_DIGISIC_IDP_REDIRECT_URIS`).
+
+Signing keys are generated when the application starts, so issued tokens, codes and refresh tokens stop working after a restart. The Keycloak SSO button is separate and unchanged.
 
 Already available: the simple form sign-in, form tokens (Correlation mode), bearer tokens from `POST /api/v1/auth`, and session cookie replay. TOTP and other multi-factor sign-in are not included.
