@@ -60,6 +60,11 @@ td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left}
 		<div class="opt"><span class="tag new">New</span><h3>Delayed sign-in</h3><p>The sign-in pauses for a random 2 to 7 seconds before it answers.</p><a class="go" id="opt-delayed" th:href="@{/login-options/delayed}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Security question</h3><p>After the password you answer a randomly chosen security question.</p><a class="go" id="opt-questions" th:href="@{/login-options/questions}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Image code</h3><p>Type the five digits shown in a distorted picture.</p><a class="go" id="opt-captcha" th:href="@{/login-options/captcha}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Math question</h3><p>Answer a sum such as 7 + 5. A new question is made on every page view.</p><a class="go" id="opt-math" th:href="@{/login-options/math}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>I'm not a robot</h3><p>Tick a box; a script fetches a signed token into a hidden field.</p><a class="go" id="opt-robot" th:href="@{/login-options/robot}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Slider puzzle</h3><p>Drag the piece into the gap. The page checks the position and returns a signed token.</p><a class="go" id="opt-slider" th:href="@{/login-options/slider}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Tile puzzle</h3><p>Select every tile that shows the named shape.</p><a class="go" id="opt-tiles" th:href="@{/login-options/tiles}">Open &rarr;</a></div>
+		<div class="opt"><span class="tag new">New</span><h3>Honeypot and timing</h3><p>A hidden field that must stay empty, and a minimum time on the page before submit.</p><a class="go" id="opt-honeypot" th:href="@{/login-options/honeypot}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Form in an iframe</h3><p>The sign-in form is shown inside an iframe on the page.</p><a class="go" id="opt-iframe" th:href="@{/login-options/iframe}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>Form in a new window</h3><p>The sign-in form opens in a pop-up window, and the main page continues when it closes.</p><a class="go" id="opt-popup" th:href="@{/login-options/popup}">Open &rarr;</a></div>
 		<div class="opt"><span class="tag new">New</span><h3>HTTP Basic</h3><p>A 401 challenge asking for credentials, for a web page and a JSON endpoint.</p><a class="go" id="opt-basic" th:href="@{/login-options/basic}">Open &rarr;</a></div>
@@ -96,7 +101,7 @@ td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left}
 	<div class="card">
 		<h1 th:text="${title}">Title</h1>
 		<p class="sub" th:text="${sub}">Sub</p>
-		<div class="err" id="login-error" th:if="${error}">Sign-in failed. Please try again.</div>
+		<div class="err" id="login-error" th:if="${error}" th:text="${errorMsg != null ? errorMsg : 'Sign-in failed. Please try again.'}">Sign-in failed. Please try again.</div>
 
 		<form th:if="${mode == 'dynamic'}" th:action="@{/login-options/dynamic}" method="post" id="dynamic-form">
 			<input type="hidden" name="form_id" th:value="${formId}">
@@ -155,8 +160,130 @@ td,th{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left}
 			<input type="text" id="captcha" name="captcha" inputmode="numeric" maxlength="5" autocomplete="off" required>
 			<button type="submit" id="submit" class="full">Sign in</button>
 		</form>
+
+		<form th:if="${mode == 'math'}" th:action="@{/login-options/math}" method="post">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<input type="hidden" name="cid" th:value="${cid}">
+			<label for="answer" id="math-question" th:text="${question}">What is 7 + 5?</label>
+			<input type="text" id="answer" name="answer" inputmode="numeric" autocomplete="off" required>
+			<button type="submit" id="submit" class="full">Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'robot'}" th:action="@{/login-options/robot}" method="post" id="robot-form">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<div class="who" style="margin-top:16px;display:flex;align-items:center;gap:12px">
+				<input type="checkbox" id="robot-check" style="width:24px;height:24px" aria-label="I'm not a robot">
+				<label for="robot-check" style="margin:0">I'm not a robot</label>
+				<span id="robot-status" class="note" style="margin:0 0 0 auto"></span>
+			</div>
+			<input type="hidden" name="robot_token" id="robot_token" value="">
+			<button type="submit" id="submit" class="full" disabled>Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'slider'}" th:action="@{/login-options/slider}" method="post" id="slider-form">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<label>Drag the piece into the gap</label>
+			<div id="slider-track" th:attr="data-target=${target}" style="position:relative;height:44px;background:#eef2f8;border-radius:10px;touch-action:none;user-select:none">
+				<div id="slider-gap" th:style="'position:absolute;top:6px;height:32px;width:32px;border:2px dashed #1463ff;border-radius:8px;left:calc(' + ${target} + '% - 16px)'"></div>
+				<div id="slider-piece" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Puzzle piece" style="position:absolute;top:6px;height:32px;width:32px;background:#1463ff;border-radius:8px;left:calc(0% - 16px);cursor:grab;touch-action:none"></div>
+			</div>
+			<p class="note" id="slider-status">Use the mouse, your finger, or the arrow keys.</p>
+			<input type="hidden" name="slider_token" id="slider_token" value="">
+			<button type="submit" id="submit" class="full" disabled>Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'tiles'}" th:action="@{/login-options/tiles}" method="post" id="tiles-form">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<input type="hidden" name="cid" th:value="${cid}">
+			<label>Select every <strong id="tiles-target" th:text="${target}">circle</strong></label>
+			<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+				<label th:each="sh,st : ${shapes}" style="margin:0;cursor:pointer">
+					<input type="checkbox" name="tile" th:value="${st.index}" th:id="'tile-' + ${st.index}" th:attr="data-shape=${sh}" style="position:absolute;opacity:0">
+					<svg viewBox="0 0 60 60" width="100%" style="background:#f1f5fb;border:2px solid transparent;border-radius:10px;display:block" class="tile-svg">
+						<circle th:if="${sh == 'circle'}" cx="30" cy="30" r="18" th:fill="${colours[st.index]}"/>
+						<rect th:if="${sh == 'square'}" x="12" y="12" width="36" height="36" th:fill="${colours[st.index]}"/>
+						<polygon th:if="${sh == 'triangle'}" points="30,10 50,48 10,48" th:fill="${colours[st.index]}"/>
+						<polygon th:if="${sh == 'star'}" points="30,8 36,24 53,24 39,34 44,51 30,41 16,51 21,34 7,24 24,24" th:fill="${colours[st.index]}"/>
+					</svg>
+				</label>
+			</div>
+			<button type="submit" id="submit" class="full">Sign in</button>
+		</form>
+
+		<form th:if="${mode == 'honeypot'}" th:action="@{/login-options/honeypot}" method="post" id="honeypot-form">
+			<label for="username">User name</label>
+			<input type="text" id="username" name="username" autocomplete="username" required>
+			<label for="password">Password</label>
+			<input type="password" id="password" name="password" autocomplete="current-password" required>
+			<div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+				<label for="website">Leave this field empty</label>
+				<input type="text" id="website" name="website" tabindex="-1" autocomplete="off" value="">
+			</div>
+			<input type="hidden" name="ts" th:value="${ts}">
+			<button type="submit" id="submit" class="full">Sign in</button>
+			<p class="note">Submitting within 3 seconds of the page being shown is refused.</p>
+		</form>
 	</div>
 </div>
+
+<script th:if="${mode == 'robot'}" th:inline="javascript">
+(function(){
+	var started=Date.now(), moves=0, url=/*[[@{/login-options/robot/token}]]*/'';
+	['mousemove','touchstart','keydown','pointerdown'].forEach(function(e){document.addEventListener(e,function(){moves++},{passive:true})});
+	var box=document.getElementById('robot-check'), st=document.getElementById('robot-status');
+	box.addEventListener('change',function(){
+		if(!box.checked){document.getElementById('robot_token').value='';document.getElementById('submit').disabled=true;st.textContent='';return}
+		st.textContent='Checking...';
+		fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'elapsed='+(Date.now()-started)+'&moves='+moves})
+		.then(function(r){return r.json()}).then(function(j){
+			if(j.token){document.getElementById('robot_token').value=j.token;document.getElementById('submit').disabled=false;st.textContent='Verified'}
+			else{box.checked=false;st.textContent=j.error||'Try again'}
+		}).catch(function(){box.checked=false;st.textContent='Try again'});
+	});
+})();
+</script>
+<script th:if="${mode == 'slider'}" th:inline="javascript">
+(function(){
+	var track=document.getElementById('slider-track'), piece=document.getElementById('slider-piece'), st=document.getElementById('slider-status');
+	var url=/*[[@{/login-options/slider/verify}]]*/'', pos=0, drag=false, done=false;
+	function set(p){pos=Math.max(0,Math.min(100,p));piece.style.left='calc('+pos+'% - 16px)';piece.setAttribute('aria-valuenow',Math.round(pos))}
+	function fromEvent(e){var r=track.getBoundingClientRect();return (e.clientX-r.left)/r.width*100}
+	function verify(){
+		if(done)return;
+		fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'pos='+pos.toFixed(2)})
+		.then(function(r){return r.json()}).then(function(j){
+			if(j.ok){done=true;document.getElementById('slider_token').value=j.token;document.getElementById('submit').disabled=false;st.textContent='Puzzle solved';piece.style.background='#12b5a6'}
+			else{st.textContent='Not quite. Try again.';set(0)}
+		});
+	}
+	piece.addEventListener('pointerdown',function(e){if(done)return;drag=true;piece.setPointerCapture(e.pointerId);e.preventDefault()});
+	piece.addEventListener('pointermove',function(e){if(drag)set(fromEvent(e))});
+	piece.addEventListener('pointerup',function(){if(drag){drag=false;verify()}});
+	piece.addEventListener('keydown',function(e){
+		if(done)return;
+		if(e.key==='ArrowRight'){set(pos+1);e.preventDefault()}
+		else if(e.key==='ArrowLeft'){set(pos-1);e.preventDefault()}
+		else if(e.key==='Enter'||e.key===' '){verify();e.preventDefault()}
+	});
+})();
+</script>
+<script th:if="${mode == 'tiles'}">
+document.querySelectorAll('#tiles-form input[name=tile]').forEach(function(c){
+	c.addEventListener('change',function(){c.parentNode.querySelector('svg').style.borderColor=c.checked?'#1463ff':'transparent'});
+});
+</script>
 
 <!-- ============================= iframe host ============================= -->
 <div class="wrap narrow" th:if="${mode == 'iframe'}">

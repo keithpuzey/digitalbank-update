@@ -160,6 +160,10 @@ The public landing page ([index.jsp](bank/src/main/resources/templates/index.jsp
   * The API Admin user credentials are as follows:
     * admin@demo.io/Demo123!
 
+## Sign-in methods report
+
+The back office has **Demo Reports > Sign-in Methods**. It shows, for the last 24 hours, 7, 30 or 90 days, how people signed in (username and password, OAuth 2, Keycloak SSO, each sign-in options page, mobile hand-off), with successful and failed counts and the channel (web, Android, iOS, API). The method is stored on each sign-in event in the audit log. The Windows desktop app is recorded as its own channel ("Windows app").
+
 ## Built With
 
 * [Sufee Admin Dashboard](https://github.com/rockmantic2018/sufee-admin-dashboard-master) - A HTML5 Dashboard Template
@@ -292,6 +296,11 @@ Correlation mode is on by default. Every form carries a hidden `_csrf` field and
 | Delayed sign-in | `/login-options/delayed` | A random 2 to 7 second pause before the answer |
 | Security question | `/login-options/questions` | A randomly chosen question after the password (answers are listed on the options page) |
 | Image code | `/login-options/captcha` | Five digits in a distorted image |
+| Math question | `/login-options/math` | A new sum on every page view (`+`, `-`, `×`); the answer must be calculated and is sent with a one-time `cid` |
+| I'm not a robot | `/login-options/robot` | Ticking the box makes the page `POST /login-options/robot/token` (needs at least 0.8 s on the page and one pointer or key event) and put the signed token in the hidden `robot_token`; the token works once and expires after 5 minutes |
+| Slider puzzle | `/login-options/slider` | Drag the piece into the gap (position within 3 percent); the page `POST`s the position to `/login-options/slider/verify` and gets a signed `slider_token` |
+| Tile puzzle | `/login-options/tiles` | Select every tile showing the named shape (new grid and `cid` on each view; the checked tile numbers are posted as `tile`) |
+| Honeypot and timing | `/login-options/honeypot` | A hidden `website` field that must stay empty and a signed `ts` value; a submit within 3 seconds, or after 15 minutes, is refused |
 | Form in an iframe | `/login-options/iframe` | The form lives in an iframe |
 | Form in a new window | `/login-options/popup` | The form opens in a pop-up window |
 | HTTP Basic | `/login-options/basic` | `/login-options/basic/secure` (web page) and `/login-options/basic/api` (JSON) answer 401 with `WWW-Authenticate: Basic` until a valid `Authorization` header is sent |
@@ -316,5 +325,19 @@ Two clients are built in, chosen on `/login-options/oauth2`:
 **Endpoints** (relative to `/bank/idp`): `/.well-known/openid-configuration`, `/authorize`, `/token`, `/userinfo` (Bearer access token), `/jwks`, and `/debug`, a redirect target that displays the returned `code` and `state` for trying the flow with curl or Postman. Allowed redirect URIs are the built-in callback pages and `/idp/debug`; add more with `io.digisic.idp.redirect-uris` (comma separated; environment `IO_DIGISIC_IDP_REDIRECT_URIS`).
 
 Signing keys are generated when the application starts, so issued tokens, codes and refresh tokens stop working after a restart. The Keycloak SSO button is separate and unchanged.
+
+### Mobile app sign-in (Android and iOS)
+
+The Android and iOS apps can use the same sign-in methods as the web site. Each method ends in the normal bank bearer token, so everything after sign-in is unchanged. The apps ask the server what to offer with `GET /api/v1/auth/options` and hide any method the server does not provide.
+
+| App button | What happens | Server endpoint that returns the bank token |
+|---|---|---|
+| Sign in with OAuth 2 | The app opens the built-in `/idp/authorize` in the system browser with PKCE, `state` and `nonce`, and gets `digitalbank://oauth/callback?code=...`. It swaps the code at `/idp/token` and sends the ID token on. | `POST /api/v1/auth/oauth2` (`id_token`, `nonce`) |
+| Sign in with SSO | The same, against Keycloak with the public client `digitalbank-mobile` (only shown when `io.digisic.sso.enabled=true`). The bank checks the access token with Keycloak. | `POST /api/v1/auth/sso` (`access_token`) |
+| More sign-in options | The web sign-in options open in a browser sheet (Android: an in-app web view). When one succeeds the server redirects to `digitalbank://signin?code=...`, a one-time code valid for 60 seconds. | `POST /api/v1/auth/handoff` (`code`) |
+
+Keycloak: the realm file in `deploy/keycloak` now includes the public client `digitalbank-mobile` (redirect `digitalbank://oauth/callback`, PKCE S256). A Keycloak that is already running keeps its old realm, so add that client in its admin console (client authentication off, standard flow on, valid redirect URI `digitalbank://oauth/callback`, Proof Key for Code Exchange method S256), or recreate the realm from the file.
+
+The web sign-in is entered through `/login-options?app=mobile`, so every sign-in page listed in the table above, including the math, robot, slider, tile and honeypot checks, is available in the apps through "More sign-in options" with no app change; the flag lasts for that browser session only and changes nothing for normal web users.
 
 Already available: the simple form sign-in, form tokens (Correlation mode), bearer tokens from `POST /api/v1/auth`, and session cookie replay. TOTP and other multi-factor sign-in are not included.

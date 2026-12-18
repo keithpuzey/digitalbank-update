@@ -64,9 +64,12 @@ public class IdpService {
         codes.values().removeIf(c -> c.created < old);
     }
 
+    /** Where the Windows desktop app listens for the browser to come back (loopback address, fixed port). */
+    public static final String DESKTOP_REDIRECT = "http://127.0.0.1:53682/callback";
+
     public boolean redirectAllowed(String uri) {
         if (uri == null || uri.isBlank()) return false;
-        if (extraRedirects.contains(uri)) return true;
+        if (extraRedirects.contains(uri) || "digitalbank://oauth/callback".equals(uri) || DESKTOP_REDIRECT.equals(uri)) return true;
         String path;
         try { path = new java.net.URI(uri).getPath(); } catch (Exception e) { return false; }
         if (path == null) return false;

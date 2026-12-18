@@ -27,4 +27,9 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, Long>, J
 	@Query("select e.timestamp, e.action, e.channel, e.location, e.success from AuditEvent e "
 			+ "where e.timestamp >= :from and e.timestamp < :to")
 	List<Object[]> findActivity(@Param("from") Date from, @Param("to") Date to);
+
+	/* Sign-in events for the sign-in methods report. Columns: auth_method, details, channel, success, timestamp. */
+	@Query("select e.authMethod, e.details, e.channel, e.success, e.timestamp from AuditEvent e "
+			+ "where e.action in ('LOGIN_SUCCESS','LOGIN_FAILURE') and e.timestamp >= :from")
+	List<Object[]> findSignIns(@Param("from") Date from);
 }

@@ -56,6 +56,10 @@ public class AuditEvent {
 	@Column(name = "client", length = 160)
 	private String client;
 
+	/* How a sign-in was made (password form, OAuth 2, Keycloak SSO, a sign-in options page...). Set only on LOGIN_SUCCESS / LOGIN_FAILURE events. */
+	@Column(name = "auth_method", length = 64)
+	private String authMethod;
+
 	public AuditEvent() {}
 
 	public AuditEvent(String actor, String action, String target, String details, boolean success) {
@@ -84,6 +88,8 @@ public class AuditEvent {
 
 	public String getChannel() { return channel; }
 	public void setChannel(String channel) { this.channel = channel; }
+	public String getAuthMethod() { return authMethod; }
+	public void setAuthMethod(String authMethod) { this.authMethod = authMethod; }
 	public String getClient() { return client; }
 	public void setClient(String client) { this.client = client; }
 	public io.digisic.bank.model.AuditChannel getChannelInfo() { return io.digisic.bank.model.AuditChannel.of(channel); }

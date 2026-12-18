@@ -65,6 +65,13 @@ public class AuditService {
 	public static final String CURRENCY_PREFERENCE = "CURRENCY_PREFERENCE";
 	public static final String ADMIN_FX_RATE     = "ADMIN_FX_RATE";
 
+	/** Request attribute: set to skip recording the automatic login event (an intermediate step, such as the OAuth 2 server's credentials page). */
+	public static final String SKIP_LOGIN_EVENT = "audit.skipLoginEvent";
+	/** Request attribute: set when the caller records its own login failure, so the automatic one is skipped. */
+	public static final String SKIP_FAILURE_EVENT = "audit.skipFailureEvent";
+	/** Request attribute: how the person signed in; overrides detection from the URL. */
+	public static final String AUTH_METHOD = "audit.authMethod";
+
 	@Autowired
 	private AuditEventRepository repository;
 
@@ -86,6 +93,7 @@ public class AuditService {
 			ClientChannel.Result channel = ClientChannel.detect(request);
 			event.setChannel(channel.channel().name());
 			event.setClient(channel.client());
+			if (LOGIN_SUCCESS.equals(action) || LOGIN_FAILURE.equals(action)) event.setAuthMethod(detectMethod(request, details));
 			String ip = geoLocation.clientIp(request);
 			event.setIpAddress(ip);
 			event.setLocation(geoLocation.locate(ip));
@@ -192,13 +200,69 @@ public class AuditService {
 	public void onLoginSuccess(AuthenticationSuccessEvent event) {
 		// Keycloak sign-ins are recorded by the SSO handler once the local user is known (this event only has the token subject)
 		if (event.getAuthentication() instanceof org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken) return;
+		if (currentRequest() != null && currentRequest().getAttribute(SKIP_LOGIN_EVENT) != null) return;
 		record(event.getAuthentication().getName(), LOGIN_SUCCESS, null, null, true);
 	}
 
 	@EventListener
 	public void onLoginFailure(AbstractAuthenticationFailureEvent event) {
+		if (currentRequest() != null && currentRequest().getAttribute(SKIP_FAILURE_EVENT) != null) return;
 		record(String.valueOf(event.getAuthentication().getName()), LOGIN_FAILURE, null,
 				event.getException().getClass().getSimpleName(), false);
+	}
+
+	private static final java.util.Map<String, String> LAB_METHODS = java.util.Map.ofEntries(
+			java.util.Map.entry("dynamic", "Dynamic field names"), java.util.Map.entry("steps", "Two-page sign-in"),
+			java.util.Map.entry("delayed", "Delayed sign-in"), java.util.Map.entry("questions", "Security question"),
+			java.util.Map.entry("captcha", "Image code (CAPTCHA)"), java.util.Map.entry("math", "Math question"),
+			java.util.Map.entry("robot", "I'm not a robot"), java.util.Map.entry("slider", "Slider puzzle"),
+			java.util.Map.entry("tiles", "Tile puzzle"), java.util.Map.entry("honeypot", "Honeypot and timing"),
+			java.util.Map.entry("iframe", "Form in an iframe"), java.util.Map.entry("popup", "Form in a new window"),
+			java.util.Map.entry("basic", "HTTP Basic"));
+
+	/** Names how a sign-in was made, from an explicit request attribute, the event details, or the URL being called. */
+	static String detectMethod(HttpServletRequest request, String details) {
+		if (request != null && request.getAttribute(AUTH_METHOD) instanceof String m) return m;
+		if (details != null) {
+			String d = details.toLowerCase();
+			if (d.startsWith("app sign-in: web sign-in")) return "Hand-off from web sign-in (" + appKind(request) + ")";
+			if (d.startsWith("app sign-in: sso")) return "Keycloak SSO (" + appKind(request) + ")";
+			if (d.startsWith("app sign-in: oauth")) return "OAuth 2 (" + appKind(request) + ")";
+			if (d.contains("sso (keycloak)")) return "Keycloak SSO";
+			if (d.contains("oauth 2")) return "OAuth 2";
+		}
+		if (request != null) {
+			String path = request.getRequestURI();
+			String ctx = request.getContextPath();
+			if (ctx != null && !ctx.isEmpty() && path.startsWith(ctx)) path = path.substring(ctx.length());
+			if (path.startsWith("/login-options/")) {
+				String seg = path.substring("/login-options/".length());
+				int i = seg.indexOf('/');
+				if (i > 0) seg = seg.substring(0, i);
+				String label = LAB_METHODS.get(seg);
+				if (label != null) return label;
+			}
+			if (path.startsWith("/api/")) {
+				return ClientChannel.detect(request).channel() == io.digisic.bank.model.AuditChannel.API
+						? "API bearer token (username and password)" : "Username and password (" + appKind(request) + ")";
+			}
+		}
+		return "Username and password";
+	}
+
+	private static String appKind(HttpServletRequest request) {
+		if (request == null) return "app";
+		return switch (ClientChannel.detect(request).channel()) {
+			case WINDOWS -> "Windows app";
+			case ANDROID, IOS -> "mobile app";
+			default -> "app";
+		};
+	}
+
+	/** Method name for an event, including those recorded before methods were tracked. */
+	public static String methodOf(AuditEvent e) {
+		if (e.getAuthMethod() != null) return e.getAuthMethod();
+		return detectMethod(null, e.getDetails());
 	}
 
 	private static HttpServletRequest currentRequest() {
@@ -210,5 +274,37 @@ public class AuditService {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth == null || auth instanceof AnonymousAuthenticationToken) return "system";
 		return auth.getName();
+	}
+
+	/** Row of the sign-in methods report. */
+	public static class MethodRow {
+		public final String method; public long success, failed, web, android, ios, windows, api;
+		public MethodRow(String method) { this.method = method; }
+		public long getTotal() { return success + failed; }
+		public String getMethod() { return method; }
+		public long getSuccess() { return success; }
+		public long getFailed() { return failed; }
+		public long getWeb() { return web; }
+		public long getAndroid() { return android; }
+		public long getIos() { return ios; }
+		public long getWindows() { return windows; }
+		public long getApi() { return api; }
+	}
+
+	/** Sign-ins since the given date, grouped by how the person signed in. Most used first. */
+	public List<MethodRow> signInMethods(Date since) {
+		java.util.Map<String, MethodRow> rows = new java.util.LinkedHashMap<>();
+		for (Object[] r : repository.findSignIns(since)) {
+			String method = r[0] != null ? (String) r[0] : detectMethod(null, (String) r[1]);
+			MethodRow row = rows.computeIfAbsent(method, MethodRow::new);
+			if (Boolean.TRUE.equals(r[3])) {
+				row.success++;
+				String ch = r[2] == null ? "" : (String) r[2];
+				switch (ch) { case "ANDROID" -> row.android++; case "IOS" -> row.ios++; case "WINDOWS" -> row.windows++; case "API" -> row.api++; default -> row.web++; }
+			} else row.failed++;
+		}
+		List<MethodRow> out = new java.util.ArrayList<>(rows.values());
+		out.sort((a, b) -> Long.compare(b.getTotal(), a.getTotal()));
+		return out;
 	}
 }

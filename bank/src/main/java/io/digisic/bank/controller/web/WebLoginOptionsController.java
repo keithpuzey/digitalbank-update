@@ -60,6 +60,7 @@ public class WebLoginOptionsController {
     @Autowired private AuthenticationManager authManager;
     @Autowired private AuditService auditService;
     @Autowired private VerticalRegistry verticalRegistry;
+    @Autowired private io.digisic.bank.idp.MobileHandoff mobileHandoff;
 
     private static final String LAB_VERTICAL = "lab.vertical";
     private static final String LAB_ROLE = "lab.role";
@@ -82,6 +83,7 @@ public class WebLoginOptionsController {
     private Authentication check(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isEmpty()) return null;
         try {
+            if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes() instanceof org.springframework.web.context.request.ServletRequestAttributes sra) sra.getRequest().setAttribute(AuditService.SKIP_FAILURE_EVENT, Boolean.TRUE);   // the explicit failure below is the one that counts
             return authManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(username.trim(), password));
         } catch (AuthenticationException e) {
             auditService.record(username.trim(), AuditService.LOGIN_FAILURE, null, "Sign-in options: invalid credentials", false);
@@ -106,6 +108,14 @@ public class WebLoginOptionsController {
     /** Runs the normal landing logic; when the options were opened from a demo, the request carries that demo (and role) so the person stays in it. */
     private void land(Authentication auth, HttpServletRequest req, HttpServletResponse res) throws Exception {
         HttpSession s = req.getSession(false);
+        Object flag = s == null ? null : s.getAttribute(io.digisic.bank.idp.MobileHandoff.SESSION_FLAG);
+        if (flag != null) {   // opened from the mobile app: hand the sign-in to the app
+            String code = mobileHandoff.issue(auth.getName());
+            SecurityContextHolder.clearContext();
+            s.invalidate();
+            res.sendRedirect(("desktop".equals(flag) ? io.digisic.bank.idp.IdpService.DESKTOP_REDIRECT.replace("/callback", "/signin") : "digitalbank://signin") + "?code=" + code);
+            return;
+        }
         final String vk = s == null ? null : (String) s.getAttribute(LAB_VERTICAL);
         final String role = s == null ? null : (String) s.getAttribute(LAB_ROLE);
         if (vk == null) { success.onAuthenticationSuccess(req, res, auth); return; }
@@ -122,6 +132,8 @@ public class WebLoginOptionsController {
     @ModelAttribute
     void rememberVertical(HttpServletRequest req, HttpSession session) {
         String path = req.getRequestURI().substring(req.getContextPath().length());
+        if ("mobile".equals(req.getParameter("app"))) session.setAttribute(io.digisic.bank.idp.MobileHandoff.SESSION_FLAG, Boolean.TRUE);
+        if ("desktop".equals(req.getParameter("app"))) session.setAttribute(io.digisic.bank.idp.MobileHandoff.SESSION_FLAG, "desktop");
         String vk = req.getParameter("vertical");
         VerticalLoginSupport vs = new VerticalLoginSupport(verticalRegistry);
         String key = vs.fromParameter(req);
@@ -342,6 +354,195 @@ public class WebLoginOptionsController {
             if (a != null) { signInAndGo(a, req, res); return; }
         }
         redirect(req, res, "/login-options/captcha?error");
+    }
+
+
+    // ------------------------------------------------------------------ human checks: math, robot checkbox, slider, tiles, honeypot
+
+    private static final byte[] HMAC_KEY = new byte[32];
+    static { RND.nextBytes(HMAC_KEY); }
+
+    /** payload + "." + signature; the browser carries it as a hidden value and cannot make one itself. */
+    private static String sign(String payload) {
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(HMAC_KEY, "HmacSHA256"));
+            return payload + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(payload.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) { throw new IllegalStateException(e); }
+    }
+
+    /** Returns the payload when the signature is valid, otherwise null. */
+    private static String unsign(String token) {
+        if (token == null) return null;
+        int i = token.lastIndexOf('.');
+        if (i < 1) return null;
+        String payload = token.substring(0, i);
+        return java.security.MessageDigest.isEqual(sign(payload).getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8)) ? payload : null;
+    }
+
+    private String humanPage(Model model, String mode, String title, String sub, String error, String fastText) {
+        if (error != null && fastText != null && "fast".equals(error)) model.addAttribute("errorMsg", fastText);
+        return page(model, mode, title, sub, error);
+    }
+
+    // ---- math question
+
+    @GetMapping("/math")
+    public String math(HttpSession session, Model model, @RequestParam(required = false) String error) {
+        int a = 1 + RND.nextInt(12), b = 1 + RND.nextInt(12), op = RND.nextInt(3);
+        if (op == 1 && b > a) { int t = a; a = b; b = t; }
+        int answer = op == 0 ? a + b : op == 1 ? a - b : a * b;
+        String cid = rand(16);
+        flows(session, "lab.math").put(cid, String.valueOf(answer));
+        model.addAttribute("cid", cid);
+        model.addAttribute("question", "What is " + a + (op == 0 ? " + " : op == 1 ? " - " : " \u00d7 ") + b + "?");
+        return page(model, "math", "Math question", "Answer the question to sign in. A new question is made every time the page is shown.", error);
+    }
+
+    @PostMapping("/math")
+    public void mathPost(@RequestParam String username, @RequestParam String password, @RequestParam String cid, @RequestParam String answer,
+                         HttpServletRequest req, HttpServletResponse res) throws Exception {
+        Object expected = flows(req.getSession(), "lab.math").remove(cid);
+        if (expected != null && expected.equals(answer == null ? "" : answer.trim())) {
+            Authentication a = check(username, password);
+            if (a != null) { signInAndGo(a, req, res); return; }
+        }
+        redirect(req, res, "/login-options/math?error");
+    }
+
+    // ---- "I'm not a robot" checkbox: a script in the page asks for a signed token when the box is ticked
+
+    @GetMapping("/robot")
+    public String robot(Model model, @RequestParam(required = false) String error) {
+        return page(model, "robot", "I'm not a robot", "Tick the box. The page then fetches a signed token and puts it in a hidden field.", error);
+    }
+
+    @PostMapping(value = "/robot/token", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> robotToken(@RequestParam(defaultValue = "0") long elapsed, @RequestParam(defaultValue = "0") int moves, HttpSession session) {
+        if (elapsed < 800 || moves < 1) {   // a person needs a moment and at least one pointer or key event
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"error\":\"Please try again.\"}");
+        }
+        String nonce = rand(16);
+        flows(session, "lab.robot").put(nonce, Boolean.TRUE);
+        return ResponseEntity.ok("{\"token\":\"" + sign("robot:" + nonce + ":" + System.currentTimeMillis()) + "\"}");
+    }
+
+    @PostMapping("/robot")
+    public void robotPost(@RequestParam String username, @RequestParam String password, @RequestParam(name = "robot_token", defaultValue = "") String token,
+                           HttpServletRequest req, HttpServletResponse res) throws Exception {
+        if (tokenOk(token, "robot", "lab.robot", req.getSession(), 300_000L)) {
+            Authentication a = check(username, password);
+            if (a != null) { signInAndGo(a, req, res); return; }
+        }
+        redirect(req, res, "/login-options/robot?error");
+    }
+
+    /** Checks a signed "kind:nonce:time" token: valid signature, not older than maxAge, and the nonce is used only once. */
+    private boolean tokenOk(String token, String kind, String flowKey, HttpSession session, long maxAgeMs) {
+        String payload = unsign(token);
+        if (payload == null) return false;
+        String[] p = payload.split(":");
+        if (p.length != 3 || !p[0].equals(kind)) return false;
+        if (flows(session, flowKey).remove(p[1]) == null) return false;
+        try { return System.currentTimeMillis() - Long.parseLong(p[2]) <= maxAgeMs; } catch (NumberFormatException e) { return false; }
+    }
+
+    // ---- slider puzzle: drag the piece into the gap
+
+    @GetMapping("/slider")
+    public String slider(HttpSession session, Model model, @RequestParam(required = false) String error) {
+        int target = 20 + RND.nextInt(61);   // gap position, percent of the track
+        session.setAttribute("lab.slider", target);
+        model.addAttribute("target", target);
+        return page(model, "slider", "Slider puzzle", "Drag the piece into the gap, then sign in.", error);
+    }
+
+    @PostMapping(value = "/slider/verify", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> sliderVerify(@RequestParam double pos, HttpSession session) {
+        Object t = session.getAttribute("lab.slider");
+        if (t instanceof Integer target && Math.abs(pos - target) <= 3.0) {
+            String nonce = rand(16);
+            flows(session, "lab.sliderTok").put(nonce, Boolean.TRUE);
+            return ResponseEntity.ok("{\"ok\":true,\"token\":\"" + sign("slider:" + nonce + ":" + System.currentTimeMillis()) + "\"}");
+        }
+        return ResponseEntity.ok("{\"ok\":false}");
+    }
+
+    @PostMapping("/slider")
+    public void sliderPost(@RequestParam String username, @RequestParam String password, @RequestParam(name = "slider_token", defaultValue = "") String token,
+                           HttpServletRequest req, HttpServletResponse res) throws Exception {
+        if (tokenOk(token, "slider", "lab.sliderTok", req.getSession(), 300_000L)) {
+            Authentication a = check(username, password);
+            if (a != null) { signInAndGo(a, req, res); return; }
+        }
+        redirect(req, res, "/login-options/slider?error");
+    }
+
+    // ---- tile puzzle: select every tile that shows the named shape
+
+    private static final String[] SHAPES = {"circle", "square", "triangle", "star"};
+    private static final String[] COLOURS = {"#1463ff", "#12b5a6", "#e11d48", "#f59e0b", "#7c3aed"};
+
+    @GetMapping("/tiles")
+    public String tiles(HttpSession session, Model model, @RequestParam(required = false) String error) {
+        String target = SHAPES[RND.nextInt(SHAPES.length)];
+        List<String> shapes = new java.util.ArrayList<>(), colours = new java.util.ArrayList<>();
+        StringBuilder answer = new StringBuilder();
+        int hits = 0;
+        for (int i = 0; i < 9; i++) {
+            String sh = RND.nextInt(3) == 0 ? target : SHAPES[RND.nextInt(SHAPES.length)];
+            shapes.add(sh); colours.add(COLOURS[RND.nextInt(COLOURS.length)]);
+            if (sh.equals(target)) { answer.append(i).append(','); hits++; }
+        }
+        if (hits == 0) { shapes.set(4, target); answer.append("4,"); }
+        String cid = rand(16);
+        flows(session, "lab.tiles").put(cid, answer.toString());
+        model.addAttribute("cid", cid);
+        model.addAttribute("target", target);
+        model.addAttribute("shapes", shapes);
+        model.addAttribute("colours", colours);
+        return page(model, "tiles", "Tile puzzle", "Select every tile that shows the shape named below, then sign in.", error);
+    }
+
+    @PostMapping("/tiles")
+    public void tilesPost(@RequestParam String username, @RequestParam String password, @RequestParam String cid,
+                          @RequestParam(name = "tile", required = false) List<String> tile, HttpServletRequest req, HttpServletResponse res) throws Exception {
+        Object expected = flows(req.getSession(), "lab.tiles").remove(cid);
+        if (expected != null && tile != null) {
+            java.util.TreeSet<String> want = new java.util.TreeSet<>(java.util.Arrays.asList(expected.toString().split(",")));
+            java.util.TreeSet<String> got = new java.util.TreeSet<>(tile);
+            if (want.equals(got)) {
+                Authentication a = check(username, password);
+                if (a != null) { signInAndGo(a, req, res); return; }
+            }
+        }
+        redirect(req, res, "/login-options/tiles?error");
+    }
+
+    // ---- honeypot field and minimum time on the page
+
+    @GetMapping("/honeypot")
+    public String honeypot(Model model, @RequestParam(required = false) String error) {
+        model.addAttribute("ts", sign("form:" + System.currentTimeMillis()));
+        return humanPage(model, "honeypot", "Honeypot and timing",
+                "The form has a hidden field that must stay empty, and it cannot be submitted within 3 seconds of being shown.", error,
+                "That was too quick. Wait a few seconds and try again.");
+    }
+
+    @PostMapping("/honeypot")
+    public void honeypotPost(@RequestParam String username, @RequestParam String password, @RequestParam(name = "website", defaultValue = "") String website,
+                             @RequestParam(name = "ts", defaultValue = "") String ts, HttpServletRequest req, HttpServletResponse res) throws Exception {
+        String payload = unsign(ts);
+        if (payload == null || !payload.startsWith("form:") || !website.isEmpty()) { redirect(req, res, "/login-options/honeypot?error=bot"); return; }
+        long age;
+        try { age = System.currentTimeMillis() - Long.parseLong(payload.substring(5)); } catch (NumberFormatException e) { redirect(req, res, "/login-options/honeypot?error=bot"); return; }
+        if (age < 3000) { redirect(req, res, "/login-options/honeypot?error=fast"); return; }
+        if (age > 900_000L) { redirect(req, res, "/login-options/honeypot?error=bot"); return; }
+        Authentication a = check(username, password);
+        if (a != null) { signInAndGo(a, req, res); return; }
+        redirect(req, res, "/login-options/honeypot?error=bot");
     }
 
     // ------------------------------------------------------------------ iframe and pop-up

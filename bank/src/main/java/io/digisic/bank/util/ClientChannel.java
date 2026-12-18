@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 /*
  * Works out which channel a request came from, for the audit log.
- *  - Mobile apps send X-Client-Platform: android|ios and X-Client-Version (preferred, explicit).
+ *  - Mobile apps send X-Client-Platform: android|ios|windows and X-Client-Version (preferred, explicit).
  *  - Other /api/ calls are classified by User-Agent: OkHttp/Dalvik = Android, CFNetwork/Darwin/Alamofire = iOS,
  *    anything else (curl, Postman, test tools) = API.
  *  - Everything else is the web UI; the client is summarised as "<browser> on <OS>".
@@ -41,6 +41,7 @@ public final class ClientChannel {
 
 		if (platform.equals("android")) return new Result(AuditChannel.ANDROID, appVersion(version));
 		if (platform.equals("ios")) return new Result(AuditChannel.IOS, appVersion(version));
+		if (platform.equals("windows")) return new Result(AuditChannel.WINDOWS, appVersion(version));
 
 		if (path != null && path.startsWith("/api/")) {
 			if (lowerUa.contains("okhttp") || lowerUa.contains("dalvik")) {

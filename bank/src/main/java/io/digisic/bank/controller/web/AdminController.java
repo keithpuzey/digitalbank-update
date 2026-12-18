@@ -66,6 +66,23 @@ public class AdminController extends WebCommonController {
         return "admin/dashboard";
     }
 
+    // ------------------------------------------------------------ sign-in methods report
+
+    @GetMapping("/sign-in-methods")
+    public String signInMethods(Principal principal, Model model, @RequestParam(defaultValue = "7") int days) {
+        setDisplayDefaults(principal, model);
+        int d = days == 1 || days == 30 || days == 90 ? days : 7;
+        List<AuditService.MethodRow> rows = auditService.signInMethods(new Date(System.currentTimeMillis() - d * 86_400_000L));
+        long success = rows.stream().mapToLong(AuditService.MethodRow::getSuccess).sum();
+        long failed = rows.stream().mapToLong(AuditService.MethodRow::getFailed).sum();
+        model.addAttribute("rows", rows);
+        model.addAttribute("days", d);
+        model.addAttribute("totalSuccess", success);
+        model.addAttribute("totalFailed", failed);
+        model.addAttribute("maxTotal", rows.stream().mapToLong(AuditService.MethodRow::getTotal).max().orElse(1));
+        return "admin/sign-in-methods";
+    }
+
     // ------------------------------------------------------------ customers
 
     @GetMapping("/customers")

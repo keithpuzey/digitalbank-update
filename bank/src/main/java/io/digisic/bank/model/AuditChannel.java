@@ -5,6 +5,7 @@ public enum AuditChannel {
 	WEB("Web", "fa-desktop", "info"),
 	ANDROID("Android app", "fa-android", "success"),
 	IOS("iOS app", "fa-apple", "primary"),
+	WINDOWS("Windows app", "fa-windows", "info"),
 	API("API client", "fa-code", "warning"),
 	SYSTEM("System", "fa-cog", "");
 

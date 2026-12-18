@@ -215,7 +215,10 @@ label, .form-control-label { font-weight: 600; color: var(--db-text); font-size:
 .db-stat-icon.danger  { background: var(--db-danger-soft);  color: var(--db-danger); }
 .db-stat-label { color: var(--db-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 .db-stat-value { font-size: 22px; font-weight: 700; color: var(--db-text); line-height: 1.2; }
-.db-stat-sub { color: var(--db-muted); font-size: 12px; }
+.db-stat-sub { color: var(--db-muted); font-size: 12px; overflow-wrap: anywhere; }
+/* let the text column shrink inside the card, so long lines wrap instead of pushing content out of the box */
+.db-stat > div:last-child { min-width: 0; flex: 1 1 auto; }
+.db-stat .btn { white-space: normal; max-width: 100%; text-align: center; }
 
 .db-progress { height: 8px; background: #edf1f7; border-radius: 99px; overflow: hidden; }
 .db-progress-bar { height: 100%; background: linear-gradient(90deg, var(--db-primary), var(--db-teal)); border-radius: 99px; transition: width .4s ease; }

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='Sign-in Methods')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+
+				<div class="admin-hero">
+					<div>
+						<h2>Sign-in Methods</h2>
+						<p>How people signed in to Digital Bank: password form, OAuth 2, Keycloak SSO and the sign-in options pages.</p>
+					</div>
+					<form th:action="@{/admin/sign-in-methods}" method="get" class="form-inline" id="signin-range-form">
+						<label for="signin-days" class="mr-2 text-white">Period</label>
+						<select class="form-control" id="signin-days" name="days" onchange="this.form.submit()">
+							<option value="1" th:selected="${days == 1}">Last 24 hours</option>
+							<option value="7" th:selected="${days == 7}">Last 7 days</option>
+							<option value="30" th:selected="${days == 30}">Last 30 days</option>
+							<option value="90" th:selected="${days == 90}">Last 90 days</option>
+						</select>
+					</form>
+				</div>
+
+				<div class="db-grid">
+					<div class="db-stat"><div class="db-stat-icon success"><i class="fa fa-sign-in"></i></div>
+						<div><div class="db-stat-label">Successful sign-ins</div><div class="db-stat-value" id="signin-total-success" th:text="${totalSuccess}">0</div></div></div>
+					<div class="db-stat"><div class="db-stat-icon danger"><i class="fa fa-ban"></i></div>
+						<div><div class="db-stat-label">Failed attempts</div><div class="db-stat-value" id="signin-total-failed" th:text="${totalFailed}">0</div></div></div>
+					<div class="db-stat"><div class="db-stat-icon"><i class="fa fa-key"></i></div>
+						<div><div class="db-stat-label">Methods used</div><div class="db-stat-value" id="signin-method-count" th:text="${#lists.size(rows)}">0</div></div></div>
+				</div>
+
+				<div class="card">
+					<div class="card-body">
+						<div th:if="${#lists.isEmpty(rows)}" class="text-muted" id="signin-empty">No sign-ins in this period.</div>
+						<div class="table-responsive" th:unless="${#lists.isEmpty(rows)}">
+							<table class="table" id="signin-methods-table">
+								<thead>
+									<tr><th>Method</th><th style="min-width:200px">Share of attempts</th><th class="text-right">Successful</th><th class="text-right">Failed</th>
+										<th class="text-right">Web</th><th class="text-right">Android</th><th class="text-right">iOS</th><th class="text-right">Windows</th><th class="text-right">API</th></tr>
+								</thead>
+								<tbody>
+									<tr th:each="r : ${rows}" th:id="|signin-row-${#strings.toLowerCase(#strings.replace(#strings.replace(r.method, ' ', '-'), '/', '-'))}|">
+										<td><strong th:text="${r.method}"></strong></td>
+										<td>
+											<div class="db-progress"><div class="db-progress-bar" th:style="|width:${r.total * 100 / maxTotal}%|"></div></div>
+										</td>
+										<td class="text-right" th:text="${r.success}">0</td>
+										<td class="text-right" th:classappend="${r.failed > 0} ? 'text-danger'" th:text="${r.failed}">0</td>
+										<td class="text-right" th:text="${r.web}">0</td>
+										<td class="text-right" th:text="${r.android}">0</td>
+										<td class="text-right" th:text="${r.ios}">0</td>
+										<td class="text-right" th:text="${r.windows}">0</td>
+										<td class="text-right" th:text="${r.api}">0</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-muted small mb-0">Channel columns count successful sign-ins only. Events recorded before methods were tracked are classed from what the log holds, so older password sign-ins appear under "Username and password".</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<th:block th:replace="~{common/sections :: footer-scripts}"/>
+</body>
+</html>

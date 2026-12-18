@@ -87,6 +87,8 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             // 1. Specific Public Endpoints
             .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
             .requestMatchers(HttpMethod.POST, Constants.URI_API_AUTH).permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/v1/auth/oauth2", "/api/v1/auth/sso", "/api/v1/auth/handoff").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/auth/options").permitAll()
             .requestMatchers(HttpMethod.POST, UserController.URI_API_REGISTER).permitAll()
             .requestMatchers(HttpMethod.GET, Constants.URI_API_HEALTHCHECK).permitAll()
             

@@ -73,13 +73,13 @@ public class IdpController {
     }
 
     @PostMapping("/authorize/login")
-    public String login(@RequestParam String txn, @RequestParam String username, @RequestParam String password, Model model, HttpServletResponse res) {
+    public String login(@RequestParam String txn, @RequestParam String username, @RequestParam String password, Model model, HttpServletResponse res, jakarta.servlet.http.HttpServletRequest req) {
         IdpService.Pending x = idp.pending.get(txn);
         if (x == null) return error(model, res, "invalid_request", "The sign-in request expired. Start again.");
         try {
+            req.setAttribute(AuditService.SKIP_LOGIN_EVENT, Boolean.TRUE); req.setAttribute(AuditService.SKIP_FAILURE_EVENT, Boolean.TRUE);   // an OAuth 2 sign-in is counted once, when the client signs the person in to the bank
             Authentication a = authManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(username.trim(), password));
             x.username = a.getName();
-            audit.record(a.getName(), AuditService.LOGIN_SUCCESS, null, "OAuth 2 server: credentials accepted", true);
             model.addAttribute("step", "consent");
             model.addAttribute("txn", txn);
             model.addAttribute("user", a.getName());
@@ -107,7 +107,7 @@ public class IdpController {
         String name = x.username;
         List<String> roles = u.getAuthorities().stream().map(g -> g.getAuthority()).toList();
         String code = idp.issueCode(txn, x.username, x.username.contains("@") ? x.username : x.username + "@digitalbank.demo", name, roles);
-        audit.record(x.username, AuditService.LOGIN_SUCCESS, null, "OAuth 2 server: authorization code issued", true);
+        audit.record(x.username, "OAUTH2_CODE_ISSUED", null, "OAuth 2 server: authorization code issued", true);
         return "redirect:" + append(x.redirectUri, "code", code, "state", x.state, "iss", null);
     }
 

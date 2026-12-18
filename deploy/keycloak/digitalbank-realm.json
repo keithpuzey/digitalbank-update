@@ -10,8 +10,14 @@
   "rememberMe": true,
   "roles": {
     "realm": [
-      { "name": "digitalbank-user", "description": "Digital Bank customer" },
-      { "name": "digitalbank-admin", "description": "Digital Bank administrator (maps to ROLE_ADMIN on first sign-in)" }
+      {
+        "name": "digitalbank-user",
+        "description": "Digital Bank customer"
+      },
+      {
+        "name": "digitalbank-admin",
+        "description": "Digital Bank administrator (maps to ROLE_ADMIN on first sign-in)"
+      }
     ]
   },
   "clients": [
@@ -27,12 +33,21 @@
       "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["*"],
-      "webOrigins": ["+"],
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
       "attributes": {
         "post.logout.redirect.uris": "+"
       },
-      "defaultClientScopes": ["web-origins", "profile", "email", "roles"],
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "email",
+        "roles"
+      ],
       "protocolMappers": [
         {
           "name": "realm roles (flat)",
@@ -49,6 +64,32 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "digitalbank-mobile",
+      "name": "Digital Bank mobile apps",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "digitalbank://oauth/callback",
+        "http://127.0.0.1:53682/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
     }
   ],
   "users": [
@@ -59,8 +100,16 @@
       "enabled": true,
       "firstName": "Sam",
       "lastName": "Customer",
-      "credentials": [{ "type": "password", "value": "Demo123!", "temporary": false }],
-      "realmRoles": ["digitalbank-user"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "digitalbank-user"
+      ]
     },
     {
       "username": "sso.admin@demo.io",
@@ -69,8 +118,17 @@
       "enabled": true,
       "firstName": "Alex",
       "lastName": "Administrator",
-      "credentials": [{ "type": "password", "value": "Demo123!", "temporary": false }],
-      "realmRoles": ["digitalbank-user", "digitalbank-admin"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo123!",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "digitalbank-user",
+        "digitalbank-admin"
+      ]
     }
   ]
 }
