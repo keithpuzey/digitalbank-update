@@ -19,6 +19,7 @@ public class GovVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("gov", "DigiGov", "Public Sector", "fa-institution", "#37474f", "#12202a")
+                .look("top", "gov", "dashboard")
                 .tagline("Apply for permits, licences and benefits")
                 .intro("Citizen self-service: choose a service, apply, pay the fee, respond to information requests and book an office appointment.")
                 .highlight("Service catalogue with SLAs", "Application case tracking", "Information requests", "Office appointments");
@@ -41,7 +42,7 @@ public class GovVertical implements VerticalModule {
                 .text("office_label", "Label").req().len(120)
                 .title("office_label").list("name", "city", "address").adminOnlyCreate().order("city"));
 
-        EntityDef application = EntityDef.record("application", "gov_application", "Application", "Applications", "fa-folder-open-o")
+        EntityDef application = EntityDef.record("application", "gov_application", "Application", "Applications", "fa-folder-open-o").view("board")
                 .statuses("SUBMITTED", "IN_REVIEW", "INFO_REQUESTED", "APPROVED", "REJECTED", "ISSUED")
                 .text("ref_no", "Reference").sys()
                 .ref("service_id", "Service", "service", "name").req().where("active = 1")
@@ -64,7 +65,7 @@ public class GovVertical implements VerticalModule {
                 .adminAction("issue", "Issue document", "fa-certificate", "primary", "ISSUED", "APPROVED");
         v.entity(application);
 
-        v.entity(EntityDef.record("appointment", "gov_appointment", "Appointment", "Appointments", "fa-calendar")
+        v.entity(EntityDef.record("appointment", "gov_appointment", "Appointment", "Appointments", "fa-calendar").view("agenda")
                 .statuses("BOOKED", "COMPLETED", "CANCELLED")
                 .ref("office_id", "Office", "office", "office_label").req()
                 .date("appt_on", "Date").req()

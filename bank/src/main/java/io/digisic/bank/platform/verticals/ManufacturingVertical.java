@@ -20,6 +20,7 @@ public class ManufacturingVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("manufacturing", "DigiForge", "Manufacturing", "fa-industry", "#ef6c00", "#8a3b00")
+                .look("side", "forge", "dashboard")
                 .tagline("Parts, production orders and the shop floor")
                 .intro("Order parts for production, follow each work order through release, production and quality check, and report machine downtime. All data is synthetic.")
                 .highlight("Parts catalogue with stock", "Work order lifecycle", "Quality check and rework", "Machine downtime incidents");
@@ -46,7 +47,7 @@ public class ManufacturingVertical implements VerticalModule {
                 .search("name", "line_name")
                 .cta("Report an issue", "fa-exclamation-triangle", "incident", "machine_id").order("line_name, name"));
 
-        v.entity(EntityDef.record("workorder", "mfg_workorder", "Work order", "Work orders", "fa-clipboard")
+        v.entity(EntityDef.record("workorder", "mfg_workorder", "Work order", "Work orders", "fa-clipboard").view("board")
                 .statuses("PLANNED", "IN_PRODUCTION", "QUALITY_CHECK", "COMPLETED", "CANCELLED")
                 .text("order_no", "Order no.").sys()
                 .ref("part_id", "Part", "part", "name").req()
@@ -63,7 +64,7 @@ public class ManufacturingVertical implements VerticalModule {
                 .action("rework", "Fail - rework", "fa-undo", "warning", "IN_PRODUCTION", "QUALITY_CHECK")
                 .action("cancel", "Cancel", "fa-ban", "danger", "CANCELLED", "PLANNED"));
 
-        v.entity(EntityDef.record("incident", "mfg_incident", "Machine incident", "Incidents", "fa-exclamation-triangle")
+        v.entity(EntityDef.record("incident", "mfg_incident", "Machine incident", "Incidents", "fa-exclamation-triangle").view("board")
                 .statuses("REPORTED", "IN_PROGRESS", "RESOLVED")
                 .ref("machine_id", "Machine", "machine", "name").req()
                 .select("issue_type", "Issue", "Breakdown", "Quality drift", "Overheating", "Planned maintenance", "Safety").req()

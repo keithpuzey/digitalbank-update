@@ -19,6 +19,7 @@ public class RetailVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("retail", "DigiShop", "Retail", "fa-shopping-bag", "#e4572e", "#8f2a12")
+                .look("top", "shop", "storefront")
                 .tagline("Browse, basket, checkout, returns and reviews")
                 .intro("An online store with a stocked catalogue, a session basket, coupon codes, order tracking and product reviews.")
                 .highlight("Catalogue search & filters", "Basket & coupon checkout", "Order lifecycle & returns", "Reviews & ratings");
@@ -48,7 +49,7 @@ public class RetailVertical implements VerticalModule {
                 .title("code").list("code", "description", "percent_off", "active").adminOnlyCreate()
                 .intro("Codes shoppers can enter at checkout."));
 
-        v.entity(EntityDef.record("order", "retail_order", "Order", "Orders", "fa-shopping-cart")
+        v.entity(EntityDef.record("order", "retail_order", "Order", "Orders", "fa-shopping-cart").view("cards")
                 .statuses("PLACED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "RETURNED")
                 .money("subtotal", "Subtotal").sys()
                 .money("discount", "Discount").sys()
@@ -72,7 +73,7 @@ public class RetailVertical implements VerticalModule {
                 .intf("qty", "Qty").money("unit_price", "Unit price").money("line_total", "Total")
                 .list("product_id", "qty", "unit_price", "line_total").systemOnly().hidden());
 
-        v.entity(EntityDef.record("review", "retail_review", "Review", "Reviews", "fa-star")
+        v.entity(EntityDef.record("review", "retail_review", "Review", "Reviews", "fa-star").view("cards")
                 .ref("product_id", "Product", "product", "name").req()
                 .intf("rating", "Rating (1-5)").req().range(1, 5).def("5")
                 .text("review_title", "Title").len(120)

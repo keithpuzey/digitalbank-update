@@ -2,14 +2,14 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
 	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="${pageTitle} + ' - Demo Environments'">Demo Environments</title>
+	<title th:text="${v.name} + ' by Perforce'">Demo by Perforce</title>
 	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 	<link rel="stylesheet" th:href="@{/css/portal.css}">
 </head>
 <body class="portal">
 <nav class="pt-nav"><div class="in">
-	<a class="pt-brand" th:href="@{/}"><span class="logo"><i class="fa fa-cubes"></i></span> Demo Environments</a>
+	<a class="pt-brand" th:href="@{/}"><span class="logo"><i class="fa fa-cubes"></i></span> <span class="pt-brand-name">Demo Environments <small class="by-perf">by Perforce</small></span></a>
 	<div class="links">
 		<a th:href="@{/#demos}">Demos</a>
 		<a th:href="@{/swagger-ui/index.html}">API docs</a>
@@ -20,7 +20,7 @@
 	</div></div></nav>
 <header class="pt-demo-hero" th:style="|--c:${v.color};--c2:${v.color2}|"><div class="in">
 	<span class="ico"><i class="fa" th:classappend="${v.icon}"></i></span>
-	<div><div class="ind" th:text="${v.industry}"></div><h1 th:text="${v.name}">Demo</h1><p th:text="${v.tagline}"></p></div>
+	<div><div class="ind" th:text="${v.industry}"></div><h1><span th:text="${v.name}">Demo</span> <small class="by-perf">by Perforce</small></h1><p th:text="${v.tagline}"></p></div>
 	<div class="actions">
 		<a class="pt-btn primary" id="launch-demo" th:if="${signedIn}" th:classappend="${!c.live} ? 'disabled'" th:href="@{${c.launch}}"><i class="fa fa-play"></i> Open <span th:text="${v.name}"></span></a>
 		<th:block th:if="${!signedIn and !v.builtIn and v.hasRoles()}">

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="vt-hl-hello">
+					<div><h2 th:text="'Hello, ' + ${firstName}">Hello</h2><p th:text="${role != null} ? ${role.tagline} : ${v.tagline}"></p></div>
+					<div th:replace="~{vertical/parts :: quick}"></div>
+				</div>
+				<div th:replace="~{vertical/parts :: kpis}"></div>
+				<div class="vt-hl-grid">
+					<div class="vt-hl-next card" th:with="appt=${mineBy['appointment']}">
+						<div class="card-body">
+							<div class="lbl"><i class="fa fa-calendar-check-o"></i> Next appointment</div>
+							<th:block th:if="${appt != null}" th:with="r=${appt.rows[0]}">
+								<div class="big" th:text="${@vfmt.title(appt.entity, r)}"></div>
+								<div class="sub"><th:block th:each="f : ${appt.entity.listFieldsFor(appt.all)}" th:if="${f.column != appt.entity.titleField and f.column != 'status' and f.column != 'id' and f.column != 'username' and r[f.column] != null}"><span th:text="${@vfmt.cell(f, r)}"></span> </th:block></div>
+								<a class="btn btn-sm btn-vt mt-2" th:href="@{/v/{k}/appointment/{id}(k=${v.key}, id=${r['id']})}">Open</a>
+							</th:block>
+							<p class="text-muted mb-0" th:if="${appt == null}">Nothing booked. Choose Book an appointment above.</p>
+						</div></div>
+					<div class="card" th:with="rx=${mineBy['prescription']}"><div class="card-header"><strong>Prescriptions</strong> <a class="float-right" th:href="@{/v/{k}/prescription(k=${v.key})}">View all</a></div>
+						<div class="card-body p-0"><div class="vt-listrow" th:if="${rx != null}" th:each="r : ${rx.rows}"><span th:text="${@vfmt.title(rx.entity, r)}"></span>
+							<span class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></div>
+							<div class="p-3 text-muted" th:if="${rx == null}">No prescriptions.</div></div></div>
+					<div class="card" th:with="lab=${mineBy['lab_result']}"><div class="card-header"><strong>Lab results</strong> <a class="float-right" th:href="@{/v/{k}/lab_result(k=${v.key})}">View all</a></div>
+						<div class="card-body p-0"><div class="vt-listrow" th:if="${lab != null}" th:each="r : ${lab.rows}"><span th:text="${@vfmt.title(lab.entity, r)}"></span>
+							<span class="badge" th:if="${r['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></div>
+							<div class="p-3 text-muted" th:if="${lab == null}">No results yet.</div></div></div>
+				</div>
+				<h5 class="mt-3 mb-2">Explore</h5>
+				<div class="vt-tiles"><a class="vt-tile" th:each="x : ${v.menuEntities(roleKey)}" th:id="|tile-${x.key}|" th:href="@{/v/{k}/{e}(k=${v.key}, e=${x.key})}">
+					<div class="ico"><i class="fa" th:classappend="${x.icon}"></i></div><div class="t" th:text="${x.plural}"></div><div class="s" th:text="${x.intro}"></div></a></div>
+				<div th:replace="~{vertical/parts :: empty}"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

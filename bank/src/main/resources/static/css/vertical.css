@@ -97,20 +97,20 @@
 .header.vt .vt-top-title { font-weight:700; font-size:16px; color:#1b2537; line-height:40px; margin-left:12px; }
 .header.vt .vt-top-title .fa { color:var(--vt); margin-right:6px; }
 .header.vt .vt-top-title small { color:#6b7a90; margin-left:8px; font-weight:500; }
-.header.vt .vt-user { display:inline-flex; align-items:center; gap:8px; color:#1b2537; text-decoration:none; }
-.header.vt .vt-avatar { width:32px; height:32px; border-radius:50%; background:var(--vt); color:#fff; display:inline-flex; align-items:center; justify-content:center; }
+.header.vt .vt-user, .vt-topbar .vt-user { display:inline-flex; align-items:center; gap:8px; color:#1b2537; text-decoration:none; }
+.header.vt .vt-avatar, .vt-topbar .vt-avatar { width:32px; height:32px; border-radius:50%; background:var(--vt); color:#fff; display:inline-flex; align-items:center; justify-content:center; }
 .breadcrumbs .breadcrumb a { color: var(--vt, #2563eb); }
 
 /* profile menu: forms behave like links, role switcher */
-.header.vt .user-menu .vt-menu-form { margin:0; }
-.header.vt .user-menu .vt-menu-form button.nav-link { display:block; width:100%; text-align:left; background:none; border:0; cursor:pointer; padding:.5rem 1rem; font:inherit; color:inherit; }
-.header.vt .user-menu .vt-menu-form button.nav-link:hover, .header.vt .user-menu a.nav-link:hover { background:#f3f5f9; }
-.header.vt .user-menu .vt-menu-label { padding:.35rem 1rem; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#8a97ab; }
-.header.vt .user-menu .vt-menu-sep { border-top:1px solid #e8ecf3; margin:4px 0; }
-.header.vt .user-menu .vt-role-on { color:var(--vt); margin-left:8px; }
-.header.vt .user-menu { min-width: 230px; }
-.header.vt .user-menu .nav-link, .header.vt .user-menu .vt-menu-form button.nav-link { white-space: nowrap; }
-.header.vt .user-menu .nav-link .fa { width: 18px; text-align: center; }
+.header.vt .user-menu .vt-menu-form, .vt-topbar .user-menu .vt-menu-form { margin:0; }
+.header.vt .user-menu .vt-menu-form button.nav-link, .vt-topbar .user-menu .vt-menu-form button.nav-link { display:block; width:100%; text-align:left; background:none; border:0; cursor:pointer; padding:.5rem 1rem; font:inherit; color:inherit; }
+.header.vt .user-menu .vt-menu-form button.nav-link:hover, .header.vt .user-menu a.nav-link:hover, .vt-topbar .user-menu .vt-menu-form button.nav-link:hover, .vt-topbar .user-menu a.nav-link:hover { background:#f3f5f9; }
+.header.vt .user-menu .vt-menu-label, .vt-topbar .user-menu .vt-menu-label { padding:.35rem 1rem; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#8a97ab; }
+.header.vt .user-menu .vt-menu-sep, .vt-topbar .user-menu .vt-menu-sep { border-top:1px solid #e8ecf3; margin:4px 0; }
+.header.vt .user-menu .vt-role-on, .vt-topbar .user-menu .vt-role-on { color:var(--vt); margin-left:8px; }
+.header.vt .user-menu, .vt-topbar .user-menu { min-width: 230px; }
+.header.vt .user-menu .nav-link, .header.vt .user-menu .vt-menu-form button.nav-link, .vt-topbar .user-menu .nav-link, .vt-topbar .user-menu .vt-menu-form button.nav-link { white-space: nowrap; }
+.header.vt .user-menu .nav-link .fa, .vt-topbar .user-menu .nav-link .fa { width: 18px; text-align: center; }
 
 /* catalogue pictures */
 .vt-card .pic { display:block; position:relative; background:#f4f6fb; border-bottom:1px solid #e3e8f0; }

@@ -160,6 +160,10 @@ The public landing page ([index.jsp](bank/src/main/resources/templates/index.jsp
   * The API Admin user credentials are as follows:
     * admin@demo.io/Demo123!
 
+## Vertical metadata API
+
+`GET /api/v1/verticals/{key}/meta` describes a vertical (item types, fields, workflow actions, related-item buttons and basket settings) and `GET /api/v1/verticals/{key}/{type}/options/{field}` lists the choices for a reference field. The Windows desktop client uses them to show every vertical without a page of its own for each one.
+
 ## Sign-in methods report
 
 The back office has **Demo Reports > Sign-in Methods**. It shows, for the last 24 hours, 7, 30 or 90 days, how people signed in (username and password, OAuth 2, Keycloak SSO, each sign-in options page, mobile hand-off), with successful and failed counts and the channel (web, Android, iOS, API). The method is stored on each sign-in event in the audit log. The Windows desktop app is recorded as its own channel ("Windows app").
@@ -232,9 +236,6 @@ It is off by default (`io.digisic.sso.enabled=false`) and switched on by `deploy
 * Because Keycloak uses host port 8080, the bank's plain-HTTP port is now 8081 (HTTPS stays on 8443).
 * The imported client accepts any redirect URI and ships with a known secret and admin password: demo use only.
 * The compose file pulls a prebuilt bank image; rebuild and use an image that contains this version.
-
-The platform console overview (`/admin/platform`) now also embeds the Digital Bank dashboard: customers, deposits,
-sign-ins (24h, by channel, with sparkline), audit activity chart and transaction volume.
 
 ### Keycloak behind Caddy (automatic certificates)
 

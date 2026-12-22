@@ -318,7 +318,19 @@ The same application now hosts fourteen demo verticals. Financial is the origina
 | manufacturing | DigiForge | Manufacturing (parts, work orders through quality check, machine incidents) |
 | streaming | DigiStream | Entertainment and streaming (plans, subscriptions, watchlist, ratings) |
 | realestate | DigiHomes | Real estate (listings, viewings, offers; Buyer and Estate agent scenarios) |
+| crm | DigiCRM | Customer relationship management (pipeline board, leads that convert to account + contact + deal, accounts, contacts, activities, cases; Sales rep and Sales manager scenarios) |
 | policy | DigiPolicy | Governance, risk and compliance: Policy & Control Hub (see below) |
+
+### Vertical screen layouts
+
+Each vertical has its own look, set in its `VerticalDef` with `.look(nav, skin, homeKind)`, and does not follow the Digital Bank layout (the bank itself is unchanged).
+
+* **Navigation**: `top` (a bar across the top: DigiShop, DigiGrocer, DigiTravel, DigiMobile, DigiGov, DigiStream, DigiHomes) or `side` (a coloured side menu: DigiHealth, DigiCover, DigiShip, DigiPower, DigiForge, DigiCRM).
+* **Skin**: colours, type and corner style per vertical (`vt-skin-*` in `css/vertical-layouts.css`).
+* **Home screen**: `storefront`, `travel`, `health`, `crm`, `tracker` or the default `dashboard` (templates `vertical/home-*.html`).
+* **List views**: set per entity with `.view(...)`: `board` (one column per status: pipeline, cases, claims, work orders), `tickets` (boarding-pass cards), `cards`, `agenda` (dated rows), or the default table / catalogue grid.
+* **Desktop**: the separate Perforce Demos Windows app (tiles, a branded login per demo, then the demo; the bank has its own app) reads the same settings from `/api/v1/verticals/{key}/meta` (`nav`, `skin`, `homeKind`, `kpis`, per entity `view`) and the demo tiles and login pages from `GET /api/v1/verticals/public` (no sign-in) and draws the matching layout.
+* **Database**: DigiCRM adds Flyway migration `V20__crm.sql`, so redeploy the server image to pick it up.
 
 ### DigiPolicy: Policy & Control Hub (open website, no login)
 

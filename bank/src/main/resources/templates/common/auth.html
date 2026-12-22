@@ -8,7 +8,7 @@
 </div>
 
 <aside th:fragment="brand (step)" class="auth-brand">
-    <a th:href="@{/home}" class="brand-logo" id="auth-logo"><span class="brand-mark">&#9670;</span>Digital Bank</a>
+    <a th:href="@{/home}" class="brand-logo" id="auth-logo"><span class="brand-mark">&#9670;</span><span class="brand-name">Digital Bank <small class="by-perf">by Perforce</small></span></a>
     <div>
         <h2>Open your account in two quick steps.</h2>
         <p class="hide-sm">It takes about two minutes. You'll get a checking and a savings account to start with.</p>
@@ -35,7 +35,7 @@
 
 <!-- Brand panel for sign-up started from one demo: that demo's colours, name and highlights -->
 <aside th:fragment="brandDemo (step, v)" class="auth-brand" th:style="|background:linear-gradient(150deg,${v.color},${v.color2})|">
-    <a th:href="@{/demo/{k}(k=${v.key})}" class="brand-logo" id="auth-logo"><span class="brand-mark"><i class="fa" th:classappend="${v.icon}"></i></span><span th:text="${v.name}">Demo</span></a>
+    <a th:href="@{/demo/{k}(k=${v.key})}" class="brand-logo" id="auth-logo"><span class="brand-mark"><i class="fa" th:classappend="${v.icon}"></i></span><span class="brand-name"><span th:text="${v.name}">Demo</span> <small class="by-perf">by Perforce</small></span></a>
     <div>
         <h2 th:text="'Create your ' + ${v.name} + ' account'">Create your account</h2>
         <p class="hide-sm">It takes about two minutes. One account works in every demo, and sample data is loaded for you the first time you sign in.</p>
@@ -61,7 +61,7 @@
 
 <!-- Generic brand panel for sign-up started from the main demo page -->
 <aside th:fragment="brandAll (step)" class="auth-brand">
-    <a th:href="@{/}" class="brand-logo" id="auth-logo"><span class="brand-mark"><i class="fa fa-cubes"></i></span>Demo Environments</a>
+    <a th:href="@{/}" class="brand-logo" id="auth-logo"><span class="brand-mark"><i class="fa fa-cubes"></i></span><span class="brand-name">Demo Environments <small class="by-perf">by Perforce</small></span></a>
     <div>
         <h2>One account for all the demos.</h2>
         <p class="hide-sm">Register once and use the same sign-in across every industry demo: banking, retail, travel, health, insurance and more.</p>

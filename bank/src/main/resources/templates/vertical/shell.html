@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
     <link rel="stylesheet" th:href="@{/css/app.css}" />
     <link rel="stylesheet" th:href="@{/css/vertical.css}"/>
+    <link rel="stylesheet" th:href="@{/css/vertical-layouts.css}"/>
 </head>
 
 <!-- Left menu: only this demo's own navigation (no Digital Bank branding or links) -->
@@ -55,14 +56,20 @@
 </aside>
 
 <!-- Top bar: this demo's name and the signed-in user -->
-<header th:fragment="header" id="header" class="header vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+<header th:fragment="sidehead" id="header" class="header vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
     <div class="header-menu">
         <div class="col-sm-7">
             <a id="menuToggle" class="menutoggle pull-left"><i class="fa fa fa-tasks"></i></a>
             <div class="header-left"><span class="vt-top-title"><i class="fa" th:classappend="${v.icon}"></i> <span th:text="${v.name}">Demo</span> <small th:text="${role != null} ? ${role.label} : ${v.industry}"></small></span></div>
         </div>
         <div class="col-sm-5">
-            <div class="user-area dropdown">
+            <th:block th:replace="~{vertical/shell :: usermenu}"></th:block>
+        </div>
+    </div>
+</header>
+
+<!-- The signed-in user, role switch, currency and data menu (used by both navigation styles) -->
+<div th:fragment="usermenu" class="user-area dropdown">
                 <a href="#" class="dropdown-toggle vt-user" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="vt-user-menu">
                     <span class="vt-avatar"><i class="fa fa-user"></i></span><span class="vt-uname" th:text="${firstName}">User</span><span class="vt-ccy-chip" id="vt-ccy-chip" th:if="${@money.converted}" th:text="${@money.code()}"></span>
                 </a>
@@ -87,9 +94,23 @@
                     <a class="nav-link" th:href="@{/logout(vertical=${v.key})}"><i class="fa fa-power-off"></i>&nbsp;Sign out</a>
                 </div>
             </div>
-        </div>
-    </div>
+
+<!-- Top navigation, for the businesses whose screens read better with a bar across the top -->
+<header th:fragment="topbar" class="vt-topbar vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+    <a class="vt-tb-brand" th:href="@{/v/{k}(k=${v.key})}"><span class="mark"><i class="fa" th:classappend="${v.icon}"></i></span><span class="nm" th:text="${v.name}">Demo</span></a>
+    <nav class="vt-tb-menu">
+        <a id="vt-menu-home" th:href="@{/v/{k}(k=${v.key})}">Overview</a>
+        <a id="vt-menu-trip" th:if="${v.key == 'travel' and (roleKey == 'flights' or roleKey == 'trains')}" th:href="@{/v/travel/trip/{m}(m=${roleKey == 'flights' ? 'flight' : 'train'})}" th:text="${roleKey == 'flights' ? 'Book a flight' : 'Book a train'}">Book</a>
+        <a th:each="x : ${v.menuEntities(roleKey)}" th:id="|vt-menu-${x.key}|" th:href="@{/v/{k}/{e}(k=${v.key}, e=${x.key})}" th:text="${x.plural}">Items</a>
+        <a id="vt-menu-basket" th:if="${v.hasBasket()}" th:href="@{/v/{k}/basket(k=${v.key})}"><i class="fa fa-shopping-cart"></i> Basket <span class="vt-basket-badge" th:if="${basketCount > 0}" th:text="${basketCount}">0</span></a>
+        <a id="vt-menu-about" th:href="@{/demo/{k}(k=${v.key})}">About this demo</a>
+    </nav>
+    <div class="vt-tb-right"><span class="vt-tb-role" th:if="${role != null}" th:text="${role.label}"></span>
+        <th:block th:replace="~{vertical/shell :: usermenu}"></th:block></div>
 </header>
+
+<!-- Nothing: the top navigation replaces the left menu -->
+<th:block th:fragment="nothing"></th:block>
 
 <!-- Page title bar -->
 <div th:fragment="crumbs (pageTitle)" class="breadcrumbs">

@@ -22,6 +22,7 @@ public class HealthVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("health", "DigiHealth", "Healthcare", "fa-heartbeat", "#c2185b", "#7b0f39")
+                .look("side", "health", "health")
                 .tagline("Patients, doctors and pharmacists on one platform")
                 .intro("Healthcare demo with three scenarios: a patient books visits and manages prescriptions, a doctor runs the clinic and issues prescriptions, and a pharmacist dispenses them and manages stock. All patient data is synthetic.")
                 .highlight("Patient, Doctor and Pharmacist scenarios", "Slot-based appointment booking", "Prescription lifecycle across three roles", "Medicine stock control");
@@ -69,7 +70,7 @@ public class HealthVertical implements VerticalModule {
                 .adminOnlyCreate().editableBy("pharmacist").onlyFor("pharmacist").createLabel("Add medicine")
                 .intro("Medicines in stock. Edit a line to restock it.").order("name"));
 
-        v.entity(EntityDef.record("appointment", "health_appointment", "Appointment", "Appointments", "fa-calendar-check-o")
+        v.entity(EntityDef.record("appointment", "health_appointment", "Appointment", "Appointments", "fa-calendar-check-o").view("agenda")
                 .statuses("SCHEDULED", "CHECKED_IN", "COMPLETED", "CANCELLED", "NO_SHOW")
                 .ref("provider_id", "Provider", "provider", "name").sys()
                 .ref("slot_id", "Appointment slot", "slot", "slot_label").req().where("status = 'AVAILABLE'")
@@ -84,7 +85,7 @@ public class HealthVertical implements VerticalModule {
                 .staffAction("doctor", "noshow", "Mark no-show", "fa-user-times", "warning", "NO_SHOW", "SCHEDULED")
                 .cta("Issue prescription", "fa-medkit", "prescription", "appointment_id").ctaFor("doctor"));
 
-        v.entity(EntityDef.record("prescription", "health_prescription", "Prescription", "Prescriptions", "fa-medkit")
+        v.entity(EntityDef.record("prescription", "health_prescription", "Prescription", "Prescriptions", "fa-medkit").view("cards")
                 .statuses("ACTIVE", "REFILL_REQUESTED", "APPROVED", "READY_TO_COLLECT", "REJECTED", "EXPIRED")
                 .ref("appointment_id", "Appointment", "appointment", "reason").req().where("status IN ('CHECKED_IN','COMPLETED')")
                 .selectFrom("medication", "Medication", "SELECT name FROM health_medication ORDER BY name", "Atorvastatin", "Metformin", "Lisinopril").req()
@@ -101,7 +102,7 @@ public class HealthVertical implements VerticalModule {
                 .staffAction("pharmacist", "dispense", "Dispense", "fa-medkit", "success", "READY_TO_COLLECT", "APPROVED")
                 .staffAction("pharmacist", "reject", "Cannot supply", "fa-ban", "danger", "REJECTED", "APPROVED"));
 
-        v.entity(EntityDef.record("lab_result", "health_lab_result", "Lab result", "Lab results", "fa-flask")
+        v.entity(EntityDef.record("lab_result", "health_lab_result", "Lab result", "Lab results", "fa-flask").view("cards")
                 .text("test_name", "Test").req().len(100)
                 .dec("result_value", "Result")
                 .text("unit", "Unit").len(20)

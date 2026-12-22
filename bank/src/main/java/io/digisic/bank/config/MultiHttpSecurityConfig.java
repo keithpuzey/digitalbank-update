@@ -89,6 +89,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             .requestMatchers(HttpMethod.POST, Constants.URI_API_AUTH).permitAll()
             .requestMatchers(HttpMethod.POST, "/api/v1/auth/oauth2", "/api/v1/auth/sso", "/api/v1/auth/handoff").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/v1/auth/options").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/verticals/public").permitAll()
             .requestMatchers(HttpMethod.POST, UserController.URI_API_REGISTER).permitAll()
             .requestMatchers(HttpMethod.GET, Constants.URI_API_HEALTHCHECK).permitAll()
             

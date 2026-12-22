@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{vertical/shell :: head}"/>
-<body>
-	<aside th:replace="~{vertical/shell :: left}"></aside>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
 	<div id="right-panel" class="right-panel">
-		<header th:replace="~{vertical/shell :: header}"/>
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
 		<div th:replace="~{vertical/shell :: crumbs (pageTitle=${pageTitle})}"/>
 		<div class="content mt-3">
 			<div class="animated fadeIn">
@@ -60,8 +60,60 @@
 					</div>
 				</div>
 
+				<!-- board: one column per status (pipeline, cases, applications, work orders) -->
+				<div class="vt-board" th:if="${e.view == 'board' and !result.rows.isEmpty()}" th:id="|board-${e.key}|">
+					<div class="vt-col" th:each="st : ${e.statuses}" th:with="inCol=${@vfmt.column(result.rows, st)}">
+						<h4><span th:text="${@vfmt.pretty(st)}"></span><span class="n" th:text="${#lists.size(inCol)}"></span></h4>
+						<div class="vt-total" th:if="${e.priceField != null}" th:text="${@vfmt.money(@vfmt.sum(inCol, e.priceField))}"></div>
+						<a class="vt-deal" th:each="row : ${inCol}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}">
+							<b th:text="${@vfmt.title(e, row)}"></b>
+							<span class="s" th:if="${e.subtitleField != null and row[e.subtitleField] != null}" th:text="${@vfmt.cell(e.fields[e.subtitleField], row)}"></span>
+							<span class="p" th:if="${e.priceField != null and row[e.priceField] != null}" th:text="${@vfmt.money(row[e.priceField])}"></span>
+							<span class="chip" th:if="${e.badgeField != null and row[e.badgeField] != null}" th:text="${@vfmt.pretty('' + row[e.badgeField])}"></span>
+							<span class="o" th:if="${seesAll and row['username'] != null}" th:text="${row['username']}"></span>
+						</a>
+						<div class="vt-nothing" th:if="${inCol.isEmpty()}">Nothing here</div>
+					</div>
+				</div>
+
+				<!-- tickets: boarding-pass style cards for bookings and shipments -->
+				<div class="vt-tickets" th:if="${e.view == 'tickets' and !result.rows.isEmpty()}" th:id="|tickets-${e.key}|">
+					<a class="vt-ticket" th:each="row : ${result.rows}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}">
+						<div class="stub"><i class="fa" th:classappend="${e.icon}"></i><span class="id" th:text="'#' + ${row['id']}"></span></div>
+						<div class="main">
+							<div class="t" th:text="${@vfmt.title(e, row)}"></div>
+							<div class="facts"><th:block th:each="f : ${e.listFieldsFor(seesAll)}" th:if="${f.column != e.titleField and f.column != 'status' and f.column != 'id' and f.column != 'username' and row[f.column] != null}">
+								<span><small th:text="${f.label}"></small><b th:text="${@vfmt.cell(f, row)}"></b></span></th:block></div>
+						</div>
+						<div class="end"><span class="badge" th:if="${row['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(row['status'])}" th:text="${@vfmt.pretty(row['status'])}"></span>
+							<small th:if="${seesAll and row['username'] != null}" th:text="${row['username']}"></small></div>
+					</a>
+				</div>
+
+				<!-- cards: people, accounts, policies, prescriptions -->
+				<div class="vt-reccards" th:if="${e.view == 'cards' and !result.rows.isEmpty()}" th:id="|cards-${e.key}|">
+					<a class="vt-reccard" th:each="row : ${result.rows}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}">
+						<div class="top"><span class="av"><i class="fa" th:classappend="${e.icon}"></i></span>
+							<div class="who"><b th:text="${@vfmt.title(e, row)}"></b>
+								<small th:if="${e.subtitleField != null and row[e.subtitleField] != null}" th:text="${@vfmt.cell(e.fields[e.subtitleField], row)}"></small></div>
+							<span class="badge" th:if="${row['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(row['status'])}" th:text="${@vfmt.pretty(row['status'])}"></span></div>
+						<dl><th:block th:each="f : ${e.listFieldsFor(seesAll)}" th:if="${f.column != e.titleField and f.column != e.subtitleField and f.column != 'status' and f.column != 'id' and row[f.column] != null}">
+							<dt th:text="${f.label}"></dt><dd th:text="${@vfmt.cell(f, row)}"></dd></th:block></dl>
+					</a>
+				</div>
+
+				<!-- agenda: dated items in time order -->
+				<div class="vt-agenda" th:if="${e.view == 'agenda' and !result.rows.isEmpty()}" th:id="|agenda-${e.key}|">
+					<a class="vt-slot" th:each="row : ${result.rows}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${e.key}, id=${row['id']})}">
+						<div class="when" th:if="${e.agendaField != null}"><b th:text="${@vfmt.cell(e.agendaField, row)}"></b></div>
+						<div class="what"><b th:text="${@vfmt.title(e, row)}"></b>
+							<small><th:block th:each="f : ${e.listFieldsFor(seesAll)}" th:if="${f.column != e.titleField and f.column != 'status' and f.column != 'id' and (e.agendaField == null or f.column != e.agendaField.column) and row[f.column] != null}"><span th:text="${@vfmt.cell(f, row)}"></span> </th:block></small></div>
+						<span class="badge" th:if="${row['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(row['status'])}" th:text="${@vfmt.pretty(row['status'])}"></span>
+					</a>
+				</div>
+
 				<!-- table for records and plain catalogues -->
-				<div class="card" th:if="${!e.grid and !result.rows.isEmpty()}"><div class="card-body p-0 table-responsive">
+				<div class="card" th:if="${!e.grid and e.view == null and !result.rows.isEmpty()}"><div class="card-body p-0 table-responsive">
 					<table class="table table-hover mb-0" th:id="|table-${e.key}|">
 						<thead><tr><th>#</th><th th:each="f : ${e.listFieldsFor(seesAll)}" th:text="${f.label}"></th><th th:if="${e.isRecord()}">Status</th></tr></thead>
 						<tbody><tr th:each="row : ${result.rows}">

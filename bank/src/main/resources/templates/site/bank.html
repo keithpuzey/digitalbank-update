@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Digital Bank | Banking that works as hard as you do</title>
+<title>Digital Bank by Perforce | Banking that works as hard as you do</title>
 <meta name="description" content="Digital Bank - modern checking, savings, cards and loans. A demo application for software testing.">
 <link rel="icon" type="image/png" th:href="@{/images/favicon.png}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,6 +131,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-
 
 @media(max-width:1000px){.hero .grid,.security{grid-template-columns:1fr;}.visual{display:none;}.products{grid-template-columns:repeat(2,1fr);}.features{grid-template-columns:1fr 1fr;}footer .cols{grid-template-columns:1fr 1fr;}}
 @media(max-width:768px){.nav-links,.nav-cta{display:none;}.hamburger{display:flex;}.products,.features{grid-template-columns:1fr;}.cta-band{padding:36px;}.hero{padding:120px 0 80px;}}
+.logo-name{display:flex;flex-direction:column;line-height:1.1}.logo-name .by-perf{display:block;font-size:10px;font-weight:500;letter-spacing:.06em;opacity:.75;margin-top:2px}
 </style>
 </head>
 <body>
@@ -142,7 +143,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-
 
 <nav class="top" id="topNav">
   <div class="container inner">
-    <a href="#" class="logo" id="logo"><span class="logo-mark">&#9670;</span>Digital Bank</a>
+    <a href="#" class="logo" id="logo"><span class="logo-mark">&#9670;</span><span class="logo-name">Digital Bank<small class="by-perf">by Perforce</small></span></a>
     <div class="nav-links">
       <a class="link" href="#products" id="nav-products">Products</a>
       <a class="link" href="#rates" id="nav-rates">Rates</a>
@@ -294,7 +295,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-
       <div><h5>Account</h5><a th:href="@{/login}">Login</a><a th:href="@{/signup}">Open account</a></div>
       <div><h5>Demos</h5><a th:href="@{/demos}">Demo Directory</a><a href="https://blazedemo.com">Travel Website</a><a th:href="@{/demos/pages/query.html}">Database Demo</a></div>
     </div>
-    <div class="legal"><span>&copy; Digital Bank. Demo application &mdash; not a real financial institution.</span><span>Rates shown are illustrative.</span></div>
+    <div class="legal"><span>&copy; Digital Bank by Perforce. Demo application &mdash; not a real financial institution.</span><span>Rates shown are illustrative.</span></div>
   </div>
 </footer>
 

@@ -16,7 +16,7 @@ public class VerticalRegistry {
     public static final String PLATFORM = "platform";
 
     private static final List<String> ORDER = List.of(FINANCIAL, "retail", "travel", "grocery", "health",
-            "insurance", "telecom", "logistics", "gov", "utilities", "manufacturing", "streaming", "realestate", "policy");
+            "insurance", "telecom", "logistics", "gov", "utilities", "manufacturing", "streaming", "realestate", "crm", "policy");
 
     private final Map<String, VerticalModule> modules = new LinkedHashMap<>();
     private final Map<String, VerticalDef> defs = new LinkedHashMap<>();

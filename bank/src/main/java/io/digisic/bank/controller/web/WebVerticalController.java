@@ -98,10 +98,55 @@ public class WebVerticalController extends WebCommonController {
             mine.add(m);
         }
         model.addAttribute("kpis", kpis);
+        model.addAttribute("isAdmin", admin);
         model.addAttribute("mine", mine);
         model.addAttribute("hasData", !mine.isEmpty());
         model.addAttribute("pageTitle", v.name);
-        return "vertical/home";
+
+        // pieces that the themed home screens draw: featured catalogue items, a board of the first board-style entity, and the latest rows by entity
+        Map<String, Object> byKey = new LinkedHashMap<>();
+        for (Map<String, Object> m : mine) byKey.put(((EntityDef) m.get("entity")).key, m);
+        model.addAttribute("mineBy", byKey);
+        for (EntityDef e : v.menuEntities(rk)) {
+            if (e.grid && !model.containsAttribute("featured")) {
+                EntityStore.Query q = new EntityStore.Query();
+                q.size = 8;
+                store.refreshOptions(e);
+                model.addAttribute("featuredEntity", e);
+                model.addAttribute("featured", store.list(v, e, q).rows);
+                model.addAttribute("featuredCanBasket", v.hasBasket() && v.basket.catalogEntity.equals(e.key));
+                List<Map<String, Object>> facets = new ArrayList<>();
+                for (EntityDef.Field f : e.facetFields()) {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("field", f);
+                    m.put("options", facetOptions(v, e, f, principal.getName(), admin));
+                    facets.add(m);
+                }
+                model.addAttribute("featuredFacets", facets);
+            }
+            if ("board".equals(e.view) && !model.containsAttribute("board")) {
+                EntityStore.Query q = new EntityStore.Query();
+                q.size = 100;
+                if (!e.seesAll(admin, rk)) q.owner = principal.getName();
+                List<Map<String, Object>> cols = new ArrayList<>();
+                List<Map<String, Object>> rows = store.list(v, e, q).rows;
+                for (String st : e.statuses) {
+                    Map<String, Object> c = new LinkedHashMap<>();
+                    List<Map<String, Object>> in = new ArrayList<>();
+                    BigDecimal sum = BigDecimal.ZERO;
+                    for (Map<String, Object> r : rows) if (st.equals(r.get("status"))) {
+                        in.add(r);
+                        if (e.priceField != null && r.get(e.priceField) instanceof Number n) sum = sum.add(new BigDecimal(n.toString()));
+                    }
+                    c.put("status", st); c.put("rows", in); c.put("sum", sum);
+                    cols.add(c);
+                }
+                model.addAttribute("boardEntity", e);
+                model.addAttribute("board", cols);
+            }
+        }
+        String kind = v.homeKind == null ? "dashboard" : v.homeKind;
+        return "vertical/home-" + kind;
     }
 
     @PostMapping("/{vk}/sample-data")
@@ -151,7 +196,7 @@ public class WebVerticalController extends WebCommonController {
         EntityStore.Query query = new EntityStore.Query();
         query.search = q;
         query.page = page;
-        query.size = e.grid ? 12 : 15;
+        query.size = "board".equals(e.view) ? 100 : "agenda".equals(e.view) ? 30 : e.grid ? 12 : 15;
         String rk = role(v);
         boolean seeAll = e.seesAll(admin, rk);
         if (e.isRecord() && (!seeAll || mine)) query.owner = principal.getName();

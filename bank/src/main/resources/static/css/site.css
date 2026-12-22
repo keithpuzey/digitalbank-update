@@ -115,3 +115,7 @@ body.sx{margin:0;font-family:Inter,"Open Sans",system-ui,-apple-system,"Segoe UI
   .sx-btn{padding:9px 13px;font-size:14px;}
   .sx-menu{min-width:min(270px,86vw);}
 }
+
+/* "by Perforce" under the brand name */
+.sx-logo-name { display:flex; flex-direction:column; line-height:1.1; }
+.sx-logo-name .by-perf { display:block; font-size:10px; font-weight:500; letter-spacing:.06em; opacity:.75; margin-top:2px; }

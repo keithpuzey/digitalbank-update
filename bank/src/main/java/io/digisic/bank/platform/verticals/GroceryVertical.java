@@ -19,6 +19,7 @@ public class GroceryVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("grocery", "DigiGrocer", "Retail - Groceries", "fa-shopping-basket", "#2e9e4f", "#17602d")
+                .look("top", "grocer", "storefront")
                 .tagline("Weekly shop with delivery slots")
                 .intro("Fill a basket from the aisles, choose a delivery window with limited capacity and decide how substitutions are handled.")
                 .highlight("Aisle browsing & dietary filters", "Delivery slot capacity", "Substitution preferences", "Picking to delivery tracking");
@@ -55,7 +56,7 @@ public class GroceryVertical implements VerticalModule {
                 .title("code").list("code", "description", "percent_off", "active").adminOnlyCreate()
                 .intro("Codes shoppers can enter in the basket."));
 
-        v.entity(EntityDef.record("order", "grocery_order", "Order", "Orders", "fa-shopping-basket")
+        v.entity(EntityDef.record("order", "grocery_order", "Order", "Orders", "fa-shopping-basket").view("cards")
                 .statuses("PLACED", "PICKING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED")
                 .ref("slot_id", "Delivery slot", "slot", "slot_label").req().where("booked < capacity")
                 .money("subtotal", "Subtotal").sys()

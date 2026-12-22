@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{vertical/shell :: head}"/>
-<body>
-	<aside th:replace="~{vertical/shell :: left}"></aside>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
 	<div id="right-panel" class="right-panel">
-		<header th:replace="~{vertical/shell :: header}"/>
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
 		<div th:replace="~{vertical/shell :: crumbs (pageTitle=${pageTitle})}"/>
 		<div class="content mt-3">
 			<div class="animated fadeIn">

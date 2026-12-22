@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="vt-crm-top">
+					<div><h2 th:text="'Good day, ' + ${firstName}">Hello</h2><p th:text="${role != null} ? ${role.tagline} : ${v.tagline}"></p></div>
+					<div th:replace="~{vertical/parts :: quick}"></div>
+				</div>
+				<div th:replace="~{vertical/parts :: kpis}"></div>
+				<div class="d-flex justify-content-between align-items-baseline mb-2" th:if="${board != null}">
+					<h4 class="mb-0">Pipeline</h4><a th:href="@{/v/{k}/{en}(k=${v.key}, en=${boardEntity.key})}">Open the board</a></div>
+				<div class="vt-board" th:if="${board != null}" id="home-board">
+					<div class="vt-col" th:each="c : ${board}">
+						<h4><span th:text="${@vfmt.pretty(c.status)}"></span><span class="n" th:text="${#lists.size(c.rows)}"></span></h4>
+						<div class="vt-total" th:text="${@vfmt.money(c.sum)}"></div>
+						<a class="vt-deal" th:each="row, st : ${c.rows}" th:if="${st.index < 3}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${boardEntity.key}, id=${row['id']})}">
+							<b th:text="${@vfmt.title(boardEntity, row)}"></b>
+							<span class="s" th:if="${boardEntity.subtitleField != null and row[boardEntity.subtitleField] != null}" th:text="${@vfmt.cell(boardEntity.fields[boardEntity.subtitleField], row)}"></span>
+							<span class="p" th:if="${boardEntity.priceField != null and row[boardEntity.priceField] != null}" th:text="${@vfmt.money(row[boardEntity.priceField])}"></span></a>
+					</div>
+				</div>
+				<div class="vt-crm-cols mt-3">
+					<div class="card" th:with="m=${mineBy['lead']}"><div class="card-header"><strong>Leads</strong> <a class="float-right" th:href="@{/v/{k}/lead(k=${v.key})}">View all</a></div>
+						<div class="card-body p-0"><a class="vt-listrow" th:if="${m != null}" th:each="r : ${m.rows}" th:href="@{/v/{k}/lead/{id}(k=${v.key}, id=${r['id']})}"><span><b th:text="${r['name']}"></b> <small class="text-muted" th:text="${r['company']}"></small></span>
+							<span class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></a>
+							<div class="p-3 text-muted" th:if="${m == null}">No leads.</div></div></div>
+					<div class="card" th:with="m=${mineBy['activity']}"><div class="card-header"><strong>Activities</strong> <a class="float-right" th:href="@{/v/{k}/activity(k=${v.key})}">View all</a></div>
+						<div class="card-body p-0"><a class="vt-listrow" th:if="${m != null}" th:each="r : ${m.rows}" th:href="@{/v/{k}/activity/{id}(k=${v.key}, id=${r['id']})}"><span><b th:text="${r['subject']}"></b> <small class="text-muted" th:text="${@vfmt.datetime(r['due_at'])}"></small></span>
+							<span class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></a>
+							<div class="p-3 text-muted" th:if="${m == null}">Nothing planned.</div></div></div>
+				</div>
+				<div th:replace="~{vertical/parts :: empty}"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

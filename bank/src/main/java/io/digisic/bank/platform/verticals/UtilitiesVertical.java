@@ -23,6 +23,7 @@ public class UtilitiesVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("utilities", "DigiPower", "Utilities", "fa-bolt", "#1565c0", "#0a2f66")
+                .look("side", "power", "dashboard")
                 .tagline("Electricity, gas and water accounts")
                 .intro("Open a supply account on a tariff, submit meter readings that generate bills, pay them and report outages.")
                 .highlight("Tariff comparison", "Meter readings to bills", "Bill payment", "Outage reporting & updates");
@@ -40,7 +41,7 @@ public class UtilitiesVertical implements VerticalModule {
                 .list("name", "utility", "unit_rate", "standing_charge", "unit_label")
                 .cta("Open an account", "fa-plug", "account", "tariff_id").order("utility, unit_rate"));
 
-        v.entity(EntityDef.record("account", "util_account", "Account", "Accounts", "fa-plug")
+        v.entity(EntityDef.record("account", "util_account", "Account", "Accounts", "fa-plug").view("cards")
                 .statuses("ACTIVE", "CLOSED")
                 .ref("tariff_id", "Tariff", "tariff", "name").req().where("active = 1")
                 .text("premises", "Supply address").req().len(200)
@@ -60,7 +61,7 @@ public class UtilitiesVertical implements VerticalModule {
                 .date("read_on", "Read on").sys()
                 .title("reading_value").list("account_id", "reading_value", "consumption", "read_on").createLabel("Submit a reading"));
 
-        v.entity(EntityDef.record("bill", "util_bill", "Bill", "Bills", "fa-file-text-o")
+        v.entity(EntityDef.record("bill", "util_bill", "Bill", "Bills", "fa-file-text-o").view("cards")
                 .statuses("ISSUED", "PAID", "OVERDUE")
                 .ref("account_id", "Account", "account", "meter_no").sys()
                 .text("period_label", "Period").sys()
@@ -72,7 +73,7 @@ public class UtilitiesVertical implements VerticalModule {
                 .action("pay", "Pay bill", "fa-credit-card", "primary", "PAID", "ISSUED", "OVERDUE")
                 .adminAction("overdue", "Mark overdue", "fa-exclamation-circle", "warning", "OVERDUE", "ISSUED"));
 
-        v.entity(EntityDef.record("outage", "util_outage", "Outage report", "Outages", "fa-warning")
+        v.entity(EntityDef.record("outage", "util_outage", "Outage report", "Outages", "fa-warning").view("board")
                 .statuses("REPORTED", "INVESTIGATING", "RESOLVED")
                 .text("area", "Area / postcode").req().len(100)
                 .select("utility", "Utility", "ELECTRICITY", "GAS", "WATER").req()

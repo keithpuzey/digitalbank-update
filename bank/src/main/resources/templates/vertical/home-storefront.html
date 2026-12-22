@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="vt-sf-hero">
+					<div class="copy">
+						<h1 th:text="${role != null} ? ${role.tagline} : ${v.tagline}">Welcome</h1>
+						<p th:text="${v.intro}"></p>
+						<form class="vt-sf-search" th:if="${featuredEntity != null and !featuredEntity.searchColumns.isEmpty()}" method="get" th:action="@{/v/{k}/{en}(k=${v.key}, en=${featuredEntity.key})}">
+							<input type="search" name="q" id="home-search" th:placeholder="'Search ' + ${featuredEntity.plural.toLowerCase()}"><button id="home-search-btn"><i class="fa fa-search"></i></button>
+						</form>
+						<form th:if="${v.lookup != null}" th:action="@{/v/{k}/lookup(k=${v.key})}" method="get" class="vt-sf-search mt-2">
+							<input name="q" id="lookup-q" th:placeholder="${v.lookup.label}" required><button id="lookup-btn"><i class="fa fa-search"></i></button>
+						</form>
+					</div>
+					<div class="chips"><span class="vt-chip" th:each="h : ${role != null} ? ${role.highlights} : ${v.highlights}" th:text="${h}"></span></div>
+				</div>
+				<div class="vt-cats" th:if="${featuredFacets != null and !featuredFacets.isEmpty()}">
+					<a th:each="o : ${featuredFacets[0].options}" th:href="@{/v/{k}/{en}(k=${v.key}, en=${featuredEntity.key}, __${'f_' + featuredFacets[0].field.column}__=${o[0]})}" th:text="${@vfmt.pretty(o[1])}"></a>
+				</div>
+				<div th:replace="~{vertical/parts :: kpis}"></div>
+				<div class="d-flex justify-content-between align-items-baseline mt-2 mb-2" th:if="${featuredEntity != null}">
+					<h4 class="mb-0" th:text="'Featured ' + ${featuredEntity.plural.toLowerCase()}">Featured</h4>
+					<a th:href="@{/v/{k}/{en}(k=${v.key}, en=${featuredEntity.key})}">See all</a>
+				</div>
+				<div th:replace="~{vertical/parts :: featuredgrid}"></div>
+				<div th:replace="~{vertical/parts :: tickets}"></div>
+				<div class="mt-3" th:replace="~{vertical/parts :: recent}"></div>
+				<div th:replace="~{vertical/parts :: empty}"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

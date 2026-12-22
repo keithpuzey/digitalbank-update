@@ -133,6 +133,8 @@ public class EntityDef {
     public List<String> searchColumns = new ArrayList<>();
     public List<String> facetColumns = new ArrayList<>();
     public boolean grid;
+    /** How the list is drawn: null = table (or cards when grid), "board" = columns by status, "tickets" = boarding-pass style cards, "cards" = rich record cards, "agenda" = dated timeline. */
+    public String view;
     public boolean userCreatable;
     public boolean adminEditable;
     public String revenueField;
@@ -222,6 +224,14 @@ public class EntityDef {
     public EntityDef search(String... c) { this.searchColumns = new ArrayList<>(Arrays.asList(c)); return this; }
     public EntityDef facets(String... c) { this.facetColumns = new ArrayList<>(Arrays.asList(c)); return this; }
     public EntityDef grid() { this.grid = true; return this; }
+    public EntityDef view(String v) { this.view = v; return this; }
+    public String getView() { return view; }
+    /** The date or time field an agenda is ordered by. */
+    public Field getAgendaField() {
+        for (Field f : fields.values()) if (f.type == Type.DATETIME) return f;
+        for (Field f : fields.values()) if (f.type == Type.DATE) return f;
+        return null;
+    }
     public EntityDef revenue(String c) { this.revenueField = c; return this; }
     public EntityDef order(String sql) { this.orderBy = sql; return this; }
     public EntityDef createLabel(String s) { this.createLabel = s; return this; }

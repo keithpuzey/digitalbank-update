@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
 	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="${v.name} + ' | ' + ${s['headline']} + ' ' + ${s['accent']}">Home</title>
+	<title th:text="${v.name} + ' by Perforce | ' + ${s['headline']} + ' ' + ${s['accent']}">Home</title>
 	<meta name="description" th:content="${s['lead']}">
 	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
@@ -19,7 +19,7 @@
 <div class="sx-notice warn" th:if="${!c['live']}"><i class="fa fa-exclamation-triangle"></i> This service is currently unavailable.</div>
 
 <nav class="sx-nav"><div class="wrap">
-	<a class="sx-logo" th:href="@{/demo/{k}(k=${v.key})}" id="site-logo"><i class="fa" th:classappend="${v.icon}"></i><span th:text="${v.name}">Brand</span></a>
+	<a class="sx-logo" th:href="@{/demo/{k}(k=${v.key})}" id="site-logo"><i class="fa" th:classappend="${v.icon}"></i><span class="sx-logo-name"><span th:text="${v.name}">Brand</span><small class="by-perf">by Perforce</small></span></a>
 	<div class="sx-links">
 		<a th:each="n : ${s['nav']}" th:href="|#${n[0]}|" th:text="${n[1]}" th:id="|nav-${n[0]}|">Link</a>
 	</div>
@@ -115,11 +115,11 @@
 
 <footer class="sx-foot"><div class="wrap">
 	<div class="cols">
-		<div><div class="sx-logo"><i class="fa" th:classappend="${v.icon}"></i><span th:text="${v.name}"></span></div><p th:text="${s['about']}">About</p></div>
+		<div><div class="sx-logo"><i class="fa" th:classappend="${v.icon}"></i><span class="sx-logo-name"><span th:text="${v.name}"></span><small class="by-perf">by Perforce</small></span></div><p th:text="${s['about']}">About</p></div>
 		<div th:each="g : ${s['footer']}"><h5 th:text="${g[0]}">Group</h5><a th:each="l : ${g[1]}" th:href="${signedIn} ? @{/v/{k}(k=${v.key})} : @{/v/{k}/login(k=${v.key}, role=${v.hasRoles() ? v.defaultRole : null})}" th:text="${l}">Link</a></div>
 		<div><h5>Demo</h5><a th:href="@{/}">All demo environments</a><a th:href="@{/demos}">Demo Directory</a><a th:href="@{/demo/{k}/about(k=${v.key})}">About this demo</a></div>
 	</div>
-	<div class="legal"><span th:text="'&copy; ' + ${v.name} + '. Demonstration site - not a real business.'">&copy;</span><span>All people, prices and data are fictional.</span></div>
+	<div class="legal"><span th:text="'&copy; ' + ${v.name} + ' by Perforce. Demonstration site - not a real business.'">&copy;</span><span>All people, prices and data are fictional.</span></div>
 </div></footer>
 <script>document.addEventListener('click',function(e){var d=document.querySelector('.sx-drop.open');if(d&&!d.contains(e.target))d.classList.remove('open');});</script>
 </body></html>

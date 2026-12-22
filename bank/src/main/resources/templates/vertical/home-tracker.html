@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="vt-tk-hero">
+					<h1 th:text="${role != null} ? ${role.tagline} : ${v.tagline}">Track</h1>
+					<p th:text="${v.intro}"></p>
+					<form th:if="${v.lookup != null}" th:action="@{/v/{k}/lookup(k=${v.key})}" method="get" class="vt-tk-search">
+						<i class="fa fa-search"></i><input name="q" id="lookup-q" th:placeholder="${v.lookup.label}" required><button id="lookup-btn">Track</button>
+					</form>
+					<div th:replace="~{vertical/parts :: quick}"></div>
+				</div>
+				<div th:replace="~{vertical/parts :: kpis}"></div>
+				<div th:replace="~{vertical/parts :: tickets}"></div>
+				<h5 class="mt-3 mb-2">Explore</h5>
+				<div class="vt-tiles"><a class="vt-tile" th:each="x : ${v.menuEntities(roleKey)}" th:id="|tile-${x.key}|" th:href="@{/v/{k}/{e}(k=${v.key}, e=${x.key})}">
+					<div class="ico"><i class="fa" th:classappend="${x.icon}"></i></div><div class="t" th:text="${x.plural}"></div><div class="s" th:text="${x.intro}"></div></a></div>
+				<div th:replace="~{vertical/parts :: empty}"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

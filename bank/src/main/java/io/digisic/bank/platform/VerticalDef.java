@@ -80,6 +80,16 @@ public class VerticalDef {
         this.key = key; this.name = name; this.industry = industry; this.icon = icon; this.color = color; this.color2 = color2;
     }
 
+    /** Navigation style: "side" (menu on the left, default) or "top" (a bar across the top). */
+    public String nav = "side";
+    /** Name of the look (css class vt-skin-NAME): colours, type and shape that suit the business. */
+    public String skin = "";
+    /** Which home screen to draw: storefront, travel, health, crm, dashboard (default), tracker or media. */
+    public String homeKind = "dashboard";
+    public VerticalDef look(String nav, String skin, String homeKind) { this.nav = nav; this.skin = skin; this.homeKind = homeKind; return this; }
+    public boolean isTopNav() { return "top".equals(nav); }
+    public String getSkin() { return skin; }
+    public String getHomeKind() { return homeKind; }
     public VerticalDef tagline(String s) { this.tagline = s; return this; }
     public VerticalDef intro(String s) { this.intro = s; return this; }
     public VerticalDef highlight(String... s) { for (String h : s) highlights.add(h); return this; }

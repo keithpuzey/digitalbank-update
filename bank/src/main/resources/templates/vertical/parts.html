@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+
+<!-- KPI strip -->
+<div th:fragment="kpis" class="vt-kpis">
+	<div class="vt-kpi" th:each="k : ${kpis}">
+		<div class="ico"><i class="fa" th:classappend="${k.kpi.icon}"></i></div>
+		<div><div class="lbl" th:text="${k.kpi.label}"></div><div class="val" th:text="${@vfmt.kpi(k.kpi, k.value)}"></div></div>
+	</div>
+</div>
+
+<!-- Quick actions: one button per thing the signed-in user can create here -->
+<div th:fragment="quick" class="vt-quick">
+	<a class="vt-qa" th:each="x : ${v.menuEntities(roleKey)}" th:if="${x.record and x.canCreate(isAdmin, roleKey)}" th:id="|qa-${x.key}|"
+	   th:href="@{/v/{k}/{e}/new(k=${v.key}, e=${x.key})}"><i class="fa" th:classappend="${x.icon}"></i><span th:text="${x.createLabel != null ? x.createLabel : 'New ' + x.label.toLowerCase()}">New</span></a>
+</div>
+
+<!-- Latest rows, one table per record type -->
+<div th:fragment="recent" class="card" th:each="m : ${mine}">
+	<div class="card-header d-flex justify-content-between">
+		<strong><span th:text="${m.all} ? 'Recent ' : 'Your recent '"></span><span th:text="${m.entity.plural.toLowerCase()}"></span></strong>
+		<a th:href="@{/v/{k}/{e}(k=${v.key}, e=${m.entity.key})}">View all</a>
+	</div>
+	<div class="card-body p-0"><table class="table table-hover mb-0">
+		<thead><tr><th th:each="f : ${m.entity.listFieldsFor(m.all)}" th:text="${f.label}"></th></tr></thead>
+		<tbody><tr th:each="row : ${m.rows}">
+			<td th:each="f : ${m.entity.listFieldsFor(m.all)}"><th:block th:replace="~{vertical/shell :: cell(${f}, ${row}, ${m.entity}, ${v})}"></th:block></td>
+		</tr></tbody></table></div>
+</div>
+
+<div th:fragment="empty" class="card" th:if="${!hasData}">
+	<div class="card-body vt-empty"><i class="fa fa-database"></i>
+		<p>You have no activity in this demo yet. Use the demo normally, or choose Load sample data from your profile menu (top right).</p>
+	</div>
+</div>
+
+<!-- Boarding-pass cards for the user's own bookings (record types whose view is tickets) -->
+<th:block th:fragment="tickets">
+	<th:block th:each="m : ${mine}" th:if="${m.entity.view == 'tickets'}">
+		<h5 class="mb-2 mt-3"><span th:text="${m.all} ? 'Recent ' : 'Your '"></span><span th:text="${m.entity.plural.toLowerCase()}"></span></h5>
+		<div class="vt-tickets">
+			<a class="vt-ticket" th:each="row : ${m.rows}" th:href="@{/v/{k}/{e}/{id}(k=${v.key}, e=${m.entity.key}, id=${row['id']})}">
+				<div class="stub"><i class="fa" th:classappend="${m.entity.icon}"></i><span class="id" th:text="'#' + ${row['id']}"></span></div>
+				<div class="main"><div class="t" th:text="${@vfmt.title(m.entity, row)}"></div>
+					<div class="facts"><th:block th:each="f : ${m.entity.listFieldsFor(m.all)}" th:if="${f.column != m.entity.titleField and f.column != 'status' and f.column != 'id' and f.column != 'username' and row[f.column] != null}">
+						<span><small th:text="${f.label}"></small><b th:text="${@vfmt.cell(f, row)}"></b></span></th:block></div></div>
+				<div class="end"><span class="badge" th:if="${row['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(row['status'])}" th:text="${@vfmt.pretty(row['status'])}"></span></div>
+			</a>
+		</div>
+	</th:block>
+</th:block>
+
+<!-- A catalogue grid: product, offer and property cards -->
+<div th:fragment="featuredgrid" class="vt-grid" th:if="${featured != null and !featured.isEmpty()}">
+	<div class="vt-card" th:each="row : ${featured}">
+		<a class="pic" th:if="${@productArt.supports(v.key, featuredEntity.key)}" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${featuredEntity.key}, id=${row['id']})}">
+			<img th:src="@{/img/{k}/{en}/{id}.svg(k=${v.key}, en=${featuredEntity.key}, id=${row['id']})}" th:alt="${@vfmt.title(featuredEntity, row)}" loading="lazy">
+			<span class="badge" th:if="${featuredEntity.badgeField != null and row[featuredEntity.badgeField] != null}" th:text="${@vfmt.pretty('' + row[featuredEntity.badgeField])}"></span></a>
+		<div class="band" th:unless="${@productArt.supports(v.key, featuredEntity.key)}"><i class="fa ico" th:classappend="${featuredEntity.icon}"></i>
+			<span class="badge" th:if="${featuredEntity.badgeField != null and row[featuredEntity.badgeField] != null}" th:text="${@vfmt.pretty('' + row[featuredEntity.badgeField])}"></span></div>
+		<div class="body">
+			<div class="name"><a th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${featuredEntity.key}, id=${row['id']})}" th:text="${@vfmt.title(featuredEntity, row)}"></a></div>
+			<div class="sub" th:if="${featuredEntity.subtitleField != null and row[featuredEntity.subtitleField] != null}" th:text="${@vfmt.pretty('' + row[featuredEntity.subtitleField])}"></div>
+			<div class="price" th:if="${featuredEntity.priceField != null and row[featuredEntity.priceField] != null}" th:text="${@vfmt.money(row[featuredEntity.priceField])}"></div>
+		</div>
+		<div class="foot">
+			<a class="btn btn-sm btn-outline-vt" th:href="@{/v/{k}/{en}/{id}(k=${v.key}, en=${featuredEntity.key}, id=${row['id']})}">Details</a>
+			<form th:if="${featuredCanBasket}" th:action="@{/v/{k}/basket/add(k=${v.key})}" method="post">
+				<input type="hidden" name="productId" th:value="${row['id']}"><input type="hidden" name="qty" value="1">
+				<input type="hidden" name="back" th:value="@{/v/{k}(k=${v.key})}">
+				<button class="btn btn-sm btn-vt" th:id="|add-${row['id']}|"><i class="fa fa-cart-plus"></i> Add</button>
+			</form>
+		</div>
+	</div>
+</div>
+
+</body></html>

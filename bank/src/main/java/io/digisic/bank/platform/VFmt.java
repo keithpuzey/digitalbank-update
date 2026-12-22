@@ -121,6 +121,23 @@ public class VFmt {
         return "★".repeat(Math.max(0, Math.min(5, n))) + "☆".repeat(Math.max(0, 5 - Math.min(5, n)));
     }
 
+    /** Rows of one status, for board columns. */
+    public java.util.List<Map<String, Object>> column(java.util.List<Map<String, Object>> rows, String status) {
+        java.util.List<Map<String, Object>> out = new java.util.ArrayList<>();
+        if (rows != null) for (Map<String, Object> r : rows) if (status.equals(String.valueOf(r.get("status")))) out.add(r);
+        return out;
+    }
+
+    /** Sum of a numeric field over rows. */
+    public java.math.BigDecimal sum(java.util.List<Map<String, Object>> rows, String field) {
+        java.math.BigDecimal s = java.math.BigDecimal.ZERO;
+        if (rows != null && field != null) for (Map<String, Object> r : rows) {
+            Object o = r.get(field);
+            if (o instanceof Number n) s = s.add(new java.math.BigDecimal(n.toString()));
+        }
+        return s;
+    }
+
     public String pretty(String s) {
         if (s == null) return "";
         if (s.isEmpty()) return s;

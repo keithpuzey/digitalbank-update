@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
 	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="${pageTitle}">Sign in</title>
+	<title th:text="${pageTitle} + ' by Perforce'">Sign in by Perforce</title>
 	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
 	<link rel="stylesheet" th:href="@{/css/portal.css}">
@@ -11,7 +11,7 @@
 <body class="portal pt-login" th:style="|--c:${v.color};--c2:${v.color2}|">
 <div class="pt-login-wrap">
 	<aside class="pt-login-side">
-		<a class="pt-login-brand" th:href="@{/demo/{k}(k=${v.key})}"><i class="fa" th:classappend="${v.icon}"></i> <span th:text="${v.name}">Demo</span></a>
+		<a class="pt-login-brand" th:href="@{/demo/{k}(k=${v.key})}"><i class="fa" th:classappend="${v.icon}"></i> <span><span th:text="${v.name}">Demo</span> <small class="by-perf">by Perforce</small></span></a>
 		<div>
 			<div class="ind" th:text="${role != null} ? ${v.industry} + ' - ' + ${role.label} : ${v.industry}"></div>
 			<h1 th:text="${role != null} ? ${role.tagline} : ${v.tagline}"></h1>

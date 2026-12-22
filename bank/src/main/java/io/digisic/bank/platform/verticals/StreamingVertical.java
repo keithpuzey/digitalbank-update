@@ -20,6 +20,7 @@ public class StreamingVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("streaming", "DigiStream", "Entertainment & media", "fa-play-circle", "#b71c1c", "#5c0a0a")
+                .look("top", "stream", "storefront")
                 .tagline("Subscribe, build a watchlist and rate what you watch")
                 .intro("A streaming service demo: choose a plan, browse a fictional catalogue, build a watchlist, start watching (needs an active subscription) and leave ratings.")
                 .highlight("Subscription plans", "Pause, resume or cancel", "Watchlist and progress", "Ratings update the catalogue score");
@@ -50,7 +51,7 @@ public class StreamingVertical implements VerticalModule {
                 .list("name", "price_monthly", "max_screens", "video_quality", "with_ads")
                 .cta("Subscribe", "fa-credit-card", "subscription", "plan_id").order("price_monthly"));
 
-        v.entity(EntityDef.record("subscription", "ent_subscription", "Subscription", "Subscriptions", "fa-credit-card")
+        v.entity(EntityDef.record("subscription", "ent_subscription", "Subscription", "Subscriptions", "fa-credit-card").view("cards")
                 .statuses("ACTIVE", "PAUSED", "CANCELLED")
                 .ref("plan_id", "Plan", "plan", "name").req()
                 .select("payment_method", "Payment method", "Card", "PayPal", "Direct debit").req()
@@ -61,14 +62,14 @@ public class StreamingVertical implements VerticalModule {
                 .action("resume", "Resume", "fa-play", "primary", "ACTIVE", "PAUSED")
                 .action("cancel", "Cancel subscription", "fa-ban", "danger", "CANCELLED", "ACTIVE", "PAUSED"));
 
-        v.entity(EntityDef.record("watchlist", "ent_watchlist", "Watchlist item", "Watchlist", "fa-list")
+        v.entity(EntityDef.record("watchlist", "ent_watchlist", "Watchlist item", "Watchlist", "fa-list").view("cards")
                 .statuses("TO_WATCH", "WATCHING", "WATCHED")
                 .ref("title_id", "Title", "title", "name").req()
                 .list("title_id", "status", "created_at").createLabel("Add to watchlist")
                 .action("start", "Start watching", "fa-play", "primary", "WATCHING", "TO_WATCH")
                 .action("finish", "Mark as watched", "fa-check", "success", "WATCHED", "WATCHING"));
 
-        v.entity(EntityDef.record("review", "ent_review", "Rating", "Ratings", "fa-star")
+        v.entity(EntityDef.record("review", "ent_review", "Rating", "Ratings", "fa-star").view("cards")
                 .ref("title_id", "Title", "title", "name").req()
                 .intf("stars", "Stars").req().range(1, 5)
                 .area("review_text", "Your review").len(400)

@@ -21,6 +21,7 @@ public class LogisticsVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("logistics", "DigiShip", "Logistics", "fa-truck", "#f9a825", "#a36a00")
+                .look("side", "ship", "tracker")
                 .tagline("Ship, track and deliver parcels")
                 .intro("Book a shipment with a priced service level, then follow it through pickup, transit and delivery as depot scans add to its timeline.")
                 .highlight("Service level pricing", "Tracking number lookup", "Event timeline", "Exception handling");
@@ -42,7 +43,7 @@ public class LogisticsVertical implements VerticalModule {
                 .text("depot_label", "Label").req().len(100)
                 .title("depot_label").list("code", "city", "country").adminOnlyCreate().order("country, city"));
 
-        v.entity(EntityDef.record("shipment", "log_shipment", "Shipment", "Shipments", "fa-cube")
+        v.entity(EntityDef.record("shipment", "log_shipment", "Shipment", "Shipments", "fa-cube").view("tickets")
                 .statuses("CREATED", "PICKED_UP", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED", "EXCEPTION", "CANCELLED")
                 .text("tracking_no", "Tracking number").sys()
                 .ref("service_id", "Service", "service", "name").req()

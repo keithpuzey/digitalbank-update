@@ -20,6 +20,7 @@ public class InsuranceVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("insurance", "DigiCover", "Insurance", "fa-shield", "#5e35b1", "#341a7a")
+                .look("side", "cover", "dashboard")
                 .tagline("Quote, buy a policy, make a claim")
                 .intro("Get a risk-rated quote, accept it to issue a policy, then claim against it and follow the adjuster's decision through to payout.")
                 .highlight("Instant risk-based quotes", "Quote to policy conversion", "Claims workflow with adjuster", "Payout tracking");
@@ -37,7 +38,7 @@ public class InsuranceVertical implements VerticalModule {
                 .list("code", "name", "product_line", "base_premium", "max_cover")
                 .cta("Get a quote", "fa-calculator", "quote", "product_id").order("product_line, name"));
 
-        v.entity(EntityDef.record("quote", "ins_quote", "Quote", "Quotes", "fa-calculator")
+        v.entity(EntityDef.record("quote", "ins_quote", "Quote", "Quotes", "fa-calculator").view("cards")
                 .statuses("QUOTED", "ACCEPTED", "DECLINED", "EXPIRED")
                 .ref("product_id", "Product", "product", "name").req().where("active = 1")
                 .money("cover_amount", "Cover amount").req()
@@ -51,7 +52,7 @@ public class InsuranceVertical implements VerticalModule {
                 .action("accept", "Accept & buy policy", "fa-check", "success", "ACCEPTED", "QUOTED")
                 .action("decline", "Decline", "fa-times", "secondary", "DECLINED", "QUOTED"));
 
-        EntityDef policy = EntityDef.record("policy", "ins_policy", "Policy", "Policies", "fa-file-text-o")
+        EntityDef policy = EntityDef.record("policy", "ins_policy", "Policy", "Policies", "fa-file-text-o").view("cards")
                 .statuses("ACTIVE", "CANCELLED", "LAPSED")
                 .text("policy_no", "Policy number").sys()
                 .ref("product_id", "Product", "product", "name").sys()
@@ -66,7 +67,7 @@ public class InsuranceVertical implements VerticalModule {
                 .child("claim", "policy_id", "Claims on this policy");
         v.entity(policy);
 
-        v.entity(EntityDef.record("claim", "ins_claim", "Claim", "Claims", "fa-medkit")
+        v.entity(EntityDef.record("claim", "ins_claim", "Claim", "Claims", "fa-medkit").view("board")
                 .statuses("SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "PAID")
                 .text("claim_no", "Claim number").sys()
                 .ref("policy_id", "Policy", "policy", "policy_no").req().where("status = 'ACTIVE'")

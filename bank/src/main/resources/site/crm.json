@@ -1,0 +1,164 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "What you can do"
+  ],
+  [
+   "roles",
+   "Sign in"
+  ],
+  [
+   "features",
+   "Why DigiCRM"
+  ],
+  [
+   "pricing",
+   "Pipeline"
+  ]
+ ],
+ "eyebrow": "Every customer, one view",
+ "headline": "Know your customers.",
+ "accent": "Close more deals.",
+ "lead": "Leads, accounts, contacts, a visual sales pipeline, activities and support cases in one place. Work your own deals as a sales rep, or see the whole team as a sales manager.",
+ "cta": "Open the pipeline",
+ "cta2": "Manager login",
+ "stats": [
+  [
+   "6",
+   "Record types"
+  ],
+  [
+   "4",
+   "Pipeline stages"
+  ],
+  [
+   "1 click",
+   "Lead conversion"
+  ]
+ ],
+ "panel": {
+  "title": "Adatum expansion",
+  "icon": "fa-bar-chart",
+  "big": "$64,000",
+  "rows": [
+   [
+    "Negotiation",
+    "Stage",
+    ""
+   ],
+   [
+    "Close 15 Jan",
+    "Forecast",
+    "pos"
+   ],
+   [
+    "Next step",
+    "Agree final terms",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "What you can do",
+ "offerTitle": "Everything a sales team needs",
+ "offerText": "Work leads, move deals along the pipeline and keep customers happy.",
+ "offers": [
+  [
+   "fa-user-plus",
+   "Leads",
+   "Qualify and convert leads in one click.",
+   "Capture"
+  ],
+  [
+   "fa-bar-chart",
+   "Pipeline",
+   "See every deal by stage.",
+   "Forecast"
+  ],
+  [
+   "fa-building",
+   "Accounts and contacts",
+   "Everyone you sell to, in one place.",
+   "Know"
+  ],
+  [
+   "fa-life-ring",
+   "Cases",
+   "Keep customer issues moving.",
+   "Support"
+  ]
+ ],
+ "featKicker": "Why DigiCRM",
+ "featTitle": "Sell and support from one screen",
+ "features": [
+  [
+   "fa-exchange",
+   "One-click conversion",
+   "A qualified lead becomes an account, a contact and a deal."
+  ],
+  [
+   "fa-bar-chart",
+   "Visual pipeline",
+   "Move deals from qualified to won."
+  ],
+  [
+   "fa-check-square-o",
+   "Activities",
+   "Log calls, emails and meetings against accounts."
+  ]
+ ],
+ "tableKicker": "Pipeline snapshot",
+ "tableTitle": "Typical deal sizes",
+ "tableHead": [
+  "Stage",
+  "Typical deal",
+  "Typical time in stage"
+ ],
+ "rows": [
+  [
+   "Qualified",
+   "$18,000",
+   "12 days"
+  ],
+  [
+   "Proposal",
+   "$42,000",
+   "9 days"
+  ],
+  [
+   "Negotiation",
+   "$64,000",
+   "14 days"
+  ],
+  [
+   "Won",
+   "$31,000",
+   "closed"
+  ]
+ ],
+ "ctaTitle": "Your pipeline is waiting",
+ "ctaText": "Choose how you use DigiCRM and log in.",
+ "ctaButton": "Log in",
+ "footer": [
+  [
+   "Sales",
+   [
+    "Leads",
+    "Pipeline",
+    "Accounts",
+    "Activities"
+   ]
+  ],
+  [
+   "Service",
+   [
+    "Cases",
+    "Contacts",
+    "Manager login",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "Customer relationship management. This is a demonstration; all companies and people are fictional.",
+ "cta2To": "login:manager"
+}

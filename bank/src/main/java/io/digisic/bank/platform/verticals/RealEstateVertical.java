@@ -20,6 +20,7 @@ public class RealEstateVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("realestate", "DigiHomes", "Real estate", "fa-home", "#00796b", "#00332c")
+                .look("top", "homes", "storefront")
                 .tagline("Find a home, book viewings and make offers")
                 .intro("Property demo with two scenarios: a buyer or renter searches, books viewings and makes offers, while an estate agent manages listings, confirms viewings and decides on offers. All properties are fictional.")
                 .highlight("Buyer and Estate agent scenarios", "Search by city, type and price", "Viewing requests and confirmation", "Offers accepted or rejected by the agent");
@@ -49,7 +50,7 @@ public class RealEstateVertical implements VerticalModule {
                 .cta("Make an offer", "fa-gavel", "offer", "property_id").ctaFor("buyer")
                 .adminOnlyCreate().editableBy("agent").createLabel("List a property").order("city, price"));
 
-        v.entity(EntityDef.record("viewing", "re_viewing", "Viewing", "Viewings", "fa-calendar-check-o")
+        v.entity(EntityDef.record("viewing", "re_viewing", "Viewing", "Viewings", "fa-calendar-check-o").view("agenda")
                 .statuses("REQUESTED", "CONFIRMED", "COMPLETED", "CANCELLED")
                 .ref("property_id", "Property", "property", "name").req().where("listing_status IN ('AVAILABLE','UNDER_OFFER')")
                 .datetime("viewing_time", "Preferred time").req()
@@ -60,7 +61,7 @@ public class RealEstateVertical implements VerticalModule {
                 .staffAction("agent", "confirm", "Confirm viewing", "fa-check", "success", "CONFIRMED", "REQUESTED")
                 .staffAction("agent", "complete", "Mark as attended", "fa-check-circle", "primary", "COMPLETED", "CONFIRMED"));
 
-        v.entity(EntityDef.record("offer", "re_offer", "Offer", "Offers", "fa-gavel")
+        v.entity(EntityDef.record("offer", "re_offer", "Offer", "Offers", "fa-gavel").view("board")
                 .statuses("SUBMITTED", "ACCEPTED", "REJECTED", "WITHDRAWN", "COMPLETED")
                 .ref("property_id", "Property", "property", "name").req().where("listing_status = 'AVAILABLE'")
                 .money("amount", "Your offer").req()

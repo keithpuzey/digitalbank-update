@@ -22,6 +22,7 @@ public class TravelVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("travel", "DigiTravel", "Travel", "fa-plane", "#0b9cc2", "#065a73")
+                .look("top", "travel", "travel")
                 .tagline("Flights, trains, hotels and holiday packages")
                 .intro("Three scenarios in one travel site: choose a flight or a train by where you are going from and to, or browse hotels and holiday packages. Seats are limited, bookings get a reference, and you can check in or cancel.")
                 .highlight("Flights and Trains scenarios", "Search by from and to", "Live seat availability", "Booking references & check-in");
@@ -67,7 +68,7 @@ public class TravelVertical implements VerticalModule {
                 .cta("Book now", "fa-ticket", "booking", "offer_id")
                 .order("depart_date, id").onlyFor("holidays"));
 
-        v.entity(EntityDef.record("booking", "travel_booking", "Booking", "Bookings", "fa-suitcase")
+        v.entity(EntityDef.record("booking", "travel_booking", "Booking", "Bookings", "fa-suitcase").view("tickets")
                 .statuses("CONFIRMED", "CHECKED_IN", "COMPLETED", "CANCELLED")
                 .text("booking_ref", "Reference").sys()
                 .ref("offer_id", "Offer", "offer", "title").req().where("active = 1 AND seats_available > 0")
@@ -83,7 +84,7 @@ public class TravelVertical implements VerticalModule {
 
         journey(v, "flight", "travel_flight", "Flight", "Flights", "fa-plane", "carrier", "Airline", "flight_no", "Flight number", "cabin", "Cabin",
                 new String[] { "Economy", "Premium Economy", "Business", "First" }, "from_code", "From (code)", "to_code", "To (code)");
-        v.entity(EntityDef.record("flight_booking", "travel_flight_booking", "Flight booking", "Flight bookings", "fa-ticket")
+        v.entity(EntityDef.record("flight_booking", "travel_flight_booking", "Flight booking", "Flight bookings", "fa-ticket").view("tickets")
                 .statuses("CONFIRMED", "CHECKED_IN", "COMPLETED", "CANCELLED")
                 .text("booking_ref", "Reference").sys()
                 .ref("flight_id", "Flight", "flight", "title").req().where("active = 1 AND seats_available > 0")
@@ -112,7 +113,7 @@ public class TravelVertical implements VerticalModule {
 
         journey(v, "train", "travel_train", "Train", "Trains", "fa-train", "operator", "Operator", "train_no", "Train number", "coach_class", "Class",
                 new String[] { "Standard", "First" }, "from_station", "From station", "to_station", "To station");
-        v.entity(EntityDef.record("train_booking", "travel_train_booking", "Train booking", "Train bookings", "fa-ticket")
+        v.entity(EntityDef.record("train_booking", "travel_train_booking", "Train booking", "Train bookings", "fa-ticket").view("tickets")
                 .statuses("CONFIRMED", "TICKETED", "COMPLETED", "CANCELLED")
                 .text("booking_ref", "Reference").sys()
                 .ref("train_id", "Train", "train", "title").req().where("active = 1 AND seats_available > 0")

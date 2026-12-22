@@ -151,6 +151,7 @@ public class DemoDataService {
         MONEY.put("manufacturing", new double[] { 120, 9000 });
         MONEY.put("streaming", new double[] { 5, 15 });
         MONEY.put("realestate", new double[] { 800, 600000 });
+        MONEY.put("crm", new double[] { 5000, 90000 });
         MONEY.put("policy", new double[] { 0, 0 });
     }
 

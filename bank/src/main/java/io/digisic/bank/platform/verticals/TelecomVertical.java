@@ -20,6 +20,7 @@ public class TelecomVertical implements VerticalModule {
 
     private static VerticalDef build() {
         VerticalDef v = new VerticalDef("telecom", "DigiMobile", "Telecom", "fa-mobile", "#00897b", "#00493f")
+                .look("top", "mobile", "dashboard")
                 .tagline("Plans, SIMs, top-ups and devices")
                 .intro("Pick a plan to activate a subscription, top up prepaid credit, watch data usage build up and order a handset.")
                 .highlight("Plan comparison", "SIM activation & numbers", "Prepaid top-ups", "Usage simulation & devices");
@@ -50,7 +51,7 @@ public class TelecomVertical implements VerticalModule {
                 .list("name", "brand", "price", "stock")
                 .cta("Order this device", "fa-shopping-cart", "device_order", "device_id").order("name"));
 
-        v.entity(EntityDef.record("subscription", "tel_subscription", "Subscription", "Subscriptions", "fa-mobile")
+        v.entity(EntityDef.record("subscription", "tel_subscription", "Subscription", "Subscriptions", "fa-mobile").view("cards")
                 .statuses("ACTIVE", "SUSPENDED", "CANCELLED")
                 .ref("plan_id", "Plan", "plan", "name").req().where("active = 1")
                 .text("msisdn", "Phone number").sys()
@@ -67,7 +68,7 @@ public class TelecomVertical implements VerticalModule {
                 .child("usage_day", "subscription_id", "Daily usage")
                 .cta("Top up", "fa-plus-circle", "topup", "subscription_id"));
 
-        v.entity(EntityDef.record("topup", "tel_topup", "Top-up", "Top-ups", "fa-plus-circle")
+        v.entity(EntityDef.record("topup", "tel_topup", "Top-up", "Top-ups", "fa-plus-circle").view("agenda")
                 .statuses("COMPLETED", "FAILED")
                 .ref("subscription_id", "Subscription", "subscription", "msisdn").req().where("status = 'ACTIVE'")
                 .money("amount", "Amount").req().def("20")
@@ -80,7 +81,7 @@ public class TelecomVertical implements VerticalModule {
                 .date("usage_on", "Day").sys().intf("data_mb", "Data (MB)").sys().intf("call_min", "Calls (min)").sys().intf("sms_count", "SMS").sys()
                 .title("usage_on").list("usage_on", "data_mb", "call_min", "sms_count").systemOnly().order("usage_on DESC, id DESC"));
 
-        v.entity(EntityDef.record("device_order", "tel_device_order", "Device order", "Device orders", "fa-truck")
+        v.entity(EntityDef.record("device_order", "tel_device_order", "Device order", "Device orders", "fa-truck").view("cards")
                 .statuses("ORDERED", "SHIPPED", "DELIVERED", "CANCELLED")
                 .ref("device_id", "Device", "device", "name").req().where("active = 1 AND stock > 0")
                 .text("delivery_address", "Delivery address").req().len(250)

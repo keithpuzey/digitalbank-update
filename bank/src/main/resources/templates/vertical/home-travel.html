@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<div class="vt-tr-hero">
+					<h1 th:text="${role != null} ? ${role.tagline} : ${v.tagline}">Plan your next trip</h1>
+					<p th:text="${role != null} ? ${role.intro} : ${v.intro}"></p>
+					<div class="vt-tr-tabs">
+						<a id="tab-stays" th:href="@{/v/{k}/offer(k=${v.key})}"><i class="fa fa-bed"></i> Stays and packages</a>
+						<a id="tab-flights" th:href="@{/v/travel/trip/flight}"><i class="fa fa-plane"></i> Flights</a>
+						<a id="tab-trains" th:href="@{/v/travel/trip/train}"><i class="fa fa-train"></i> Trains</a>
+						<a id="tab-trips" th:href="@{/v/{k}/booking(k=${v.key})}"><i class="fa fa-suitcase"></i> My trips</a>
+					</div>
+					<form class="vt-tr-search" th:if="${featuredEntity != null}" method="get" th:action="@{/v/{k}/{en}(k=${v.key}, en=${featuredEntity.key})}">
+						<input type="search" name="q" id="home-search" placeholder="Where would you like to go?"><button id="home-search-btn">Search</button>
+					</form>
+				</div>
+				<div th:replace="~{vertical/parts :: kpis}"></div>
+				<div class="d-flex justify-content-between align-items-baseline mt-2 mb-2" th:if="${featuredEntity != null}">
+					<h4 class="mb-0">Popular right now</h4>
+					<a th:href="@{/v/{k}/{en}(k=${v.key}, en=${featuredEntity.key})}">See all</a>
+				</div>
+				<div th:replace="~{vertical/parts :: featuredgrid}"></div>
+				<div th:replace="~{vertical/parts :: tickets}"></div>
+				<div th:replace="~{vertical/parts :: empty}"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

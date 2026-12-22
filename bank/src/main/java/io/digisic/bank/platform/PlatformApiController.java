@@ -28,9 +28,26 @@ public class PlatformApiController {
     private final EntityStore store;
     private final EntityService service;
     private final BasketService basket;
+    private final VFmt fmt;
 
-    public PlatformApiController(VerticalRegistry registry, VerticalSettings settings, EntityStore store, EntityService service, BasketService basket) {
-        this.registry = registry; this.settings = settings; this.store = store; this.service = service; this.basket = basket;
+    public PlatformApiController(VerticalRegistry registry, VerticalSettings settings, EntityStore store, EntityService service, BasketService basket, VFmt fmt) {
+        this.fmt = fmt; this.registry = registry; this.settings = settings; this.store = store; this.service = service; this.basket = basket;
+    }
+
+    @Operation(summary = "The demos on offer, with their branding (no sign-in needed; used by the demo launcher before login)")
+    @GetMapping("/public")
+    public List<Map<String, Object>> publicList() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (VerticalDef v : registry.all()) {
+            if (v.builtIn || !settings.isEnabled(v.key)) continue;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("key", v.key); m.put("name", v.name); m.put("industry", v.industry); m.put("enabled", true);
+            m.put("icon", v.icon); m.put("color", v.color); m.put("color2", v.color2); m.put("tagline", v.tagline);
+            m.put("intro", v.intro); m.put("highlights", v.highlights);
+            m.put("skin", v.skin); m.put("nav", v.nav);
+            out.add(m);
+        }
+        return out;
     }
 
     @Operation(summary = "List the verticals and the item types each one offers")
@@ -45,6 +62,7 @@ public class PlatformApiController {
             for (EntityDef e : v.menuEntities()) es.add(e.key);
             m.put("entities", es);
             m.put("basket", v.hasBasket());
+            m.put("icon", v.icon); m.put("color", v.color); m.put("color2", v.color2); m.put("tagline", v.tagline);
             out.add(m);
         }
         return out;
@@ -66,6 +84,93 @@ public class PlatformApiController {
         EntityStore.Page p = store.list(v, e, query);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("items", lower(p.rows)); out.put("total", p.total); out.put("page", p.page); out.put("size", p.size); out.put("pages", p.getPages());
+        return out;
+    }
+
+    @Operation(summary = "Describe a vertical: item types, fields, workflow actions and basket settings (used by the desktop demo client)")
+    @GetMapping("/{vk}/meta")
+    public Map<String, Object> meta(@PathVariable String vk, Authentication auth) {
+        VerticalDef v = vertical(vk);
+        boolean admin = PlatformSecurity.isAdmin(auth);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("key", v.key); m.put("name", v.name); m.put("industry", v.industry); m.put("icon", v.icon);
+        m.put("color", v.color); m.put("color2", v.color2); m.put("tagline", v.tagline); m.put("intro", v.intro);
+        m.put("highlights", v.highlights); m.put("admin", admin);
+        m.put("nav", v.nav); m.put("skin", v.skin); m.put("homeKind", v.homeKind);
+        String rk = v.defaultRole;
+        List<Map<String, Object>> ks = new ArrayList<>();
+        for (VerticalDef.Kpi k : v.kpis) {
+            if (k.role != null && !k.role.equals(rk)) continue;
+            Number n = 0;
+            try { n = k.perUser ? store.jdbc().queryForObject(k.sql, Number.class, auth.getName()) : store.jdbc().queryForObject(k.sql, Number.class); } catch (Exception ignored) { /* a KPI must never break the page */ }
+            Map<String, Object> y = new LinkedHashMap<>();
+            y.put("label", k.label); y.put("icon", k.icon); y.put("value", fmt.kpi(k, n == null ? java.math.BigDecimal.ZERO : n));
+            ks.add(y);
+        }
+        m.put("kpis", ks);
+        if (v.hasBasket()) {
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("catalogEntity", v.basket.catalogEntity); b.put("orderEntity", v.basket.orderEntity); b.put("lineEntity", v.basket.lineEntity);
+            b.put("priceColumn", v.basket.priceColumn); b.put("stockColumn", v.basket.stockColumn); b.put("nameColumn", v.basket.nameColumn);
+            b.put("itemNoun", v.basket.itemNoun); b.put("extraColumns", v.basket.extraColumns);
+            m.put("basket", b);
+        } else m.put("basket", null);
+        List<Map<String, Object>> es = new ArrayList<>();
+        for (EntityDef e : v.menuEntities()) {
+            Map<String, Object> x = new LinkedHashMap<>();
+            x.put("key", e.key); x.put("label", e.label); x.put("plural", e.plural); x.put("icon", e.icon);
+            x.put("kind", e.kind.name()); x.put("intro", e.intro); x.put("view", e.view); x.put("grid", e.grid);
+            x.put("titleField", e.titleField); x.put("subtitleField", e.subtitleField); x.put("badgeField", e.badgeField); x.put("priceField", e.priceField);
+            x.put("statuses", e.statuses); x.put("createLabel", e.createLabel);
+            x.put("canCreate", e.canCreate(admin, null));
+            List<Map<String, Object>> cols = new ArrayList<>();
+            for (EntityDef.Field f : e.listFieldsFor(admin)) cols.add(fieldMeta(f));
+            x.put("listColumns", cols);
+            List<Map<String, Object>> fs = new ArrayList<>();
+            for (EntityDef.Field f : e.fields.values()) fs.add(fieldMeta(f));
+            x.put("fields", fs);
+            List<Map<String, Object>> as = new ArrayList<>();
+            for (EntityDef.Action a : e.actions) {
+                if (a.adminOnly && !admin) continue;
+                Map<String, Object> y = new LinkedHashMap<>();
+                y.put("key", a.key); y.put("label", a.label); y.put("style", a.style); y.put("from", a.from); y.put("to", a.to); y.put("confirm", a.confirm);
+                as.add(y);
+            }
+            x.put("actions", as);
+            List<Map<String, Object>> cs = new ArrayList<>();
+            for (EntityDef.Cta c : e.ctasFor(null)) {
+                Map<String, Object> y = new LinkedHashMap<>();
+                y.put("label", c.label); y.put("targetEntity", c.targetEntity); y.put("refColumn", c.refColumn);
+                cs.add(y);
+            }
+            x.put("ctas", cs);
+            es.add(x);
+        }
+        m.put("entities", es);
+        return m;
+    }
+
+    private Map<String, Object> fieldMeta(EntityDef.Field f) {
+        Map<String, Object> y = new LinkedHashMap<>();
+        y.put("column", f.column); y.put("label", f.label); y.put("type", f.type.name()); y.put("required", f.required); y.put("system", f.system);
+        y.put("help", f.help); y.put("default", f.def); y.put("maxLen", f.maxLen); y.put("min", f.min); y.put("max", f.max);
+        y.put("options", f.options); y.put("refEntity", f.refEntity);
+        return y;
+    }
+
+    @Operation(summary = "Choices for a reference field (id and label), for the signed-in user")
+    @GetMapping("/{vk}/{ek}/options/{field}")
+    public List<Map<String, Object>> options(@PathVariable String vk, @PathVariable String ek, @PathVariable String field, Authentication auth) {
+        VerticalDef v = vertical(vk);
+        EntityDef e = entity(v, ek, auth);
+        EntityDef.Field f = e.field(field);
+        if (f == null || !f.isRef()) throw new PlatformException("Unknown reference field '" + field + "'.", 404);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (EntityStore.Option o : store.options(v, f, auth.getName(), PlatformSecurity.isAdmin(auth))) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", o.id); m.put("label", o.label);
+            out.add(m);
+        }
         return out;
     }
 
