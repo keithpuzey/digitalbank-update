@@ -46,7 +46,7 @@ public class GovVertical implements VerticalModule {
                 .statuses("SUBMITTED", "IN_REVIEW", "INFO_REQUESTED", "APPROVED", "REJECTED", "ISSUED")
                 .text("ref_no", "Reference").sys()
                 .ref("service_id", "Service", "service", "name").req().where("active = 1")
-                .text("applicant_name", "Applicant name").req().len(120)
+                .text("applicant_name", "Applicant name").req().len(120).profile("fullName")
                 .area("details", "Application details").req().len(800)
                 .money("fee", "Fee").sys()
                 .text("fee_paid", "Fee paid").sys()

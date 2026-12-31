@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My demo</title>
+<style>
+	body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: #f3f5f9; color: #1b2537; }
+	header { background: linear-gradient(135deg, #0b1f3a, #14377a); color: #fff; padding: 22px 36px; }
+	header h1 { margin: 0 0 4px; font-size: 26px; } header p { margin: 0; color: #c9d6ea; font-size: 14px; }
+	main { padding: 22px 36px 48px; max-width: 1280px; }
+	h2 { font-size: 18px; margin: 30px 0 6px; } .hint { color: #5d6b82; font-size: 13px; margin: 0 0 10px; }
+	.msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; } .ok { background: #e3f5e8; color: #14532d; } .bad { background: #fde4e4; color: #8a1c1c; }
+	table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #edf0f5; font-size: 13px; vertical-align: middle; }
+	th { background: #eef1f8; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #44526b; }
+	input[type=number], input[type=text], select { padding: 6px 8px; border: 1px solid #c7cfdd; border-radius: 6px; font-size: 13px; }
+	input[type=number] { width: 78px; } input.url { width: 340px; }
+	button { background: #1463ff; color: #fff; border: 0; padding: 7px 14px; border-radius: 7px; font-size: 13px; cursor: pointer; }
+	button.alt { background: #fff; color: #1463ff; border: 1px solid #1463ff; }
+	.presets { display: flex; flex-wrap: wrap; gap: 10px; } .presets form { margin: 0; }
+	.preset { background: #fff; border-radius: 10px; padding: 12px 14px; width: 250px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	.preset b { display: block; margin-bottom: 4px; } .preset span { display: block; font-size: 12px; color: #5d6b82; margin-bottom: 8px; min-height: 48px; }
+	.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+	.chk { white-space: nowrap; margin-right: 8px; font-size: 12px; } code { background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+	.svc { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	.svc .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; } .svc label { font-size: 12px; color: #44526b; display: block; margin-bottom: 3px; }
+	.svc p { margin: 0 0 8px; font-size: 13px; color: #5d6b82; }
+</style>
+</head>
+<body>
+<header>
+	<h1>My demo</h1>
+	<p>Set a demo up for your own login: only your requests are slowed, broken or changed, and everything ends by itself. Signed in as <span th:text="${user}">user</span>.
+		<a href="javascript:history.back()" style="color:#9ec1ff">Back</a> · <a th:href="@{/}" style="color:#9ec1ff">All demos</a></p>
+</header>
+<main>
+	<div class="msg ok" id="my-msg" th:if="${msg}" th:text="${msg}"></div>
+	<div class="msg bad" id="my-err" th:if="${err}" th:text="${err}"></div>
+	<div class="msg ok" th:if="${until}" style="background:#fff7d6;color:#6b4e00">Your own settings are active until <b th:text="${#dates.format(until, 'HH:mm')}">12:00</b> (about an hour by default). Other users are not affected.</div>
+
+	<h2>Quick set-ups</h2>
+	<p class="hint">Each applies to all your demos for the next hour. Press <b>Clear everything</b> to put it all back.</p>
+	<div class="presets">
+		<div class="preset"><b>Slow for me</b><span>Every demo answers about 1.5 seconds slower for you.</span><form th:action="@{/my-demo/preset/slow}" method="post"><button id="my-preset-slow">Apply</button></form></div>
+		<div class="preset"><b>Flaky for me</b><span>Short delay and one request in four fails for you.</span><form th:action="@{/my-demo/preset/flaky}" method="post"><button id="my-preset-flaky">Apply</button></form></div>
+		<div class="preset"><b>UI drift for me</b><span>Button, link and field ids change for you, so recorded scripts stop finding them.</span><form th:action="@{/my-demo/preset/drift}" method="post"><button id="my-preset-drift">Apply</button></form></div>
+		<div class="preset"><b>Visual defects for me</b><span>Misaligned buttons, clipped titles, overlaps and low contrast on your screens.</span><form th:action="@{/my-demo/preset/visual}" method="post"><button id="my-preset-visual">Apply</button></form></div>
+		<div class="preset"><b>My payments are down</b><span>Every payment call made for you fails. Then point the payment service at your virtual service below.</span><form th:action="@{/my-demo/preset/payments-down}" method="post"><button id="my-preset-payments-down">Apply</button></form></div>
+		<div class="preset"><b>Clear everything</b><span>Removes all your own settings straight away.</span><form th:action="@{/my-demo/reset}" method="post"><button class="alt" id="my-reset">Clear everything</button></form></div>
+	</div>
+
+	<h2>My demos</h2>
+	<p class="hint">Choose a demo, or <b>All my demos</b>. Latency and errors apply to every page and API call of that demo for you. UI drift changes the ids on your screens each time you save. "Minutes" is how long the setting lasts (5 to 480).</p>
+	<table>
+		<tr><th>Demo</th><th>Latency (ms)</th><th>Errors (%)</th><th>UI drift</th><th>Visual defects</th><th>Minutes</th><th></th></tr>
+		<tr th:each="r : ${rows}">
+			<form th:action="@{/my-demo/demo/{k}(k=${r.key})}" method="post" style="display:contents">
+			<td><span class="dot" th:style="|background:${r.color}|"></span><b th:text="${r.name}">DigiShop</b></td>
+			<td><input type="number" name="latencyMs" min="0" max="10000" th:value="${r.c.latencyMs}"></td>
+			<td><input type="number" name="errorPct" min="0" max="100" th:value="${r.c.errorPct}"></td>
+			<td><input type="checkbox" name="drift" value="true" th:checked="${r.c.drift}"></td>
+			<td><label class="chk" th:each="d : ${defects}"><input type="checkbox" name="defect" th:value="${d}" th:checked="${r.c.has(d)}"> <span th:text="${d}">x</span></label></td>
+			<td><input type="number" name="minutes" min="5" max="480" value="60"></td>
+			<td><button type="submit" th:id="|my-save-${r.key}|">Save</button></td>
+			</form>
+		</tr>
+	</table>
+
+	<h2>My scenario flags</h2>
+	<p class="hint">Tick the situations you want a demo to play out for you, then save. Only your own requests are affected, in the web pages, the mobile and Windows apps and the API alike. They switch off by themselves after the minutes you set.</p>
+	<div class="presets" style="margin-bottom:12px">
+		<div class="preset"><b>Accessible set-up</b><span>Large text, strong focus outline and reduced motion on every demo page.</span>
+			<form th:action="@{/my-demo/flags/ui}" method="post"><input type="hidden" name="flag" value="large-text"><input type="hidden" name="flag" value="strong-focus"><input type="hidden" name="flag" value="reduced-motion"><input type="hidden" name="minutes" value="60"><button id="my-ui-preset-accessible">Apply</button></form></div>
+		<div class="preset"><b>Fails basic accessibility checks</b><span>Missing labels and alt text, low contrast, no focus outline and no page language: for testing tools to find.</span>
+			<form th:action="@{/my-demo/flags/ui}" method="post"><input type="hidden" name="flag" value="no-labels"><input type="hidden" name="flag" value="no-alt"><input type="hidden" name="flag" value="low-contrast"><input type="hidden" name="flag" value="no-focus"><input type="hidden" name="flag" value="no-lang"><input type="hidden" name="minutes" value="60"><button id="my-ui-preset-fails">Apply</button></form></div>
+		<div class="preset"><b>Switch look and accessibility off</b><span>Back to the normal pages.</span>
+			<form th:action="@{/my-demo/flags/ui}" method="post"><input type="hidden" name="minutes" value="60"><button class="alt" id="my-ui-preset-off">Switch off</button></form></div>
+	</div>
+	<div class="svc" th:each="g : ${flagGroups}">
+		<form th:action="@{/my-demo/flags/{k}(k=${g.key})}" method="post">
+			<p><b th:text="${g.name}">DigiShop</b></p>
+			<div class="row">
+				<label class="chk" th:each="f : ${g.flags}" th:title="${f.description}"><input type="checkbox" name="flag" th:value="${f.key}" th:checked="${f.on}" th:id="|my-flag-${g.key}-${f.key}|"> <span th:text="${f.label}">x</span></label>
+				<div><label>Minutes</label><input type="number" name="minutes" min="5" max="480" value="60"></div>
+				<button type="submit" th:id="|my-flags-save-${g.key}|">Save</button>
+			</div>
+		</form>
+	</div>
+
+	<h2>My outside services</h2>
+	<p class="hint">The demos call outside services (payment gateway, identity check, insurance eligibility, courier dispatch). By default they use the built-in simulators. You can point one at your own
+		virtual service, for example one made in BlazeMeter, so that only <b>your</b> purchases, bookings and orders use it. The address must start with <code>https://</code> and be reachable from the internet:
+		addresses on private or local networks are refused. The built-in simulators are also available at <code th:text="${extBase}">/ext</code> if you want to record them.</p>
+	<div class="svc" th:each="s : ${services}">
+		<form th:action="@{/my-demo/service/{k}(k=${s.d.key})}" method="post">
+			<b th:text="${s.d.label}">Payment gateway</b> <span th:if="${s.custom}" class="dot" style="background:#14a44d;margin-left:8px"></span><small th:if="${s.custom}"> your own settings are active</small>
+			<p th:text="${s.d.description}">What it does</p>
+			<div class="row">
+				<div><label>Use</label><select name="mode"><option value="BUILTIN" th:selected="${!s.c.external}">Built-in simulator</option><option value="EXTERNAL" th:selected="${s.c.external}">My virtual service</option></select></div>
+				<div><label>My service address (https://)</label><input class="url" type="text" name="baseUrl" th:value="${s.c.baseUrl}" th:attr="placeholder=${'https://my-virtual-service.example.com'}" th:title="|Enter the address only. The demo adds ${s.d.operationsText}, for example https://my-virtual-service.example.com${s.d.operations[0]}|"><small class="hint" th:text="|The demo calls your address + ${s.d.operationsText}|">The demo calls your address + /payments/authorize</small></div>
+				<div><label>Timeout (ms)</label><input type="number" name="timeoutMs" min="500" max="15000" th:value="${s.c.timeoutMs}"></div>
+				<div><label>Added delay (ms)</label><input type="number" name="latencyMs" min="0" max="10000" th:value="${s.c.latencyMs}"></div>
+				<div><label>Failures (%)</label><input type="number" name="errorPct" min="0" max="100" th:value="${s.c.errorPct}"></div>
+				<div><label>Minutes</label><input type="number" name="minutes" min="5" max="480" value="60"></div>
+				<div><button type="submit" th:id="|my-svc-${s.d.key}|">Save</button></div>
+			</div>
+		</form>
+	</div>
+
+	<h2>My calls to outside services</h2>
+	<table>
+		<tr><th>Time</th><th>Service</th><th>Demo</th><th>Used</th><th>Result</th><th>HTTP</th><th>ms</th></tr>
+		<tr th:each="c : ${calls}"><td th:text="${#dates.format(c.time, 'HH:mm:ss')}">12:00:00</td><td th:text="${c.service}">payments</td><td th:text="${c.vertical}">retail</td><td th:text="${c.mode}">BUILTIN</td><td th:text="${c.outcome}">APPROVED</td><td th:text="${c.status}">200</td><td th:text="${c.ms}">12</td></tr>
+		<tr th:if="${#lists.isEmpty(calls)}"><td colspan="7" style="color:#5d6b82">No calls yet. Buy something in DigiShop or book a visit in DigiHealth and they appear here.</td></tr>
+	</table>
+
+	<h2>My recurring payments (Digital Bank)</h2>
+	<p class="hint">Bill Pay schedules that repeat weekly, every two weeks or monthly run by themselves once a day is due; the scheduler checks every hour. To demo it without waiting, make your schedules due now and run them.</p>
+	<div class="svc">
+		<div class="row">
+			<form th:action="@{/my-demo/recurring/{a}(a=${recurringOn} ? 'off' : 'on')}" method="post"><p style="margin:0 0 6px">Recurring payments are <b th:text="${recurringOn} ? 'on' : 'off'">on</b> for you.</p>
+				<button class="alt" id="my-recurring-toggle" th:text="${recurringOn} ? 'Switch off' : 'Switch on'">Switch off</button></form>
+			<form th:action="@{/my-demo/recurring/due}" method="post"><button id="my-recurring-due">Make my schedules due today</button></form>
+			<form th:action="@{/my-demo/recurring/run}" method="post"><button id="my-recurring-run">Run my due payments now</button></form>
+		</div>
+		<p style="margin-top:10px">Open <b>Bill Pay</b> in the bank afterwards to see each payment, its history and any failure (the tuition example fails with insufficient funds).</p>
+	</div>
+</main>
+</body>
+</html>

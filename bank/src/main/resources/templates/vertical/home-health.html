@@ -27,11 +27,11 @@
 							<p class="text-muted mb-0" th:if="${appt == null}">Nothing booked. Choose Book an appointment above.</p>
 						</div></div>
 					<div class="card" th:with="rx=${mineBy['prescription']}"><div class="card-header"><strong>Prescriptions</strong> <a class="float-right" th:href="@{/v/{k}/prescription(k=${v.key})}">View all</a></div>
-						<div class="card-body p-0"><div class="vt-listrow" th:if="${rx != null}" th:each="r : ${rx.rows}"><span th:text="${@vfmt.title(rx.entity, r)}"></span>
+						<div class="card-body p-0"><div class="vt-listrow" th:if="${rx != null}" th:each="r : ${rx != null ? rx.rows : {}}"><span th:text="${@vfmt.title(rx.entity, r)}"></span>
 							<span class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></div>
 							<div class="p-3 text-muted" th:if="${rx == null}">No prescriptions.</div></div></div>
 					<div class="card" th:with="lab=${mineBy['lab_result']}"><div class="card-header"><strong>Lab results</strong> <a class="float-right" th:href="@{/v/{k}/lab_result(k=${v.key})}">View all</a></div>
-						<div class="card-body p-0"><div class="vt-listrow" th:if="${lab != null}" th:each="r : ${lab.rows}"><span th:text="${@vfmt.title(lab.entity, r)}"></span>
+						<div class="card-body p-0"><div class="vt-listrow" th:if="${lab != null}" th:each="r : ${lab != null ? lab.rows : {}}"><span th:text="${@vfmt.title(lab.entity, r)}"></span>
 							<span class="badge" th:if="${r['status'] != null}" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></div>
 							<div class="p-3 text-muted" th:if="${lab == null}">No results yet.</div></div></div>
 				</div>

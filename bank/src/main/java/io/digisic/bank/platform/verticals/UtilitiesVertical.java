@@ -44,7 +44,7 @@ public class UtilitiesVertical implements VerticalModule {
         v.entity(EntityDef.record("account", "util_account", "Account", "Accounts", "fa-plug").view("cards")
                 .statuses("ACTIVE", "CLOSED")
                 .ref("tariff_id", "Tariff", "tariff", "name").req().where("active = 1")
-                .text("premises", "Supply address").req().len(200)
+                .text("premises", "Supply address").req().len(200).profile("address")
                 .text("meter_no", "Meter number").sys()
                 .dec("last_reading", "Last reading").sys()
                 .money("balance", "Amount owing").sys()

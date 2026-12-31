@@ -1,0 +1,185 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "What you can do"
+  ],
+  [
+   "features",
+   "How it works"
+  ],
+  [
+   "pricing",
+   "Limits"
+  ]
+ ],
+ "eyebrow": "Open in minutes",
+ "headline": "Your money,",
+ "accent": "in your pocket.",
+ "lead": "Open a wallet after a quick identity check, top up from your card and pay anyone. Some applications need a second look.",
+ "cta": "Open a wallet",
+ "cta2": "How it works",
+ "stats": [
+  [
+   "2 min",
+   "To open"
+  ],
+  [
+   "$5,000",
+   "Payment limit"
+  ],
+  [
+   "Instant",
+   "Payments"
+  ]
+ ],
+ "panel": {
+  "title": "Everyday wallet",
+  "icon": "fa-credit-card",
+  "big": "$850.00",
+  "rows": [
+   [
+    "Top-up",
+    "+$500.00",
+    ""
+   ],
+   [
+    "Corner Cafe",
+    "-$12.40",
+    ""
+   ],
+   [
+    "City Power",
+    "-$64.00",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "What you can do",
+ "offerTitle": "A wallet that keeps up",
+ "offerText": "Onboarding, top-ups and payments in one place.",
+ "offers": [
+  [
+   "fa-id-card-o",
+   "Open a wallet",
+   "A short form and an identity check.",
+   "Free"
+  ],
+  [
+   "fa-plus-circle",
+   "Top up",
+   "From a card or bank transfer.",
+   "From $1"
+  ],
+  [
+   "fa-send",
+   "Pay people",
+   "Send money to anyone.",
+   "Up to $5,000"
+  ],
+  [
+   "fa-undo",
+   "Reverse",
+   "Reverse a payment if needed.",
+   "Simple"
+  ],
+  [
+   "fa-lock",
+   "Stay safe",
+   "Frozen wallets cannot be used.",
+   "Built in"
+  ],
+  [
+   "fa-eye",
+   "Reviewed",
+   "Unusual applications get a person's check.",
+   "Careful"
+  ]
+ ],
+ "featKicker": "Simple payments",
+ "featTitle": "How DigiWallet works",
+ "features": [
+  [
+   "fa-id-card-o",
+   "Apply",
+   "Enter your details and ID document number."
+  ],
+  [
+   "fa-check-circle",
+   "Get checked",
+   "An identity service confirms who you are."
+  ],
+  [
+   "fa-plus-circle",
+   "Add money",
+   "Top up from a card."
+  ],
+  [
+   "fa-send",
+   "Pay",
+   "Send money in seconds."
+  ],
+  [
+   "fa-shield",
+   "Stay protected",
+   "Payments over your balance are stopped."
+  ],
+  [
+   "fa-history",
+   "Keep track",
+   "See every payment and top-up."
+  ]
+ ],
+ "tableKicker": "Limits",
+ "tableTitle": "Wallet limits",
+ "tableHead": [
+  "Item",
+  "Limit",
+  "Note"
+ ],
+ "rows": [
+  [
+   "Top-up",
+   "$5,000",
+   "Per top-up"
+  ],
+  [
+   "Payment",
+   "$5,000",
+   "Per payment"
+  ],
+  [
+   "Opening",
+   "Identity check",
+   "Needed first"
+  ],
+  [
+   "Fees",
+   "None",
+   "For the demo"
+  ]
+ ],
+ "ctaTitle": "Ready?",
+ "ctaText": "Log in to open your wallet.",
+ "ctaButton": "Log in",
+ "footer": [
+  [
+   "Wallet",
+   [
+    "Open",
+    "Top up",
+    "Pay"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Limits",
+    "Security",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "A demonstration wallet. No real money is held or moved.",
+ "cta2To": "pricing"
+}

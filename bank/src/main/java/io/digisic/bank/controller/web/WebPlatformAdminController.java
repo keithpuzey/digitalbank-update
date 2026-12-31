@@ -181,6 +181,115 @@ public class WebPlatformAdminController extends WebCommonController {
         return reports.timeseries(metric, hr, w[0], w[1], vertical == null || vertical.isBlank() ? null : vertical, split);
     }
 
+
+    // ------------------------------------------------------------ audit and insights
+
+    @Autowired private io.digisic.bank.platform.ExternalServices external;
+
+    private static String blankToNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
+
+    @GetMapping("/audit")
+    public String audit(Principal principal, Model model, @RequestParam(defaultValue = "7d") String range,
+                        @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                        @RequestParam(required = false) String vertical, @RequestParam(required = false) String user,
+                        @RequestParam(required = false) String type, @RequestParam(required = false) String q,
+                        @RequestParam(defaultValue = "false") boolean failures) {
+        setDisplayDefaults(principal, model);
+        LocalDate[] r = range(range, from, to);
+        Timestamp[] w = PlatformReports.window(r[0], r[1]);
+        usage.flush();
+        String vk = blankToNull(vertical);
+        model.addAttribute("rows", reports.audit(w[0], w[1], vk, blankToNull(user), blankToNull(type), blankToNull(q), failures, 500));
+        model.addAttribute("totals", reports.auditTotals(w[0], w[1]));
+        model.addAttribute("types", reports.auditTypes(w[0], w[1]));
+        model.addAttribute("allVerticals", registry.all());
+        model.addAttribute("vertical", vk); model.addAttribute("user", blankToNull(user)); model.addAttribute("type", blankToNull(type));
+        model.addAttribute("q", blankToNull(q)); model.addAttribute("failures", failures);
+        model.addAllAttributes(rangeModel(range, r));
+        model.addAttribute("pageTitle", "Audit");
+        return "admin/platform/audit";
+    }
+
+    @GetMapping("/audit/export.csv")
+    public ResponseEntity<byte[]> auditCsv(@RequestParam(defaultValue = "7d") String range, @RequestParam(required = false) String from,
+                                           @RequestParam(required = false) String to, @RequestParam(required = false) String vertical,
+                                           @RequestParam(required = false) String user, @RequestParam(required = false) String type,
+                                           @RequestParam(required = false) String q, @RequestParam(defaultValue = "false") boolean failures) {
+        LocalDate[] r = range(range, from, to);
+        Timestamp[] w = PlatformReports.window(r[0], r[1]);
+        usage.flush();
+        List<Map<String, Object>> rows = reports.audit(w[0], w[1], blankToNull(vertical), blankToNull(user), blankToNull(type), blankToNull(q), failures, 20000);
+        StringBuilder sb = new StringBuilder("time,source,vertical,user,type,target,detail,amount,result,where\n");
+        for (Map<String, Object> m : rows) {
+            sb.append(csv(m.get("time"))).append(',').append(csv(m.get("source"))).append(',').append(csv(m.get("vertical"))).append(',')
+              .append(csv(m.get("user"))).append(',').append(csv(m.get("type"))).append(',').append(csv(m.get("target"))).append(',')
+              .append(csv(m.get("detail"))).append(',').append(m.get("amount") == null ? "" : ((BigDecimal) m.get("amount")).toPlainString()).append(',')
+              .append(Boolean.TRUE.equals(m.get("ok")) ? "ok" : "failed").append(',').append(csv(m.get("where"))).append('\n');
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"platform-audit-" + r[0] + "_" + r[1] + ".csv\"")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(sb.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    @GetMapping("/insights")
+    public String insights(Principal principal, Model model, @RequestParam(defaultValue = "30d") String range,
+                           @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                           @RequestParam(required = false) String vertical) {
+        setDisplayDefaults(principal, model);
+        LocalDate[] r = range(range, from, to);
+        Timestamp[] w = PlatformReports.window(r[0], r[1]);
+        usage.flush();
+        String vk = blankToNull(vertical);
+        model.addAttribute("vertical", vk);
+        model.addAttribute("allVerticals", registry.all());
+        model.addAttribute("locations", reports.locationTable(w[0], w[1], vk, 15));
+        model.addAttribute("users", reports.userActivity(w[0], w[1], 15));
+        model.addAttribute("endpoints", reports.topEndpoints(w[0], w[1], vk, 10));
+        model.addAttribute("schedules", reports.scheduleStates());
+        model.addAttribute("statusMix", reports.statusMix(w[0], w[1], vk));
+        java.util.Map<String, long[]> svc = new java.util.TreeMap<>();
+        for (io.digisic.bank.platform.ExternalServices.Call c : external.recent(200)) {
+            long[] a = svc.computeIfAbsent(c.getService() + " / " + c.getOutcome(), k -> new long[2]);
+            a[0]++; a[1] += c.getMs();
+        }
+        List<Map<String, Object>> calls = new ArrayList<>();
+        svc.forEach((k, a) -> { Map<String, Object> m = new LinkedHashMap<>(); m.put("what", k); m.put("count", a[0]); m.put("avgMs", a[1] / Math.max(1, a[0])); calls.add(m); });
+        model.addAttribute("serviceCalls", calls);
+        model.addAllAttributes(rangeModel(range, r));
+        model.addAttribute("pageTitle", "Insights");
+        return "admin/platform/insights";
+    }
+
+    @GetMapping("/data/locations")
+    @ResponseBody
+    public PlatformReports.Series dataLocations(@RequestParam(defaultValue = "30d") String range, @RequestParam(required = false) String from,
+                                                @RequestParam(required = false) String to, @RequestParam(required = false) String vertical) {
+        LocalDate[] r = range(range, from, to);
+        Timestamp[] w = PlatformReports.window(r[0], r[1]);
+        usage.flush();
+        return reports.visitsByLocation(w[0], w[1], blankToNull(vertical), 7);
+    }
+
+    @GetMapping("/data/hours")
+    @ResponseBody
+    public PlatformReports.Series dataHours(@RequestParam(defaultValue = "30d") String range, @RequestParam(required = false) String from,
+                                            @RequestParam(required = false) String to, @RequestParam(required = false) String vertical) {
+        LocalDate[] r = range(range, from, to);
+        Timestamp[] w = PlatformReports.window(r[0], r[1]);
+        usage.flush();
+        return reports.hourOfDay(w[0], w[1], blankToNull(vertical));
+    }
+
+    @GetMapping("/data/recurring")
+    @ResponseBody
+    public PlatformReports.Series dataRecurring(@RequestParam(defaultValue = "30d") String range, @RequestParam(required = false) String from,
+                                                @RequestParam(required = false) String to) {
+        LocalDate[] r = range(range, from, to);
+        Timestamp[] w = PlatformReports.window(r[0], r[1]);
+        return reports.recurringPayments(w[0], w[1]);
+    }
+
     // ---------------------------------------------------------- administration
 
     @GetMapping("/settings")

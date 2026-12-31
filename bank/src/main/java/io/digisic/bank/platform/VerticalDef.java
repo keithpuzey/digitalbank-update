@@ -142,10 +142,34 @@ public class VerticalDef {
         return out;
     }
 
-    /** Entity tables, children first, so rows can be deleted without breaking foreign keys. */
+    /**
+     * Entity tables, children first, so rows can be deleted without breaking foreign keys. Starts from the reverse of the
+     * order the entities were declared in, then moves any table that another table points to (a REF field) after every
+     * table that points to it, so the order is right whatever order the entities were declared in.
+     */
     public List<EntityDef> deleteOrder() {
         List<EntityDef> out = new ArrayList<>(entities.values());
         java.util.Collections.reverse(out);
+        boolean moved = true;
+        int guard = out.size() * out.size() + 5;
+        while (moved && guard-- > 0) {
+            moved = false;
+            for (int i = 0; i < out.size() && !moved; i++) {
+                EntityDef parent = out.get(i);
+                for (int j = i + 1; j < out.size() && !moved; j++) {
+                    EntityDef child = out.get(j);
+                    if (child == parent) continue;
+                    for (EntityDef.Field f : child.fields.values()) {
+                        if (f.isRef() && parent.key.equals(f.refEntity)) {   // child points to parent but would be deleted later
+                            out.remove(j);
+                            out.add(i, child);
+                            moved = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
         return out;
     }
 }

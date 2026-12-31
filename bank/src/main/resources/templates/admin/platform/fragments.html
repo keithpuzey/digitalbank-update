@@ -29,6 +29,8 @@
 				<h3 class="menu-title">Platform</h3>
 				<li><a id="pm-overview" th:classappend="${active == 'overview'} ? 'pc-on'" th:href="@{/admin/platform}"><i class="menu-icon fa fa-tachometer"></i>Overview</a></li>
 				<li><a id="pm-reports" th:classappend="${active == 'reports'} ? 'pc-on'" th:href="@{/admin/platform/reports}"><i class="menu-icon fa fa-line-chart"></i>Usage reports</a></li>
+				<li><a id="pm-insights" th:classappend="${active == 'insights'} ? 'pc-on'" th:href="@{/admin/platform/insights}"><i class="menu-icon fa fa-globe"></i>Insights and locations</a></li>
+				<li><a id="pm-audit" th:classappend="${active == 'audit'} ? 'pc-on'" th:href="@{/admin/platform/audit}"><i class="menu-icon fa fa-list-alt"></i>Audit</a></li>
 				<li><a id="pm-settings" th:classappend="${active == 'settings'} ? 'pc-on'" th:href="@{/admin/platform/settings}"><i class="menu-icon fa fa-sliders"></i>Settings and demo data</a></li>
 				<li><a id="pm-bank" th:classappend="${active == 'bank'} ? 'pc-on'" th:href="@{/admin/platform/bank}"><i class="menu-icon fa fa-bank"></i>Digital Bank operations</a></li>
 

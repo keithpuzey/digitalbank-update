@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact us</title>
+<style>
+	body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: #f3f5f9; color: #1b2537; }
+	header { background: linear-gradient(135deg, #0b1f3a, #14377a); color: #fff; padding: 22px 36px; }
+	header h1 { margin: 0 0 4px; font-size: 26px; } header p { margin: 0; color: #c9d6ea; font-size: 14px; }
+	main { padding: 22px 36px 48px; max-width: 760px; }
+	.card { background: #fff; border-radius: 10px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	.msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; } .ok { background: #e3f5e8; color: #14532d; } .bad { background: #fde4e4; color: #8a1c1c; }
+	.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: #fff7d6; color: #6b4e00; }
+	label { display: block; font-size: 13px; color: #44526b; margin: 12px 0 4px; }
+	input[type=text], textarea { padding: 8px 10px; border: 1px solid #c7cfdd; border-radius: 6px; font-size: 14px; width: 480px; max-width: 100%; }
+	button { background: #1463ff; color: #fff; border: 0; padding: 9px 16px; border-radius: 7px; font-size: 14px; cursor: pointer; margin-top: 14px; }
+	a { color: #1463ff; }
+	textarea { min-height: 140px; font-family: inherit; }
+</style>
+</head>
+<body>
+<header><h1>Contact us</h1><p>Leave a message for the Demo Environments team</p></header>
+<main>
+	<div class="msg ok" id="contact-msg" th:if="${msg}" th:text="${msg}"></div>
+	<div class="msg bad" id="contact-err" th:if="${bad}" th:text="${bad}"></div>
+	<div class="card">
+		<form th:action="@{/contact}" method="post" id="contact-form">
+			<label for="contact-name">Your name</label>
+			<input type="text" id="contact-name" name="name" required maxlength="100" th:value="${name}">
+			<label for="contact-email">Your email (so we can reply)</label>
+			<input type="text" id="contact-email" name="email" required maxlength="150" th:value="${email}">
+			<div style="position:absolute;left:-5000px" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+			<label for="contact-subject">Subject</label>
+			<input type="text" id="contact-subject" name="subject" required th:maxlength="${maxSubject}" th:value="${subject}">
+			<label for="contact-body">Message</label>
+			<textarea id="contact-body" name="body" required th:maxlength="${maxBody}" th:text="${body}"></textarea>
+			<br><button type="submit" id="contact-send">Send message</button>
+		</form>
+		<p style="margin-top:18px"><a th:href="@{/}">All demos</a> &nbsp; <a th:href="@{/login}">Sign in</a> &middot; <span th:text="|Version ${platformVersion}|"></span></p>
+	</div>
+</main>
+</body>
+</html>

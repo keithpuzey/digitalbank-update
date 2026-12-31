@@ -89,7 +89,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             .requestMatchers(HttpMethod.POST, Constants.URI_API_AUTH).permitAll()
             .requestMatchers(HttpMethod.POST, "/api/v1/auth/oauth2", "/api/v1/auth/sso", "/api/v1/auth/handoff").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/v1/auth/options").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/v1/verticals/public").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/verticals/public", "/api/v1/version").permitAll()
             .requestMatchers(HttpMethod.POST, UserController.URI_API_REGISTER).permitAll()
             .requestMatchers(HttpMethod.GET, Constants.URI_API_HEALTHCHECK).permitAll()
             
@@ -124,6 +124,7 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
                                               org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> clients,
                                               io.digisic.bank.feature.FeatureFlagService featureFlags,
                                               @Value("${io.digisic.correlation.login-csrf:true}") boolean correlationLoginCsrf,
+                                              @Value("${io.digisic.security.admin-csrf:true}") boolean adminCsrf,
                                               @Value("${io.digisic.max.sessions}") String propMaxSessions) throws Exception {
         
         final Logger LOG = LoggerFactory.getLogger("FormLoginConfig");
@@ -143,9 +144,12 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
 
         final io.digisic.bank.security.VerticalLoginSupport verticals = new io.digisic.bank.security.VerticalLoginSupport(verticalRegistry);
 
+        // The app's own CSRF filter (see CorrelationCsrfFilter) always protects the back office and the personal My demo / Notify admins pages,
+        // and protects the rest of the site only in Correlation mode, so recorded test scripts keep working.
+        LOG.info("Always-on CSRF protection for /admin, /my-demo and /notify-admin: " + (adminCsrf ? "on" : "off"));
         http
             .csrf(csrf -> csrf.disable())
-            .addFilterAfter(new io.digisic.bank.security.CorrelationCsrfFilter(featureFlags, correlationLoginCsrf),
+            .addFilterAfter(new io.digisic.bank.security.CorrelationCsrfFilter(featureFlags, correlationLoginCsrf, adminCsrf),
                     org.springframework.security.web.context.SecurityContextHolderFilter.class)
             .cors(cors -> cors.disable())
             .headers(headers -> headers.frameOptions(frame -> frame.disable()))
@@ -153,9 +157,13 @@ public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtTokenProvider jw
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC).permitAll()
                 .requestMatchers("/v/*/login").permitAll()
+                .requestMatchers("/ext", "/ext/**").permitAll()
+                .requestMatchers("/contact").permitAll()
                 .requestMatchers("/login", "/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/login-options", "/login-options/**", "/idp", "/idp/**").permitAll()
                 .requestMatchers("/admin/**").hasRole(Patterns.ROLE_ADMIN)
+                .requestMatchers("/my-demo", "/my-demo/**").hasAnyRole(Patterns.ROLE_USER, Patterns.ROLE_ADMIN)
+                .requestMatchers("/notify-admin", "/notify-admin/**").hasAnyRole(Patterns.ROLE_USER, Patterns.ROLE_ADMIN)
                 .anyRequest().hasRole(Patterns.ROLE_USER)
             )
             .formLogin(form -> form

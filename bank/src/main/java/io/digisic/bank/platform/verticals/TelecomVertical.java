@@ -84,7 +84,7 @@ public class TelecomVertical implements VerticalModule {
         v.entity(EntityDef.record("device_order", "tel_device_order", "Device order", "Device orders", "fa-truck").view("cards")
                 .statuses("ORDERED", "SHIPPED", "DELIVERED", "CANCELLED")
                 .ref("device_id", "Device", "device", "name").req().where("active = 1 AND stock > 0")
-                .text("delivery_address", "Delivery address").req().len(250)
+                .text("delivery_address", "Delivery address").req().len(250).profile("address")
                 .money("price", "Price").sys()
                 .list("id", "device_id", "price", "status", "created_at")
                 .revenue("price").createLabel("Order a device")

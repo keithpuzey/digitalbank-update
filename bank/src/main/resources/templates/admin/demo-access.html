@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='My demo access')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<div class="alert alert-success" id="access-msg" th:if="${msg}" th:text="${msg}"></div>
+				<div class="alert alert-danger" id="access-err" th:if="${bad}" th:text="${bad}"></div>
+
+				<p class="text-muted">My demo (personal delay and errors, UI drift, own virtual services, scenario and look flags) is only available to accounts with the My demo role.
+					Accounts that tick <b>Perforce internal</b> when they register appear here with the Perforce email they gave (it must end in <code th:text="'@' + ${domain}">@perforce.com</code>). Approve only people you recognise.</p>
+
+				<div class="card">
+					<div class="card-header"><strong class="card-title">Give access to an existing user</strong></div>
+					<div class="card-body">
+						<form class="form-inline" th:action="@{/admin/demo-access/grant}" method="post" id="grant-form">
+							<label class="mr-2" for="grant-username">Account (sign-in email)</label>
+							<input type="text" class="form-control mr-2" id="grant-username" name="username" placeholder="name@example.com" required style="min-width:260px">
+							<button type="submit" class="btn btn-success" id="grant-btn">Give My demo access</button>
+						</form>
+						<small class="text-muted">Works for any existing account, including ones that never asked. They keep it until you remove it.</small>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<strong class="card-title">Waiting for approval</strong>
+						<span class="text-muted" id="pending-count" th:text="${#lists.size(pending)} + ' request(s)'"></span>
+					</div>
+					<div class="table-responsive">
+						<table class="table" id="pending-table">
+							<thead><tr><th>Name</th><th>Account</th><th>Perforce email</th><th>Requested</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="r : ${pending}">
+									<td th:text="${r.name}"></td>
+									<td th:text="${r.username}"></td>
+									<td><b th:text="${r.perforceEmail}"></b></td>
+									<td th:text="${#dates.format(r.requestedAt, 'yyyy-MM-dd HH:mm')}"></td>
+									<td class="text-right">
+										<form class="d-inline" th:action="@{/admin/demo-access/approve}" method="post"><input type="hidden" name="username" th:value="${r.username}"><button type="submit" class="btn btn-sm btn-success" th:id="'approve-' + ${r.username}">Approve</button></form>
+										<form class="d-inline" th:action="@{/admin/demo-access/reject}" method="post"><input type="hidden" name="username" th:value="${r.username}"><button type="submit" class="btn btn-sm btn-outline-danger" th:id="'reject-' + ${r.username}">Decline</button></form>
+									</td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(pending)}"><td colspan="5"><div class="db-empty"><i class="fa fa-check-circle"></i>No requests are waiting.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="card">
+					<div class="card-header"><strong class="card-title">Have My demo access</strong></div>
+					<div class="table-responsive">
+						<table class="table" id="approved-table">
+							<thead><tr><th>Name</th><th>Account</th><th>Perforce email</th><th>Approved</th><th>By</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="r : ${approved}">
+									<td th:text="${r.name}"></td>
+									<td th:text="${r.username}"></td>
+									<td th:text="${r.perforceEmail != null} ? ${r.perforceEmail} : '-'"></td>
+									<td th:text="${r.decidedAt != null} ? ${#dates.format(r.decidedAt, 'yyyy-MM-dd HH:mm')} : '-'"></td>
+									<td th:text="${r.decidedBy}"></td>
+									<td class="text-right"><form class="d-inline" th:action="@{/admin/demo-access/revoke}" method="post"><input type="hidden" name="username" th:value="${r.username}"><button type="submit" class="btn btn-sm btn-outline-secondary" th:id="'revoke-' + ${r.username}">Remove access</button></form></td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(approved)}"><td colspan="6"><div class="db-empty">Nobody has access yet.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="card" th:if="${!#lists.isEmpty(declined)}">
+					<div class="card-header"><strong class="card-title">Declined or removed</strong></div>
+					<div class="table-responsive">
+						<table class="table" id="declined-table">
+							<thead><tr><th>Name</th><th>Account</th><th>Perforce email</th><th>Result</th><th>By</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="r : ${declined}">
+									<td th:text="${r.name}"></td>
+									<td th:text="${r.username}"></td>
+									<td th:text="${r.perforceEmail != null} ? ${r.perforceEmail} : '-'"></td>
+									<td th:text="${r.status == 'REJECTED'} ? 'Declined' : 'Removed'"></td>
+									<td th:text="${r.decidedBy}"></td>
+									<td class="text-right"><form class="d-inline" th:if="${r.exists}" th:action="@{/admin/demo-access/approve}" method="post"><input type="hidden" name="username" th:value="${r.username}"><button type="submit" class="btn btn-sm btn-outline-success">Approve</button></form></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

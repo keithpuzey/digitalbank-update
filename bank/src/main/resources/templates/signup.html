@@ -99,6 +99,25 @@
                         </div>
                     </section>
 
+                    <section class="auth-section">
+                        <h3><i class="fa fa-id-badge"></i> Perforce</h3>
+                        <div class="form-group">
+                            <label class="mb-0" for="perforceInternal"><input type="checkbox" id="perforceInternal" name="perforceInternal" value="true" th:checked="${perforceInternal}"> Perforce internal</label>
+                            <small class="form-text">Tick this if you work at Perforce and want to use My demo (custom demo settings). An administrator has to approve it; without approval you can still use every demo.</small>
+                        </div>
+                        <div class="form-group" id="perforce-email-group" th:style="${perforceInternal} ? '' : 'display:none'">
+                            <label for="perforceEmail">Perforce email address</label>
+                            <input type="email" class="form-control" id="perforceEmail" name="perforceEmail" th:value="${perforceEmail}" th:placeholder="|name@${perforceDomain}|" th:attr="pattern=${'[A-Za-z0-9._%+-]+@' + #strings.replace(perforceDomain, '.', '[.]')}" th:title="|Must end in @${perforceDomain}|" autocomplete="off">
+                        </div>
+                    </section>
+                    <script>
+                        (function () {
+                            var box = document.getElementById('perforceInternal'), grp = document.getElementById('perforce-email-group'), em = document.getElementById('perforceEmail');
+                            function sync() { grp.style.display = box.checked ? '' : 'none'; em.required = box.checked; if (!box.checked) em.value = ''; }
+                            box.addEventListener('change', sync); em.required = box.checked;
+                        })();
+                    </script>
+
                     <input type="hidden" name="demo" th:if="${demoKey != null}" th:value="${demoKey}">
                     <input type="hidden" id="address" name="address" th:field="${userProfile.address}">
                     <input type="hidden" id="locality" name="locality" th:field="${userProfile.locality}">

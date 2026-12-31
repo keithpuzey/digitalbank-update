@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import io.digisic.bank.model.security.Users;
 import io.digisic.bank.platform.*;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -32,6 +33,7 @@ public class WebVerticalController extends WebCommonController {
     @Autowired private EntityStore store;
     @Autowired private EntityService service;
     @Autowired private BasketService basket;
+    @Autowired private io.digisic.bank.service.UserService userService;
     @Autowired private DemoDataService demo;
     @Autowired private HttpSession httpSession;
     @Autowired private io.digisic.bank.platform.VFmt vfmt;
@@ -146,6 +148,11 @@ public class WebVerticalController extends WebCommonController {
             }
         }
         String kind = v.homeKind == null ? "dashboard" : v.homeKind;
+        if ("travel".equals(kind)) {
+            EntityDef eo = v.entity("offer"), eb = v.entity("booking");
+            model.addAttribute("tabStays", eo != null && eo.visibleTo(role(v)));
+            model.addAttribute("tabTrips", eb != null && eb.visibleTo(role(v)));
+        }
         return "vertical/home-" + kind;
     }
 
@@ -304,7 +311,14 @@ public class WebVerticalController extends WebCommonController {
         boolean admin = PlatformSecurity.isAdmin(auth);
         EntityDef e = entity(v, ek, admin);
         if (!e.canCreate(admin, role(v))) throw new PlatformException("You cannot create " + e.plural.toLowerCase() + " here.", 403);
-        return form(v, e, null, new LinkedHashMap<>(prefill), principal, admin, model);
+        Map<String, String> start = new LinkedHashMap<>(prefill);
+        ProfileDefaults.apply(e.formFields(), start, profileOf(principal));
+        return form(v, e, null, start, principal, admin, model);
+    }
+
+    /** The signed-in user's profile values used to start forms (address, name, email, date of birth). */
+    private Map<String, String> profileOf(Principal principal) {
+        return ProfileDefaults.of(principal == null ? null : userService.findByUsername(principal.getName()));
     }
 
     @GetMapping("/{vk}/{ek}/{id:\\d+}/edit")
@@ -413,6 +427,53 @@ public class WebVerticalController extends WebCommonController {
         return "redirect:/v/" + vk + "/" + ek + "/" + id;
     }
 
+    // ---------------------------------------------------------------- my profile
+
+    /** The signed-in user's profile, inside the demo's own layout (the bank has the same page at /user/profile). */
+    @GetMapping("/{vk}/profile")
+    public String profileView(@PathVariable String vk, Principal principal, Authentication auth, HttpSession session, Model model) {
+        prepare(vk, principal, auth, session, model);
+        Users user = userService.findByUsername(principal.getName());
+        return profilePage(user, model);
+    }
+
+    @PostMapping("/{vk}/profile")
+    public String profileSave(@PathVariable String vk, Principal principal, Authentication auth, HttpSession session, Model model,
+                              @ModelAttribute("userProfile") io.digisic.bank.model.UserProfile updated) {
+        prepare(vk, principal, auth, session, model);
+        Users user = userService.findByUsername(principal.getName());
+        boolean phonesOk = phoneOk(updated.getHomePhone(), true) && phoneOk(updated.getMobilePhone(), false) && phoneOk(updated.getWorkPhone(), false);
+        if (blank(updated.getFirstName()) || blank(updated.getLastName()) || blank(updated.getAddress()) || blank(updated.getLocality())
+                || blank(updated.getRegion()) || blank(updated.getPostalCode()) || blank(updated.getCountry())) {
+            model.addAttribute(MODEL_ATT_ERROR_MSG, "Please fill in your name and address.");
+            return profilePage(user, updated, model);
+        }
+        if (!phonesOk) {
+            model.addAttribute(MODEL_ATT_ERROR_MSG, io.digisic.bank.util.Messages.USER_PHONE_GENERIC_FORMAT);
+            return profilePage(user, updated, model);
+        }
+        user = userService.updateUserProfile(user, updated);
+        model.addAttribute(MODEL_ATT_SUCCESS_MSG, io.digisic.bank.util.Messages.USER_PROFILE_UPDATED);
+        return profilePage(user, model);
+    }
+
+    private String profilePage(Users user, Model model) { return profilePage(user, user.getUserProfile(), model); }
+
+    private String profilePage(Users user, io.digisic.bank.model.UserProfile shown, Model model) {
+        model.addAttribute("userProfile", shown);
+        model.addAttribute("profileEmail", user.getUserProfile().getEmailAddress());
+        model.addAttribute("profileDob", user.getUserProfile().getDob());
+        model.addAttribute("pageTitle", "My profile");
+        return "vertical/profile";
+    }
+
+    private static boolean blank(String s) { return s == null || s.isBlank(); }
+
+    private static boolean phoneOk(String s, boolean required) {
+        if (blank(s)) return !required;
+        return s.matches(io.digisic.bank.util.Patterns.USER_PHONE_REQ);
+    }
+
     // ---------------------------------------------------------------- basket
 
     @GetMapping("/{vk}/basket")
@@ -432,7 +493,9 @@ public class WebVerticalController extends WebCommonController {
         model.addAttribute("couponBox", couponBox);
         model.addAttribute("view", basket.quote(session, vk, principal.getName(), PlatformSecurity.isAdmin(auth)));
         model.addAttribute("extras", extras);
-        model.addAttribute("emptyValues", new LinkedHashMap<String, String>());
+        Map<String, String> start = new LinkedHashMap<>();
+        ProfileDefaults.apply(extras, start, profileOf(principal));
+        model.addAttribute("emptyValues", start);
         model.addAttribute("refOptions", options);
         model.addAttribute("pageTitle", "Basket");
         return "vertical/basket";

@@ -48,6 +48,9 @@ public class UserController extends CommonController{
 	private static final Logger LOG = LoggerFactory.getLogger(UserController.class);
 	
 	@Autowired
+	private io.digisic.bank.platform.SignupLimiter signupLimiter;
+
+	@Autowired
 	UserService userService;
 	
 	@Autowired
@@ -134,7 +137,12 @@ public class UserController extends CommonController{
 	 * starter accounts.
 	 */
 	@PostMapping(URI_API_REGISTER)
-	public ResponseEntity<?> register(@RequestBody @Valid NewUser newUser) {
+	public ResponseEntity<?> register(@RequestBody @Valid NewUser newUser, jakarta.servlet.http.HttpServletRequest request) {
+
+		if (signupLimiter.exceeded(request)) {
+			return ResponseEntity.status(429).header("Retry-After", "3600")
+					.body(java.util.Map.of("status", 429, "error", "Too Many Requests", "message", io.digisic.bank.platform.SignupLimiter.MESSAGE));
+		}
 
 		if (userService.checkEmailAdressExists(newUser.getEmailAddress())) {
 			throw new RestNotAcceptableException (Messages.USER_EMAIL_EXISTS);
@@ -146,6 +154,7 @@ public class UserController extends CommonController{
 		Users user = this.getUserFromNewUser(newUser);
 		userService.createUser(user, Role.ROLE_USER);
 		userService.addRole(user, Role.ROLE_API);
+		signupLimiter.record(request);
 
 		URI location = ServletUriComponentsBuilder.fromCurrentServletMapping()
 												  .path(Constants.URI_API_USR + "/{id}").build()

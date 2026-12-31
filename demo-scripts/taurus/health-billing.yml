@@ -1,0 +1,42 @@
+# BlazeMeter / Taurus: DigiHealth real-time co-pay estimates. Each estimate calls the insurer eligibility service, so this exercises that
+# dependency under load (point the eligibility service at a virtual service to add latency or failures).
+# Run: bzt health-billing.yml
+settings:
+  env:
+    BASE: https://localhost:8443/bank
+    USER: jsmith@demo.io
+    PASS: Demo123!
+execution:
+  - scenario: copay-estimate
+    concurrency: 25
+    ramp-up: 20s
+    hold-for: 1m
+scenarios:
+  copay-estimate:
+    store-cache: false
+    requests:
+      - url: ${BASE}/api/v1/auth
+        method: POST
+        headers: { Content-Type: application/json }
+        body: '{"username":"${USER}","password":"${PASS}"}'
+        extract-jsonpath:
+          token: $.authToken
+      - url: ${BASE}/api/v1/verticals/health/service?role=patient&size=20
+        headers: { Authorization: "Bearer ${token}" }
+        extract-jsonpath:
+          serviceId: $.items[0].id
+      - url: ${BASE}/api/v1/verticals/health/estimate?role=patient
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"service_id": ${serviceId}}'
+        assert:
+          - contains: ['"patient_pays"']
+            subject: body
+      - url: ${BASE}/api/v1/verticals/health/statement?role=patient
+        headers: { Authorization: "Bearer ${token}" }
+        assert:
+          - contains: ['"items"']
+            subject: body
+reporting:
+  - module: final-stats
+  - module: console

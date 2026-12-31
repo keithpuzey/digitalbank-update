@@ -309,7 +309,7 @@ The same application now hosts fourteen demo verticals. Financial is the origina
 | retail | DigiShop | Retail (basket, coupons, reviews) |
 | travel | DigiTravel | Travel (flights/hotels, seat inventory) |
 | grocery | DigiGrocer | Retail - groceries (delivery slots) |
-| health | DigiHealth | Healthcare (appointments, prescriptions, labs) |
+| health | DigiHealth | Healthcare (appointments, prescriptions, labs; patient billing with cost estimates, itemised statements and payment plans; Patient, Doctor, Pharmacist and Billing officer scenarios) |
 | insurance | DigiCover | Insurance (quote, policy, claim) |
 | telecom | DigiMobile | Telecom (plans, devices, top-ups, usage) |
 | logistics | DigiShip | Logistics (shipments, tracking events) |
@@ -317,8 +317,11 @@ The same application now hosts fourteen demo verticals. Financial is the origina
 | utilities | DigiPower | Utilities (meter readings, bills, outages) |
 | manufacturing | DigiForge | Manufacturing (parts, work orders through quality check, machine incidents) |
 | streaming | DigiStream | Entertainment and streaming (plans, subscriptions, watchlist, ratings) |
-| realestate | DigiHomes | Real estate (listings, viewings, offers; Buyer and Estate agent scenarios) |
+| realestate | DigiHomes | Real estate (listings, viewings, offers, and a rental flow from application to lease and rent; Buyer or renter and Estate agent scenarios) |
 | crm | DigiCRM | Customer relationship management (pipeline board, leads that convert to account + contact + deal, accounts, contacts, activities, cases; Sales rep and Sales manager scenarios) |
+| events | DigiEvents | Live events and ticketing (shows, a flash-sale show with 40 tickets, per-order limit, ticket orders paid through the payment service, cancel and refund, check-in) |
+| delivery | DigiDelivery | Food delivery (menu from local kitchens, basket, courier assigned by the dispatch service, order that moves on its own from placed to delivered with a moving courier position) |
+| wallet | DigiWallet | Digital wallet (account application with an identity check, manual review and approval, wallets, top-ups and payments) |
 | policy | DigiPolicy | Governance, risk and compliance: Policy & Control Hub (see below) |
 
 ### Vertical screen layouts
@@ -331,6 +334,49 @@ Each vertical has its own look, set in its `VerticalDef` with `.look(nav, skin, 
 * **List views**: set per entity with `.view(...)`: `board` (one column per status: pipeline, cases, claims, work orders), `tickets` (boarding-pass cards), `cards`, `agenda` (dated rows), or the default table / catalogue grid.
 * **Desktop**: the separate Perforce Demos Windows app (tiles, a branded login per demo, then the demo; the bank has its own app) reads the same settings from `/api/v1/verticals/{key}/meta` (`nav`, `skin`, `homeKind`, `kpis`, per entity `view`) and the demo tiles and login pages from `GET /api/v1/verticals/public` (no sign-in) and draws the matching layout.
 * **Database**: DigiCRM adds Flyway migration `V20__crm.sql`, so redeploy the server image to pick it up.
+
+### Demo controls and external services
+
+Administrators can make the demos behave like a test target from **Demo controls** (in the user menu of every demo, or `/bank/admin/demo-controls`):
+
+* Per demo: on/off, added latency, error rate, a capacity limit (requests at once; above it callers get 503), **UI drift** (element ids change every time you save, so recorded scripts stop finding them; for self-healing demos) and **visual defects** (misaligned buttons, clipped titles, overlaps, low contrast; for visual validation demos).
+* Presets in one click: All clean, Traffic surge, Slow back end, Slow flaky payments, Payment gateway down, UI drift, Visual defects.
+* External services the demos call: payment gateway (DigiShop pay, DigiEvents, DigiDelivery, DigiWallet, DigiHealth statements and instalments, DigiHomes lease signing and rent), identity check (DigiWallet, DigiHomes rental applications), insurance eligibility (DigiHealth booking and cost estimates), courier dispatch (DigiDelivery). Each runs **Built-in** (a simulator in the server) or **External** (the call goes to an address you enter, for example a BlazeMeter Service Virtualization service). The page lists the most recent calls.
+* Built-in behaviour is predictable: a payment whose cents are .13 is declined, an amount over 5000 is declined, a name containing FAIL fails the identity check, REVIEW goes to manual review, and a user name containing "uninsured" is not eligible for a health booking or cost estimate.
+* The simulators are also open for recording proxies and scripts at `/bank/ext` (POST `/payments/authorize`, `/payments/refund`, `/identity/verify`, `/eligibility/check`, `/dispatch/assign`).
+* Script access (administrator bearer token): `GET /api/v1/demo-controls`, `PUT /api/v1/demo-controls/demos/{key}`, `PUT /api/v1/demo-controls/services/{key}`, `POST /api/v1/demo-controls/presets/{name}`, `GET /api/v1/demo-controls/calls`. See `demo-scripts/controls.sh`.
+* Database: Flyway migrations V21 (controls), V22 (events), V23 (delivery) and V24 (wallet), so redeploy the server image to pick them up.
+
+### My demo (any signed-in user) and recurring payments
+
+* **My demo** (user menu of every demo, or `/bank/my-demo`) lets a normal user set a demo up for their own login: added delay and errors, UI drift, visual defects per demo or for all demos, and their own address for each outside service (their own virtual service). Settings apply only to that user's requests and end after the minutes they choose (5 to 480). Personal service addresses must be `https://`, reachable from the internet, with no user name or password; private and local addresses are refused unless the server is started with `io.digisic.platform.user-services.allow-private=true`. Script access: `GET/DELETE /api/v1/my-demo`, `PUT /api/v1/my-demo/demos/{key|all}`, `PUT /api/v1/my-demo/services/{key}`, `GET /api/v1/my-demo/calls`.
+* **Scenario flags** (My demo, "My scenario flags", or the API) play a named situation out for one user in one demo, decided on the server so the web pages, Android, iOS, Windows apps and scripts all see the same thing. A flag applies only to that user's requests and ends after the minutes chosen (5 to 480, default 60). Setting a demo's flags replaces what was on for it; an empty list switches them off.
+
+| Demo | Flag | What the user sees |
+|---|---|---|
+| DigiShop | `payment-declined`, `out-of-stock` | card refused on Pay now; checkout stops, item sold out |
+| DigiDelivery | `payment-declined`, `dish-unavailable`, `courier-late`, `dispatch-down` | card refused; a dish has run out; courier ETA 25 minutes longer; no courier available |
+| DigiDelivery | `location-new-york`, `location-london`, `location-paris`, `location-sydney`, `location-singapore` | pretend to be in that city: orders are delivered there and the kitchen is placed 1.5 to 3 km away, whatever the device location (without a flag the device location is used, then the server default city) |
+| DigiHealth | `not-eligible`, `insurer-down`, `slot-taken`, `payment-declined`, `coverage-lapsed` | insurer refuses cover; eligibility check unavailable; slot just taken; card refused on a bill; estimates fall back to self-pay |
+| DigiHomes | `payment-declined`, `screening-fails`, `referencing-down` | card refused on lease or rent; application fails screening; referencing unavailable |
+| DigiEvents | `payment-declined`, `sold-out` | card refused; show sold out at checkout |
+| DigiWallet | `identity-review`, `identity-rejected`, `topup-fails`, `payment-declined` | application waits for review; application rejected; top-up fails; payment refused |
+
+API (signed-in user's own token): `GET /api/v1/my-demo/flags` (all flags and whether each is on), `PUT /api/v1/my-demo/flags/{demo}` with `{"flags":["payment-declined"],"minutes":30}`, `DELETE /api/v1/my-demo/flags` (all off). `GET /api/v1/verticals/{demo}/meta` lists the flags that are on in `scenarioFlags`, so an app can show a banner. Flags are cleared by "Clear everything" on My demo.
+
+**Look and accessibility flags** (demo `ui`, applies to every demo web page for that user): `PUT /api/v1/my-demo/flags/ui` with `{"flags":["dark-mode","large-text"],"minutes":30}`, or tick them under "Look and accessibility (all demos)" on **My demo**. Two quick set-ups are on the page: "Accessible set-up" and "Fails basic accessibility checks".
+
+| Kind | Flags |
+|---|---|
+| Good variants | `high-contrast`, `large-text`, `dark-mode`, `reduced-motion`, `strong-focus`, `compact`, `rtl` |
+| Deliberate defects, for test tools to find | `no-labels`, `no-alt`, `low-contrast`, `no-focus`, `small-targets`, `heading-order`, `no-lang`, `keyboard-trap` |
+
+They rewrite only the HTML of the signed-in user's own `/v/...` pages (not the API, not other users, not sign-in pages). The Android, iOS and Windows Demos apps follow `dark-mode` and `high-contrast` (Android and iOS also `large-text`); the other flags change the web pages. `GET /api/v1/verticals/{demo}/meta` lists the user's active ones in `uiFlags`.
+* **Recurring payments** (Bill Pay in Digital Bank): schedules repeat weekly, every two weeks or monthly and run from a scheduler (every hour and at start-up; change it with `io.digisic.bank.billpay.cron`). Sample data now includes a weekly gym payment, a two-weekly car loan, and a monthly tuition payment that fails with insufficient funds. The feature can be switched on or off per user (avatar menu, "Recurring payments", or **My demo**); when off, only one-time payments can be scheduled and repeating schedules are paused. **My demo** can make a user's schedules due now and run them; administrators can run everything due from **Demo controls** or `POST /api/v1/demo-controls/recurring/run`.
+* Creating and using virtual services for the outside services, with all payloads: `demo-scripts/VIRTUAL-SERVICES.md` and `demo-scripts/virtual-services/openapi.yaml`.
+* Database: Flyway migration V25 adds the personal-controls and visit tables, V26 the per-user scenario flags, V27 the DigiHomes rental tables (applications, leases, rent payments) V28 the DigiHealth billing tables (price list, cover, estimates, statements and lines, payment plans, instalments) and V29 the kitchen position on DigiDelivery orders. The server default delivery city can be set with io.digisic.platform.delivery.default-lat and default-lng (New York by default). Load data, delete data, demo reset and the migrations were run on H2 and PostgreSQL 16; MySQL and SQL Server use portable SQL but were not run.
+
+Role scenarios (health: patient, doctor, pharmacist, billing; realestate: buyer, agent) can be used over the API with `?role=patient` on the create and action calls and on `/verticals/{key}/meta`.
 
 ### DigiPolicy: Policy & Control Hub (open website, no login)
 

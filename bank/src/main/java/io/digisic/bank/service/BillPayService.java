@@ -54,6 +54,7 @@ public class BillPayService implements UserDataCleanup {
 	@Autowired private BillPaymentRepository historyRepository;
 	@Autowired private AccountService accountService;
 	@Autowired private AuditService auditService;
+	@Autowired private io.digisic.bank.feature.FeatureFlagService featureFlags;
 	@Autowired private UserService userService;
 	@Autowired private NotificationService notificationService;
 
@@ -215,6 +216,10 @@ public class BillPayService implements UserDataCleanup {
 			throw new IllegalArgumentException("Please choose how often to pay.");
 		}
 
+		if (frequency != Frequency.ONCE && !featureFlags.isEnabled(user.getUsername(), "recurring-payments")) {
+			throw new IllegalArgumentException("Recurring payments are switched off for your profile. Choose 'One time' or switch the feature on from the profile menu.");
+		}
+
 		LocalDate today = LocalDate.now();
 		LocalDate date;
 		if (dateRaw == null || dateRaw.isBlank()) {
@@ -294,8 +299,47 @@ public class BillPayService implements UserDataCleanup {
 	public void processDuePayment(Long scheduleId, LocalDate today) {
 		scheduledRepository.findById(scheduleId)
 				.filter(s -> s.isActive() && s.getNextPaymentDate() != null && !s.getNextPaymentDate().isAfter(today))
+				.filter(s -> s.getFrequency() == Frequency.ONCE || featureFlags.isEnabled(s.getUsername(), "recurring-payments"))
 				.ifPresent(s -> execute(s, today, true));
 	}
+
+	/* Runs every payment that is due today or earlier; used by the scheduler and the "run now" buttons. Returns how many were attempted. */
+	public int runDuePayments(LocalDate today) {
+		int n = 0;
+		for (Long id : findDuePaymentIds(today)) {
+			try { self().processDuePayment(id, today); n++; }
+			catch (RuntimeException e) { LOG.warn("Bill pay schedule {} could not be processed: {}", id, e.getMessage()); }
+		}
+		return n;
+	}
+
+	/* Demo helper: runs the due payments of one user only. */
+	public int runDueForUser(String username, LocalDate today) {
+		int n = 0;
+		for (ScheduledPayment s : scheduledRepository.findByStatusAndNextPaymentDateLessThanEqual(ScheduledPayment.Status.ACTIVE, today)) {
+			if (!username.equals(s.getUsername())) continue;
+			try { self().processDuePayment(s.getId(), today); n++; }
+			catch (RuntimeException e) { LOG.warn("Bill pay schedule {} could not be processed: {}", s.getId(), e.getMessage()); }
+		}
+		return n;
+	}
+
+	/* Demo helper: makes all of a user's active schedules due today so the scheduler (or "run now") picks them up. */
+	@Transactional
+	public int makeDueNow(String username) {
+		int n = 0;
+		LocalDate today = LocalDate.now();
+		for (ScheduledPayment s : scheduledRepository.findByStatusAndNextPaymentDateLessThanEqual(ScheduledPayment.Status.ACTIVE, today.plusYears(2))) {
+			if (!username.equals(s.getUsername()) || s.getNextPaymentDate() == null) continue;
+			s.setNextPaymentDate(today);
+			scheduledRepository.save(s);
+			n++;
+		}
+		return n;
+	}
+
+	@Autowired @org.springframework.context.annotation.Lazy private BillPayService selfProxy;
+	private BillPayService self() { return selfProxy; }
 
 	/* notifyUser: true for scheduler runs; pay-now results are already shown on the page. */
 	private void execute(ScheduledPayment s, LocalDate today, boolean notifyUser) {

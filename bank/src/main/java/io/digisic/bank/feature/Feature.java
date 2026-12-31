@@ -4,7 +4,9 @@ public enum Feature {
     // key, menu label, font-awesome icon, badge lifetime (minutes)
     NEW_DEPOSIT_BADGE("new-deposit-badge", "Highlight New Deposits", "fa-star-o", 2, false),
     // Adds a per-page CSRF token to every form (for HAR / correlation demos)
-    CORRELATION_MODE("correlation-mode", "Correlation mode (CSRF tokens)", "fa-random", 0, true);
+    CORRELATION_MODE("correlation-mode", "Correlation mode (CSRF tokens)", "fa-random", 0, true),
+    // Lets Bill Pay schedules repeat (weekly / every 2 weeks / monthly) and lets the scheduler run them. On by default.
+    RECURRING_PAYMENTS("recurring-payments", "Recurring payments", "fa-repeat", 0, true);
     // Future features: add a line here
 
     private final String key, label, icon;

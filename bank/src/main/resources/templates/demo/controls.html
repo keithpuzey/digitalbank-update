@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo controls</title>
+<style>
+	body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: #f3f5f9; color: #1b2537; }
+	header { background: linear-gradient(135deg, #0b1f3a, #14377a); color: #fff; padding: 22px 36px; }
+	header h1 { margin: 0 0 4px; font-size: 26px; } header p { margin: 0; color: #c9d6ea; font-size: 14px; }
+	main { padding: 22px 36px 48px; max-width: 1280px; }
+	h2 { font-size: 18px; margin: 30px 0 6px; } .hint { color: #5d6b82; font-size: 13px; margin: 0 0 10px; }
+	.msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; } .ok { background: #e3f5e8; color: #14532d; } .bad { background: #fde4e4; color: #8a1c1c; }
+	table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #edf0f5; font-size: 13px; vertical-align: middle; }
+	th { background: #eef1f8; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #44526b; }
+	input[type=number], input[type=text], select { padding: 6px 8px; border: 1px solid #c7cfdd; border-radius: 6px; font-size: 13px; }
+	input[type=number] { width: 78px; } input.url { width: 300px; }
+	button { background: #1463ff; color: #fff; border: 0; padding: 7px 14px; border-radius: 7px; font-size: 13px; cursor: pointer; }
+	button.alt { background: #fff; color: #1463ff; border: 1px solid #1463ff; }
+	.presets { display: flex; flex-wrap: wrap; gap: 10px; } .presets form { margin: 0; }
+	.preset { background: #fff; border-radius: 10px; padding: 12px 14px; width: 250px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	.preset b { display: block; margin-bottom: 4px; } .preset span { display: block; font-size: 12px; color: #5d6b82; margin-bottom: 8px; min-height: 48px; }
+	.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+	.chk { white-space: nowrap; margin-right: 8px; font-size: 12px; } code { background: #eef1f8; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+	.svc { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	.svc .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; } .svc label { font-size: 12px; color: #44526b; display: block; margin-bottom: 3px; }
+	.svc p { margin: 0 0 8px; font-size: 13px; color: #5d6b82; }
+</style>
+</head>
+<body>
+<header>
+	<h1>Demo controls</h1>
+	<p>Make the demos behave like a test target: slow, failing, busy, drifting or visually broken. Signed in as <span th:text="${user}">admin</span>.</p>
+</header>
+<main>
+	<div class="msg ok" th:if="${msg}" th:text="${msg}"></div>
+	<div class="msg bad" th:if="${err}" th:text="${err}"></div>
+
+	<h2>Presets</h2>
+	<p class="hint">One click sets several controls at once. Use <b>All clean</b> to put everything back.</p>
+	<div class="presets">
+		<div class="preset" th:each="p : ${presets}">
+			<b th:text="${p[1]}">Name</b><span th:text="${p[2]}">What it does</span>
+			<form th:action="@{/admin/demo-controls/preset/{n}(n=${p[0]})}" method="post"><button type="submit" th:classappend="${p[0] == 'clean'} ? 'alt'" th:id="|preset-${p[0]}|">Apply</button></form>
+		</div>
+	</div>
+
+	<h2>Demos</h2>
+	<p class="hint">Added latency and error rate apply to every page and API call of a demo. Capacity is the number of requests the demo handles at once; above it, callers get a 503.
+		UI drift changes the ids of buttons, links and fields every time you save, so recorded scripts stop finding them. Visual defects add the styling faults ticked.</p>
+	<table>
+		<tr><th>Demo</th><th>On</th><th>Latency (ms)</th><th>Errors (%)</th><th>Capacity</th><th>UI drift</th><th>Visual defects</th><th></th></tr>
+		<tr th:each="r : ${rows}">
+			<form th:action="@{/admin/demo-controls/vertical/{k}(k=${r.v.key})}" method="post" style="display:contents">
+			<td><span class="dot" th:style="|background:${r.v.color}|"></span><b th:text="${r.v.name}">DigiShop</b></td>
+			<td><input type="checkbox" name="enabled" value="true" th:checked="${r.s.enabled}"></td>
+			<td><input type="number" name="latencyMs" min="0" max="30000" th:value="${r.s.latencyMs}"></td>
+			<td><input type="number" name="errorPct" min="0" max="100" th:value="${r.s.errorPct}"></td>
+			<td><input type="number" name="capacity" min="0" max="100000" th:value="${r.c.capacity}" title="0 = unlimited"></td>
+			<td><input type="checkbox" name="drift" value="true" th:checked="${r.c.drift}"></td>
+			<td><label class="chk" th:each="d : ${defects}"><input type="checkbox" name="defect" th:value="${d}" th:checked="${r.c.has(d)}"> <span th:text="${d}">x</span></label></td>
+			<td><button type="submit" th:id="|save-${r.v.key}|">Save</button></td>
+			</form>
+		</tr>
+	</table>
+
+	<h2>External services</h2>
+	<p class="hint"><b>Built-in</b> runs a simulator inside this server. <b>External</b> sends the call to the address you enter, for example a BlazeMeter Service Virtualization service or a recording proxy in front of
+		<code th:text="${extBase}">/ext</code>.
+		Added latency and errors apply in either mode.</p>
+	<div class="svc" th:each="s : ${services}">
+		<form th:action="@{/admin/demo-controls/service/{k}(k=${s.d.key})}" method="post">
+			<b th:text="${s.d.label}">Payment gateway</b>
+			<p><span th:text="${s.d.description}">What it does</span> Used by <span th:text="${s.d.usedBy}">demos</span>.</p>
+			<div class="row">
+				<div><label>Mode</label><select name="mode"><option value="BUILTIN" th:selected="${s.c.mode == 'BUILTIN'}">Built-in</option><option value="EXTERNAL" th:selected="${s.c.mode == 'EXTERNAL'}">External</option></select></div>
+				<div><label>Base address (External)</label><input class="url" type="text" name="baseUrl" th:value="${s.c.baseUrl}" placeholder="https://virtual-service.example.com" th:title="|Enter the address only. The demo adds ${s.d.operationsText}, for example https://virtual-service.example.com${s.d.operations[0]}|"><small class="hint" th:text="|The demo calls the address + ${s.d.operationsText}|">The demo calls the address + /payments/authorize</small></div>
+				<div><label>Timeout (ms)</label><input type="number" name="timeoutMs" th:value="${s.c.timeoutMs}"></div>
+				<div><label>Added latency (ms)</label><input type="number" name="latencyMs" th:value="${s.c.latencyMs}"></div>
+				<div><label>Errors (%)</label><input type="number" name="errorPct" th:value="${s.c.errorPct}"></div>
+				<div><button type="submit" th:id="|save-service-${s.d.key}|">Save</button></div>
+			</div>
+		</form>
+	</div>
+
+	<h2>Recurring payments</h2>
+	<p class="hint">Bill Pay schedules in Digital Bank run from a scheduler (every hour, and at start-up). Press the button to run everything that is due now, for every user. Users can also switch the feature on and off and run their own from <b>My demo</b>.</p>
+	<form th:action="@{/admin/demo-controls/recurring/run}" method="post"><button id="run-recurring">Run due recurring payments now</button></form>
+
+	<h2>Recent calls to external services</h2>
+	<p class="hint">Newest first. <a href="">Refresh</a></p>
+	<table>
+		<tr><th>Time</th><th>Service</th><th>Demo</th><th>Mode</th><th>Target</th><th>HTTP</th><th>ms</th><th>Result</th></tr>
+		<tr th:if="${#lists.isEmpty(calls)}"><td colspan="8">No calls yet. Pay for something in DigiShop, buy tickets in DigiEvents, or open a DigiWallet account.</td></tr>
+		<tr th:each="c : ${calls}">
+			<td th:text="${#temporals.format(c.time.toLocalDateTime(), 'HH:mm:ss')}">12:00:00</td><td th:text="${c.service}">payments</td><td th:text="${c.vertical}">retail</td>
+			<td th:text="${c.mode}">BUILTIN</td><td th:text="${c.target}">target</td><td th:text="${c.status}">200</td><td th:text="${c.ms}">12</td><td th:text="${c.outcome}">APPROVED</td>
+		</tr>
+	</table>
+
+	<h2>From a test script</h2>
+	<p class="hint">The same controls are available to a script with an administrator's bearer token (<code>POST /api/v1/auth</code>):
+		<code>GET /api/v1/demo-controls</code>, <code>PUT /api/v1/demo-controls/demos/{key}</code>, <code>PUT /api/v1/demo-controls/services/{key}</code>,
+		<code>POST /api/v1/demo-controls/presets/{name}</code>, <code>GET /api/v1/demo-controls/calls</code>.</p>
+</main>
+</body>
+</html>

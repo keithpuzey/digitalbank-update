@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: Digital Bank by Perforce demo outside services
+  version: "1.0"
+  description: The four outside services the demos call. Import into BlazeMeter Service Virtualization to create virtual services.
+servers:
+  - url: https://app.dbankdemo.com/bank/ext
+paths:
+  /payments/authorize:
+    post:
+      summary: Authorise a card payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentRequest' }
+            example: { reference: "RT-1001", amount: 199.00, currency: "USD", customer: "jane@demo.io", source: "retail" }
+      responses:
+        "200":
+          description: Approved or declined (both are HTTP 200)
+          content:
+            application/json:
+              examples:
+                approved: { value: { id: "pay_8f3a21bc", reference: "RT-1001", amount: 199.00, status: "APPROVED", authCode: "A482113" } }
+                declined: { value: { id: "pay_1c9d77aa", reference: "RT-1001", amount: 199.13, status: "DECLINED", reason: "insufficient funds" } }
+  /payments/refund:
+    post:
+      summary: Refund a payment
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentRequest' }
+      responses:
+        "200":
+          description: Refunded
+          content:
+            application/json:
+              example: { id: "ref_5b2e90de", reference: "RT-1001", amount: 199.00, status: "REFUNDED" }
+  /identity/verify:
+    post:
+      summary: Check a person's identity
+      requestBody:
+        content:
+          application/json:
+            example: { fullName: "Alex Sample", customer: "jane@demo.io", source: "wallet" }
+      responses:
+        "200":
+          description: VERIFIED, REJECTED or MANUAL_REVIEW
+          content:
+            application/json:
+              examples:
+                verified: { value: { id: "kyc_a1b2c3d4", status: "VERIFIED", score: 91 } }
+                rejected: { value: { id: "kyc_e5f6a7b8", status: "REJECTED", reason: "document did not match", score: 12 } }
+                review: { value: { id: "kyc_c9d0e1f2", status: "MANUAL_REVIEW", reason: "needs a second look", score: 58 } }
+  /eligibility/check:
+    post:
+      summary: Check insurance cover before a booking
+      requestBody:
+        content:
+          application/json:
+            example: { customer: "jane@demo.io", reference: "APT-77", source: "health" }
+      responses:
+        "200":
+          description: ELIGIBLE or NOT_ELIGIBLE
+          content:
+            application/json:
+              examples:
+                eligible: { value: { id: "elig_1a2b3c4d", status: "ELIGIBLE", plan: "Standard cover", copay: 20.00 } }
+                notEligible: { value: { id: "elig_5e6f7a8b", status: "NOT_ELIGIBLE", reason: "no active cover found" } }
+  /dispatch/assign:
+    post:
+      summary: Assign a courier
+      requestBody:
+        content:
+          application/json:
+            example: { reference: "DL-2001", address: "1 Test Street", customer: "jane@demo.io", source: "delivery" }
+      responses:
+        "200":
+          description: Courier assigned
+          content:
+            application/json:
+              example: { id: "dsp_9a8b7c6d", status: "ASSIGNED", courier: "Maya", etaMinutes: 24 }
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      properties:
+        reference: { type: string }
+        amount: { type: number }
+        currency: { type: string }
+        customer: { type: string }
+        source: { type: string }

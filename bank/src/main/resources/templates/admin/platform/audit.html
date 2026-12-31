@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{admin/platform/fragments :: left('audit')}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{admin/platform/fragments :: header}"/>
+		<div th:replace="~{admin/platform/fragments :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div th:replace="~{admin/platform/fragments :: range(@{/admin/platform/audit})}"></div>
+				<div class="pc-kpis" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+					<div class="card" style="min-width:170px"><div class="card-body"><div class="text-muted">Demo events</div><h3 id="k-events" th:text="${totals.events}">0</h3></div></div>
+					<div class="card" style="min-width:170px"><div class="card-body"><div class="text-muted">Control changes</div><h3 id="k-controls" th:text="${totals.controlChanges}">0</h3></div></div>
+					<div class="card" style="min-width:170px"><div class="card-body"><div class="text-muted">Bank audit events</div><h3 id="k-bank" th:text="${totals.bankEvents}">0</h3></div></div>
+					<div class="card" style="min-width:170px"><div class="card-body"><div class="text-muted">Failed bank events</div><h3 id="k-failed" th:text="${totals.failedBankEvents}">0</h3></div></div>
+				</div>
+				<form class="pc-toolbar" method="get" th:action="@{/admin/platform/audit}" id="audit-filter">
+					<input type="hidden" name="range" th:value="${range}"><input type="hidden" name="from" th:value="${from}"><input type="hidden" name="to" th:value="${to}">
+					<select name="vertical" class="form-control" id="audit-vertical" onchange="this.form.submit()">
+						<option value="">All demos and the bank</option>
+						<option value="financial" th:selected="${vertical == 'financial'}">Digital Bank</option>
+						<option th:each="x : ${allVerticals}" th:if="${!x.builtIn}" th:value="${x.key}" th:text="${x.name}" th:selected="${x.key == vertical}"></option>
+					</select>
+					<select name="type" class="form-control" id="audit-type" onchange="this.form.submit()">
+						<option value="">All event types</option>
+						<option th:each="t : ${types}" th:value="${t}" th:text="${t}" th:selected="${t == type}"></option>
+					</select>
+					<input class="form-control" type="text" name="user" th:value="${user}" placeholder="User name" style="width:150px">
+					<input class="form-control" type="text" name="q" th:value="${q}" placeholder="Search text" style="width:170px">
+					<label class="mb-0"><input type="checkbox" name="failures" value="true" th:checked="${failures}" onchange="this.form.submit()"> Failures only</label>
+					<button class="btn btn-sm btn-primary">Search</button>
+					<a class="btn btn-outline-primary btn-sm" id="audit-export" th:href="@{/admin/platform/audit/export.csv(range=${range}, from=${from}, to=${to}, vertical=${vertical}, user=${user}, type=${type}, q=${q}, failures=${failures})}"><i class="fa fa-download"></i> Export CSV</a>
+				</form>
+				<div class="card"><div class="card-header"><strong>Who did what</strong> <span class="text-muted">newest first, at most 500 rows shown (export for more)</span></div><div class="card-body p-0 table-responsive">
+					<table class="table table-sm table-hover mb-0 pc-table" id="audit-table">
+						<thead><tr><th>Time</th><th>Source</th><th>Demo</th><th>User</th><th>Event</th><th>Target</th><th>Detail</th><th class="pc-num">Amount</th><th>Result</th><th>From</th></tr></thead>
+						<tbody>
+							<tr th:each="r : ${rows}">
+								<td style="white-space:nowrap" th:text="${#dates.format(r.time, 'yyyy-MM-dd HH:mm:ss')}"></td><td th:text="${r.source}"></td><td th:text="${r.vertical}"></td><td th:text="${r.user}"></td>
+								<td style="white-space:nowrap"><code th:text="${r.type}"></code></td><td th:text="${r.target}"></td><td th:text="${r.detail}"></td>
+								<td class="pc-num" th:text="${r.amount != null} ? ${@vfmt.money(r.amount)} : ''"></td>
+								<td><span th:text="${r.ok} ? 'ok' : 'failed'" th:style="${r.ok} ? '' : 'color:#c0392b;font-weight:600'"></span></td><td th:text="${r.where}"></td>
+							</tr>
+							<tr th:if="${rows.isEmpty()}"><td colspan="10" class="text-muted p-3">Nothing recorded for this selection. Demo events appear as people use the demos; control changes appear when someone changes a demo control or a personal setting.</td></tr>
+						</tbody>
+					</table>
+				</div></div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/platform-admin.js}"></script>
+</body>
+</html>

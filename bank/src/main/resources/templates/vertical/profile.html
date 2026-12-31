@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vertical/shell :: head}"/>
+<body th:classappend="|vt-body vt-skin-${v.skin} ${v.topNav ? 'vt-top' : 'vt-side'}|">
+	<aside th:replace="~{vertical/shell :: ${v.topNav ? 'nothing' : 'left'}}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{vertical/shell :: ${v.topNav ? 'topbar' : 'sidehead'}}"/>
+		<div th:replace="~{vertical/shell :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div class="vt" th:style="|--vt:${v.color};--vt2:${v.color2}|">
+				<div th:replace="~{vertical/shell :: messages}"></div>
+				<h3 class="mb-3">My profile</h3>
+				<p class="text-muted">These details start your forms in every demo (delivery and supply addresses, names on bookings, wallet applications). The same profile is used by Digital Bank.</p>
+				<div class="card"><div class="card-body">
+					<form class="vt-form" id="profile-form" th:action="@{/v/{k}/profile(k=${v.key})}" method="post" th:object="${userProfile}">
+						<div class="row">
+							<div class="col-md-3 mb-3"><label for="title"><strong>Title</strong></label>
+								<select id="title" name="title" class="form-control" th:field="*{title}">
+									<option value="">Please select</option><option value="Mr.">Mr.</option><option value="Ms.">Ms.</option><option value="Mrs.">Mrs.</option>
+								</select></div>
+							<div class="col-md-3 mb-3"><label for="firstName"><strong>First name</strong></label><input type="text" class="form-control" id="firstName" th:field="*{firstName}" required></div>
+							<div class="col-md-3 mb-3"><label for="lastName"><strong>Last name</strong></label><input type="text" class="form-control" id="lastName" th:field="*{lastName}" required></div>
+							<div class="col-md-3 mb-3"><label for="profile-email"><strong>Email</strong></label><input type="text" class="form-control" id="profile-email" th:value="${profileEmail}" readonly></div>
+						</div>
+						<div class="row">
+							<div class="col-md-4 mb-3"><label for="homePhone"><strong>Home phone</strong></label><input type="text" class="form-control" id="homePhone" th:field="*{homePhone}" required pattern="^[+]?([0-9]*[\.\s\-\(\)]|[0-9]+){3,24}$" title="Digits, spaces, dashes and brackets"></div>
+							<div class="col-md-4 mb-3"><label for="mobilePhone"><strong>Mobile phone</strong></label><input type="text" class="form-control" id="mobilePhone" th:field="*{mobilePhone}" pattern="^[+]?([0-9]*[\.\s\-\(\)]|[0-9]+){3,24}$" title="Digits, spaces, dashes and brackets"></div>
+							<div class="col-md-4 mb-3"><label for="workPhone"><strong>Work phone</strong></label><input type="text" class="form-control" id="workPhone" th:field="*{workPhone}" pattern="^[+]?([0-9]*[\.\s\-\(\)]|[0-9]+){3,24}$" title="Digits, spaces, dashes and brackets"></div>
+						</div>
+						<div class="row">
+							<div class="col-md-12 mb-3"><label for="address"><strong>Address</strong></label><input type="text" class="form-control" id="address" th:field="*{address}" required></div>
+						</div>
+						<div class="row">
+							<div class="col-md-3 mb-3"><label for="locality"><strong>City</strong></label><input type="text" class="form-control" id="locality" th:field="*{locality}" required></div>
+							<div class="col-md-3 mb-3"><label for="region"><strong>State or region</strong></label><input type="text" class="form-control" id="region" th:field="*{region}" required></div>
+							<div class="col-md-3 mb-3"><label for="postalCode"><strong>Postal code</strong></label><input type="text" class="form-control" id="postalCode" th:field="*{postalCode}" required></div>
+							<div class="col-md-3 mb-3"><label for="country"><strong>Country</strong></label><input type="text" class="form-control" id="country" th:field="*{country}" required></div>
+						</div>
+						<button type="submit" id="profile-save" class="btn btn-vt"><i class="fa fa-check"></i> Save profile</button>
+						<a class="btn btn-outline-secondary" th:href="@{/v/{k}(k=${v.key})}">Back to overview</a>
+					</form></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

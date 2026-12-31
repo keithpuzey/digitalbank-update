@@ -136,6 +136,11 @@ abstract class WebCommonController {
 	/*
 	 * Sets display defaults for Authenticated user
 	 */
+	@org.springframework.beans.factory.annotation.Autowired
+	private io.digisic.bank.platform.MyDemoAccess myDemoAccess;
+	@Autowired
+	private io.digisic.bank.platform.AdminMessages adminMessages;
+
 	public void setDisplayDefaults (Principal principal, Model model) {
 		
 		LOG.debug("Begin setting display defaults.");
@@ -145,6 +150,11 @@ abstract class WebCommonController {
 		
 		// Add name for Welcome header
 		model.addAttribute(MODEL_ATT_FIRST_NAME, user.getUserProfile().getFirstName());
+		
+		// My demo is for approved Perforce internal users; the link shows for them and for people whose request is still open
+		model.addAttribute("myDemoLink", myDemoAccess.showLink(principal.getName()));
+		model.addAttribute("myDemoPending", myDemoAccess.pendingCount());
+		model.addAttribute("adminMessages", adminMessages.unreadCount());
 		
 		// Header bell: latest notifications and the unread badge count
 		model.addAttribute(MODEL_ATT_NOTIFICATIONS, notificationService.recent(user));

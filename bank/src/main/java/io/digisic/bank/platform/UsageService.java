@@ -31,9 +31,22 @@ public class UsageService {
     private final JdbcTemplate jdbc;
     private final ConcurrentLinkedQueue<Object[]> requests = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<Object[]> events = new ConcurrentLinkedQueue<>();
+    private final ConcurrentLinkedQueue<Object[]> visits = new ConcurrentLinkedQueue<>();
+    private final java.util.concurrent.ConcurrentHashMap<String, Boolean> seenVisits = new java.util.concurrent.ConcurrentHashMap<>();
+    private final io.digisic.bank.service.GeoLocationService geo;
     private volatile boolean tablesReady;
 
-    public UsageService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public UsageService(JdbcTemplate jdbc, io.digisic.bank.service.GeoLocationService geo) { this.jdbc = jdbc; this.geo = geo; }
+
+    /** One row per user, demo, address and hour: where people use the demos from. The location is looked up later, off the request thread. */
+    public void visit(String vertical, String username, String ip, String channel) {
+        if (username == null || visits.size() > 20_000) return;
+        LocalDateTime now = LocalDateTime.now();
+        String key = username + "|" + vertical + "|" + ip + "|" + now.truncatedTo(ChronoUnit.HOURS);
+        if (seenVisits.size() > 50_000) seenVisits.clear();
+        if (seenVisits.putIfAbsent(key, Boolean.TRUE) != null) return;
+        visits.add(new Object[] { Timestamp.valueOf(now), Date.valueOf(now.toLocalDate()), vertical, trim(username, 100), trim(ip, 45), null, channel, 0 });
+    }
 
     public void markReady() { tablesReady = true; }
 
@@ -68,6 +81,14 @@ public class UsageService {
         if (!tablesReady) return;
         try {
             drain(requests, "INSERT INTO platform_request_log (ts, hour_bucket, day_bucket, vertical, channel, method, endpoint, status, duration_ms, username, synthetic) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+            Object[] v;
+            List<Object[]> vb = new ArrayList<>();
+            while ((v = visits.poll()) != null) {
+                String ip = (String) v[4];
+                try { v[5] = trim(ip == null ? null : geo.locate(ip), 128); } catch (Exception ignore) { /* location stays empty */ }
+                vb.add(v);
+            }
+            if (!vb.isEmpty()) insertVisits(vb);
             drain(events, "INSERT INTO platform_business_event (ts, hour_bucket, day_bucket, vertical, entity, event_type, detail, username, amount, synthetic) VALUES (?,?,?,?,?,?,?,?,?,?)");
         } catch (Exception e) {
             LOG.warn("Could not write usage rows: {}", e.getMessage());
@@ -93,9 +114,14 @@ public class UsageService {
         jdbc.batchUpdate("INSERT INTO platform_business_event (ts, hour_bucket, day_bucket, vertical, entity, event_type, detail, username, amount, synthetic) VALUES (?,?,?,?,?,?,?,?,?,?)", rows);
     }
 
+    public void insertVisits(List<Object[]> rows) {
+        jdbc.batchUpdate("INSERT INTO platform_visit (ts, day_bucket, vertical, username, ip, location, channel, synthetic) VALUES (?,?,?,?,?,?,?,?)", rows);
+    }
+
     public int purgeOlderThan(int days) {
         Timestamp cut = Timestamp.valueOf(LocalDateTime.now().minusDays(days));
         return jdbc.update("DELETE FROM platform_request_log WHERE ts < ?", cut)
-                + jdbc.update("DELETE FROM platform_business_event WHERE ts < ?", cut);
+                + jdbc.update("DELETE FROM platform_business_event WHERE ts < ?", cut)
+                + jdbc.update("DELETE FROM platform_visit WHERE ts < ?", cut);
     }
 }

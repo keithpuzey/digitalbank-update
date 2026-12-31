@@ -1,0 +1,42 @@
+# BlazeMeter / Taurus: a flash sale on DigiEvents. Many buyers go for 40 tickets; stock must never go below zero.
+# Run: bzt events-flash-sale.yml            (add -o modules.jmeter.properties... or upload to BlazeMeter with: bzt events-flash-sale.yml -report)
+settings:
+  env:
+    BASE: https://localhost:8443/bank
+    USER: jsmith@demo.io
+    PASS: Demo123!
+execution:
+  - scenario: flash-sale
+    concurrency: 40
+    ramp-up: 20s
+    hold-for: 1m
+scenarios:
+  flash-sale:
+    store-cache: false
+    requests:
+      - url: ${BASE}/api/v1/auth
+        method: POST
+        headers: { Content-Type: application/json }
+        body: '{"username":"${USER}","password":"${PASS}"}'
+        extract-jsonpath:
+          token: $.authToken
+      - url: ${BASE}/api/v1/verticals/events/show?q=FLASH
+        headers: { Authorization: "Bearer ${token}" }
+        extract-jsonpath:
+          showId: $.items[0].id
+        assert:
+          - contains: ['"tickets_available"']
+            subject: body
+      - url: ${BASE}/api/v1/verticals/events/ticket_order
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"show_id": ${showId}, "qty": 2, "buyer_name": "Load tester"}'
+        assert:
+          # Some buyers win, some find it sold out. Anything else (a 500, for example) is a defect.
+          - contains: ['"status":"PAID"', 'not enough tickets', 'not available']
+            subject: body
+            regexp: false
+            not: false
+reporting:
+  - module: final-stats
+  - module: console

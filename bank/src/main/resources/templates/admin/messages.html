@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{common/menus :: left-panel}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{common/menus :: rp-header}"/>
+		<div th:replace="~{common/menus :: rp-breadcrumbs (pageTitle='User messages')}"/>
+
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<div class="alert alert-success" id="messages-msg" th:if="${msg}" th:text="${msg}"></div>
+				<p class="text-muted">Messages that users sent with <b>Notify admins</b> in their avatar menu, with who sent them.</p>
+
+				<div class="card">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<strong class="card-title">New</strong>
+						<span class="text-muted" id="messages-count" th:text="${#lists.size(fresh)} + ' message(s)'"></span>
+					</div>
+					<div class="table-responsive">
+						<table class="table" id="new-messages">
+							<thead><tr><th>From</th><th>Account</th><th>Subject</th><th>Message</th><th>Sent</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="m : ${fresh}">
+									<td th:text="${m.name}"></td>
+									<td th:text="${m.username}"></td>
+									<td><b th:text="${m.subject}"></b></td>
+									<td style="white-space:pre-wrap;max-width:420px" th:text="${m.body}"></td>
+									<td th:text="${#dates.format(m.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+									<td class="text-right">
+										<form class="d-inline" th:action="@{/admin/messages/{id}/done(id=${m.id})}" method="post"><button type="submit" class="btn btn-sm btn-success" th:id="'done-' + ${m.id}">Mark handled</button></form>
+										<form class="d-inline" th:action="@{/admin/messages/{id}/delete(id=${m.id})}" method="post" onsubmit="return confirm('Delete this message?')"><button type="submit" class="btn btn-sm btn-outline-danger" th:id="'delete-' + ${m.id}">Delete</button></form>
+									</td>
+								</tr>
+								<tr th:if="${#lists.isEmpty(fresh)}"><td colspan="6"><div class="db-empty"><i class="fa fa-check-circle"></i>No new messages.</div></td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div class="card" th:if="${!#lists.isEmpty(done)}">
+					<div class="card-header"><strong class="card-title">Handled</strong></div>
+					<div class="table-responsive">
+						<table class="table" id="done-messages">
+							<thead><tr><th>From</th><th>Account</th><th>Subject</th><th>Message</th><th>Sent</th><th>Handled by</th><th></th></tr></thead>
+							<tbody>
+								<tr th:each="m : ${done}">
+									<td th:text="${m.name}"></td>
+									<td th:text="${m.username}"></td>
+									<td th:text="${m.subject}"></td>
+									<td style="white-space:pre-wrap;max-width:420px" th:text="${m.body}"></td>
+									<td th:text="${#dates.format(m.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+									<td><span th:text="${m.handledBy}"></span> <small class="text-muted" th:if="${m.handledAt != null}" th:text="${#dates.format(m.handledAt, 'yyyy-MM-dd HH:mm')}"></small></td>
+									<td class="text-right">
+										<form class="d-inline" th:action="@{/admin/messages/{id}/reopen(id=${m.id})}" method="post"><button type="submit" class="btn btn-sm btn-outline-secondary">Reopen</button></form>
+										<form class="d-inline" th:action="@{/admin/messages/{id}/delete(id=${m.id})}" method="post" onsubmit="return confirm('Delete this message?')"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+</body>
+</html>

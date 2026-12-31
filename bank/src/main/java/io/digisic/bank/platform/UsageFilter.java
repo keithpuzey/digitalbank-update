@@ -28,11 +28,16 @@ public class UsageFilter extends OncePerRequestFilter {
     private final VerticalRegistry registry;
     private final VerticalSettings settings;
     private final UsageService usage;
+    private final UserDemoControls userControls;
+    private final io.digisic.bank.service.GeoLocationService geo;
 
-    public UsageFilter(VerticalRegistry registry, VerticalSettings settings, UsageService usage) {
+    public UsageFilter(VerticalRegistry registry, VerticalSettings settings, UsageService usage, UserDemoControls userControls,
+                       io.digisic.bank.service.GeoLocationService geo) {
         this.registry = registry;
         this.settings = settings;
         this.usage = usage;
+        this.userControls = userControls;
+        this.geo = geo;
     }
 
     @Override
@@ -58,6 +63,22 @@ public class UsageFilter extends OncePerRequestFilter {
                     return;
                 }
             }
+            VerticalDef vd = registry.get(vertical);
+            if (vd != null && !vd.builtIn && userControls.anyActive()) {
+                Authentication ua = SecurityContextHolder.getContext().getAuthentication();
+                String me = (ua == null || !ua.isAuthenticated() || "anonymousUser".equals(ua.getName())) ? null : ua.getName();
+                UserDemoControls.Entry mine = userControls.effective(me, vertical);
+                if (mine != null) {
+                    if (mine.latencyMs > 0) sleepQuietly(mine.latencyMs / 2 + ThreadLocalRandom.current().nextInt(mine.latencyMs / 2 + 1));
+                    if (mine.errorPct > 0 && ThreadLocalRandom.current().nextInt(100) < mine.errorPct) {
+                        status = 503;
+                        res.setStatus(503);
+                        res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        res.getWriter().write("{\"status\":503,\"error\":\"Service Unavailable\",\"message\":\"Injected failure from your own demo settings (My demo).\"}");
+                        return;
+                    }
+                }
+            }
             chain.doFilter(req, res);
             status = res.getStatus();
         } finally {
@@ -65,6 +86,7 @@ public class UsageFilter extends OncePerRequestFilter {
             String user = (a == null || !a.isAuthenticated() || "anonymousUser".equals(a.getName())) ? null : a.getName();
             usage.request(vertical, path.startsWith("/api/") ? "API" : "WEB", req.getMethod(),
                     PlatformPaths.normalise(path), status, (System.nanoTime() - t0) / 1_000_000, user);
+            if (user != null) usage.visit(vertical, user, geo.clientIp(req), path.startsWith("/api/") ? "API" : "WEB");
         }
     }
 

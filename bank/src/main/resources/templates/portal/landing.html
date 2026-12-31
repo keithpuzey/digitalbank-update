@@ -13,6 +13,7 @@
 	<div class="links">
 		<a th:href="@{/#demos}">Demos</a>
 		<a th:href="@{/swagger-ui/index.html}">API docs</a>
+		<a id="nav-contact" th:href="@{/contact}">Contact us</a>
 		<a th:if="${signedIn}" th:href="@{/home}">My banking</a>
 		<a th:if="${!signedIn}" th:href="@{/signup(demo='all')}">Register</a>
 		<a class="pt-btn ghost" th:if="${signedIn}" th:href="@{/logout}">Sign out</a>
@@ -94,7 +95,7 @@
 </section>
 
 <footer class="pt-foot"><span>Demo application &mdash; not a real business of any kind. All data is fictional.</span>
-	<span><a th:href="@{/demos}">Demo Directory</a> &middot; <a th:href="@{/login}">Sign in</a> &middot; <a th:href="@{/swagger-ui/index.html}">API docs</a></span></footer>
+	<span><a th:href="@{/demos}">Demo Directory</a> &middot; <a th:href="@{/login}">Sign in</a> &middot; <a th:href="@{/swagger-ui/index.html}">API docs</a> &middot; <a id="foot-contact" th:href="@{/contact}">Contact us</a> &middot; <span id="app-version" th:title="|Built ${platformBuilt}|">Version <span th:text="${platformVersion}">2.1.0</span></span></span></footer>
 <script>
 (function () {
 	var input = document.getElementById('demo-search'); if (!input) return;

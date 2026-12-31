@@ -39,10 +39,15 @@ public class CorrelationCsrfFilter extends OncePerRequestFilter {
     private final CsrfFilter csrfPage;   // a different (masked) token on every page view
     private final FeatureFlagService flags;
     private final boolean loginCsrf;
+    private final boolean protectBackOffice;
 
-    public CorrelationCsrfFilter(FeatureFlagService flags, boolean loginCsrf) {
+    public CorrelationCsrfFilter(FeatureFlagService flags, boolean loginCsrf) { this(flags, loginCsrf, false); }
+
+    /** protectBackOffice: always check the token on state-changing requests to /admin, /my-demo and /notify-admin, whatever the Correlation mode setting. */
+    public CorrelationCsrfFilter(FeatureFlagService flags, boolean loginCsrf, boolean protectBackOffice) {
         this.flags = flags;
         this.loginCsrf = loginCsrf;
+        this.protectBackOffice = protectBackOffice;
         this.csrf = new CsrfFilter(new HttpSessionCsrfTokenRepository());
         this.csrf.setRequestHandler(new CsrfTokenRequestAttributeHandler());
         this.csrf.setAccessDeniedHandler(denied());
@@ -78,6 +83,7 @@ public class CorrelationCsrfFilter extends OncePerRequestFilter {
                 || path.startsWith("/user/features/") || path.equals("/notifications/read-all")) {
             return false;
         }
+        if (protectBackOffice && (isUnder(path, "/admin") || isUnder(path, "/my-demo") || isUnder(path, "/notify-admin"))) return true;
         if (loginCsrf && (path.equals("/login") || path.matches("/v/[^/]+/login"))) return true;
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) return false;
@@ -87,6 +93,8 @@ public class CorrelationCsrfFilter extends OncePerRequestFilter {
             return false;
         }
     }
+
+    private static boolean isUnder(String path, String base) { return path.equals(base) || path.startsWith(base + "/"); }
 
     private static boolean isStatic(String p) {
         return p.startsWith("/css/") || p.startsWith("/js/") || p.startsWith("/images/") || p.startsWith("/img/")

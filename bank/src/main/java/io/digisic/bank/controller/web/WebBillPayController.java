@@ -34,6 +34,7 @@ public class WebBillPayController extends WebCommonController {
 	@Autowired private BudgetService budgetService;
 	@Autowired private AccountService accountService;
 	@Autowired private UserService userService;
+	@Autowired private io.digisic.bank.feature.FeatureFlagService featureFlags;
 
 	@GetMapping
 	public String billPay(Principal principal, Model model) {
@@ -131,7 +132,8 @@ public class WebBillPayController extends WebCommonController {
 		model.addAttribute("checkingAccounts", accountService.getCheckingAccounts(user));
 		model.addAttribute("categories", budgetService.getBudgetableCategories());
 		model.addAttribute("defaultCategory", Constants.ACCT_TRAN_CAT_BIL_CODE);
-		model.addAttribute("frequencies", ScheduledPayment.Frequency.values());
+		model.addAttribute("frequencies", featureFlags.isEnabled(user.getUsername(), "recurring-payments")
+				? ScheduledPayment.Frequency.values() : new ScheduledPayment.Frequency[] { ScheduledPayment.Frequency.ONCE });
 		model.addAttribute("today", LocalDate.now().toString());
 		model.addAttribute("maxPaymentDate", LocalDate.now().plusDays(BillPayService.MAX_DAYS_AHEAD).toString());
 	}

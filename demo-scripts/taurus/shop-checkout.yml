@@ -1,0 +1,36 @@
+# BlazeMeter / Taurus: DigiShop checkout and payment. The "Pay now" step goes to the external payment service,
+# so slow or failing payments (presets slow-payments, payments-down) show up directly in these timings.
+settings:
+  env:
+    BASE: https://localhost:8443/bank
+    USER: jsmith@demo.io
+    PASS: Demo123!
+execution:
+  - scenario: shop
+    concurrency: 25
+    ramp-up: 20s
+    hold-for: 2m
+scenarios:
+  shop:
+    store-cache: false
+    requests:
+      - url: ${BASE}/api/v1/auth
+        method: POST
+        headers: { Content-Type: application/json }
+        body: '{"username":"${USER}","password":"${PASS}"}'
+        extract-jsonpath: { token: '$.authToken' }
+      - url: ${BASE}/api/v1/verticals/retail/product?size=5
+        headers: { Authorization: "Bearer ${token}" }
+        extract-jsonpath: { productId: '$.items[0].id' }
+      - url: ${BASE}/api/v1/verticals/retail/checkout
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"items":[{"productId":${productId},"qty":1}],"ship_name":"Load tester","ship_address":"1 Test Street","payment_method":"Card"}'
+        extract-jsonpath: { orderId: '$.id' }
+      - label: pay
+        url: ${BASE}/api/v1/verticals/retail/order/${orderId}/actions/pay
+        method: POST
+        headers: { Authorization: "Bearer ${token}" }
+reporting:
+  - module: final-stats
+  - module: console

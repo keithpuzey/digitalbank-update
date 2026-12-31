@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My demo access</title>
+<style>
+	body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: #f3f5f9; color: #1b2537; }
+	header { background: linear-gradient(135deg, #0b1f3a, #14377a); color: #fff; padding: 22px 36px; }
+	header h1 { margin: 0 0 4px; font-size: 26px; } header p { margin: 0; color: #c9d6ea; font-size: 14px; }
+	main { padding: 22px 36px 48px; max-width: 760px; }
+	.card { background: #fff; border-radius: 10px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	.msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; } .ok { background: #e3f5e8; color: #14532d; } .bad { background: #fde4e4; color: #8a1c1c; }
+	.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: #fff7d6; color: #6b4e00; }
+	label { display: block; font-size: 13px; color: #44526b; margin: 12px 0 4px; }
+	input[type=text], input[type=email] { padding: 8px 10px; border: 1px solid #c7cfdd; border-radius: 6px; font-size: 14px; width: 320px; max-width: 100%; }
+	button { background: #1463ff; color: #fff; border: 0; padding: 9px 16px; border-radius: 7px; font-size: 14px; cursor: pointer; margin-top: 14px; }
+	a { color: #1463ff; }
+</style>
+</head>
+<body>
+<header><h1>My demo</h1><p>Personal delay and errors, virtual services and scenario settings for Perforce internal users</p></header>
+<main>
+	<div class="msg ok" id="access-msg" th:if="${msg}" th:text="${msg}"></div>
+	<div class="msg bad" id="access-err" th:if="${bad}" th:text="${bad}"></div>
+	<div class="card">
+		<th:block th:if="${status == 'PENDING'}">
+			<p><span class="pill" id="access-status">Waiting for approval</span></p>
+			<p>Your request is with an administrator. Perforce email on the request: <b th:text="${perforceEmail}">name@perforce.com</b>.</p>
+		</th:block>
+		<th:block th:if="${status == 'REJECTED' or status == 'REVOKED'}">
+			<p><span class="pill" id="access-status" style="background:#fde4e4;color:#8a1c1c" th:text="${status == 'REJECTED'} ? 'Not approved' : 'Access removed'">Not approved</span></p>
+			<p>You do not have My demo access. You can send a new request below.</p>
+		</th:block>
+		<th:block th:if="${status == null}">
+			<p><span class="pill" id="access-status">No access</span></p>
+			<p>My demo is for Perforce internal users. New accounts do not have it until an administrator approves a request.</p>
+		</th:block>
+		<form th:if="${status != 'PENDING'}" th:action="@{/my-demo/request}" method="post" id="access-form">
+			<label for="perforceEmail">Your Perforce email address</label>
+			<input type="email" id="perforceEmail" name="perforceEmail" required th:attr="pattern=${'[A-Za-z0-9._%+-]+@' + #strings.replace(domain, '.', '[.]')}" th:placeholder="|name@${domain}|" th:title="|Must end in @${domain}|">
+			<br><button type="submit" id="access-request">Request My demo access</button>
+		</form>
+		<p style="margin-top:18px"><a th:href="@{/}">Back to the demos</a></p>
+	</div>
+</main>
+</body>
+</html>

@@ -150,3 +150,17 @@ body.vt-side #left-panel.left-panel.vt .navbar .navbar-nav li > a, body.vt-side 
 body.vt-side #left-panel.left-panel.vt .menu-icon { color: var(--vt-side-icon, var(--vt)) !important; }
 body.vt-side #left-panel.left-panel.vt .navbar .navbar-nav li > a:hover, body.vt-side .left-panel.vt .navbar .navbar-nav li.active > a { color: var(--vt-side-ink, #1b2537) !important; background: rgba(127,127,127,.16); }
 .vt-sf-hero p, .vt-sf-hero .sub { color: #eaf4f8 !important; opacity: 1; }
+
+/* ---------- skins for events, delivery and wallet ---------- */
+.vt-skin-events { --vt-page: #fbf3f6; --vt-r: 12px; --vt-bar: #1c0b14; --vt-bar-ink: #fff; --vt-bar-line: #1c0b14; --vt-hero: linear-gradient(120deg, #5c1233, #d6336c); }
+.vt-skin-deliver { --vt-page: #fff8f1; --vt-r: 20px; --vt-bar: #fff; --vt-hero: linear-gradient(120deg, #f76707, #ffa94d); }
+.vt-skin-wallet { --vt-page: #f1faf6; --vt-r: 16px; --vt-side: #064e3b; --vt-side-ink: #e6f7f0; --vt-side-icon: #63e6be; --vt-hero: linear-gradient(120deg, #064e3b, #0ca678); }
+
+/* phones: keep the top navigation inside the screen; the menu scrolls sideways on its own */
+@media (max-width: 640px) {
+    .vt-topbar { padding: 0 10px; gap: 8px; }
+    .vt-tb-menu { min-width: 0; }
+    .vt-tb-brand .nm, .vt-tb-role { display: none; }
+    .vt-tb-right { gap: 6px; flex-shrink: 0; }
+    .vt-top .content { padding: 0 12px; }
+}

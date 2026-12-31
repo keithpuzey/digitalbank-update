@@ -64,7 +64,7 @@ public class GroceryVertical implements VerticalModule {
                 .text("coupon_code", "Coupon").len(30)
                 .money("delivery_fee", "Delivery").sys()
                 .money("total", "Total").sys()
-                .text("delivery_address", "Delivery address").req().len(250)
+                .text("delivery_address", "Delivery address").req().len(250).profile("address")
                 .select("substitutions", "Substitutions", "ALLOW", "NONE", "CALL_ME").req().def("ALLOW")
                 .area("notes", "Notes for the driver").len(300)
                 .list("id", "created_at", "slot_id", "total", "status")

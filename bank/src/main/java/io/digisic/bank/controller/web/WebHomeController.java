@@ -70,11 +70,18 @@ public class WebHomeController extends WebCommonController {
 	/*
 	 * Registration Page
 	 */
+	@org.springframework.beans.factory.annotation.Autowired
+	private io.digisic.bank.platform.MyDemoAccess myDemoAccess;
+	@Autowired
+	private io.digisic.bank.platform.SignupLimiter signupLimiter;
+
 	@GetMapping(Constants.URI_SIGNUP)
 	public String signup(Model model, @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
 		demoContext(model, demo);
 		model.addAttribute(MODEL_ATT_USER, new Users());
 		model.addAttribute(MODEL_ATT_USER_PROFILE, new UserProfile());
+		model.addAttribute("perforceInternal", false);
+		model.addAttribute("perforceDomain", myDemoAccess.domain());
 		
 		// Add format patterns
 	    model.addAttribute(MODEL_ATT_PATTERN_SSN, Patterns.USER_SSN);
@@ -94,9 +101,24 @@ public class WebHomeController extends WebCommonController {
 	public String signup(Model model,
 						 @ModelAttribute(MODEL_ATT_USER) Users newUser, 
 						 @ModelAttribute(MODEL_ATT_USER_PROFILE) UserProfile newProfile,
-						 @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
+						 @org.springframework.web.bind.annotation.RequestParam(required = false) String demo,
+						 @org.springframework.web.bind.annotation.RequestParam(required = false) String perforceInternal,
+						 @org.springframework.web.bind.annotation.RequestParam(required = false) String perforceEmail,
+						 jakarta.servlet.http.HttpServletRequest request) {
 		demoContext(model, demo);
 		boolean bError = false;
+		if (signupLimiter.exceeded(request)) {
+			model.addAttribute(MODEL_ATT_ERROR_MSG, io.digisic.bank.platform.SignupLimiter.MESSAGE);
+			bError = true;
+		}
+		boolean internal = "true".equals(perforceInternal);
+		model.addAttribute("perforceInternal", internal);
+		model.addAttribute("perforceEmail", perforceEmail);
+		model.addAttribute("perforceDomain", myDemoAccess.domain());
+		if (internal && !myDemoAccess.validEmail(perforceEmail)) {
+			model.addAttribute(MODEL_ATT_ERROR_MSG, "Enter your Perforce email address (it must end in @" + myDemoAccess.domain() + "), or untick Perforce internal.");
+			bError = true;
+		}
     
 		// Set the email address to also be the username
 		newUser.setUsername(newProfile.getEmailAddress());
@@ -152,6 +174,8 @@ public class WebHomeController extends WebCommonController {
 	public String register(Model model, @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
 		demoContext(model, demo);
 		// Since this a a registration process, add user object and send them to signup
+		model.addAttribute("perforceInternal", false);
+		model.addAttribute("perforceDomain", myDemoAccess.domain());
 		model.addAttribute(MODEL_ATT_USER, new Users());
 		model.addAttribute(MODEL_ATT_USER_PROFILE, new UserProfile());
 		
@@ -170,15 +194,31 @@ public class WebHomeController extends WebCommonController {
 	public String register(Model model,
 						   @ModelAttribute(MODEL_ATT_USER) Users newUser, 
 						   @ModelAttribute(MODEL_ATT_USER_PROFILE) UserProfile newProfile,
-						   @org.springframework.web.bind.annotation.RequestParam(required = false) String demo) {
+						   @org.springframework.web.bind.annotation.RequestParam(required = false) String demo,
+						   @org.springframework.web.bind.annotation.RequestParam(required = false) String perforceInternal,
+						   @org.springframework.web.bind.annotation.RequestParam(required = false) String perforceEmail,
+						   jakarta.servlet.http.HttpServletRequest request) {
 		String dk = demoContext(model, demo);
 		newUser.setUserProfile(newProfile);
+		if (signupLimiter.exceeded(request)) {
+			model.addAttribute(MODEL_ATT_ERROR_MSG, io.digisic.bank.platform.SignupLimiter.MESSAGE);
+			model.addAttribute(MODEL_ATT_USER, newUser);
+			model.addAttribute(MODEL_ATT_USER_PROFILE, newProfile);
+			model.addAttribute("perforceInternal", "true".equals(perforceInternal));
+			model.addAttribute("perforceEmail", perforceEmail);
+			model.addAttribute("perforceDomain", myDemoAccess.domain());
+			return Constants.VIEW_SIGNUP;
+		}
     
 		LOG.debug("Registering new User: " + newUser);
     
 		userService.createUser(newUser, Role.ROLE_USER);
 		// API role lets web sign-ups also use the mobile app
 		userService.addRole(newUser, Role.ROLE_API);
+		signupLimiter.record(request);
+		// Perforce internal: a request for My demo that an administrator approves. No ticked box, or a bad address, means no request.
+		boolean internal = "true".equals(perforceInternal) && myDemoAccess.validEmail(perforceEmail);
+		myDemoAccess.registered(newUser.getUsername(), internal, perforceEmail);
 		model.addAttribute(MODEL_ATT_USER, newUser);
 		model.addAttribute(MODEL_ATT_SUCCESS_MSG, Messages.USER_REGIST_SUCC);
    

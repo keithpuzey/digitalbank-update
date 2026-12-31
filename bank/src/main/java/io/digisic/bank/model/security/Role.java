@@ -18,6 +18,8 @@ public class Role {
 	public static final String ROLE_USER 	= "ROLE_USER";
 	public static final String ROLE_ADMIN 	= "ROLE_ADMIN";
 	public static final String ROLE_API 	= "ROLE_API";
+	/** Approved Perforce internal users: may use My demo (custom demo settings). */
+	public static final String ROLE_MYDEMO 	= "ROLE_MYDEMO";
   
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)

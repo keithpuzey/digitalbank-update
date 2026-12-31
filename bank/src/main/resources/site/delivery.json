@@ -1,0 +1,185 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "Kitchens"
+  ],
+  [
+   "features",
+   "How it works"
+  ],
+  [
+   "pricing",
+   "Charges"
+  ]
+ ],
+ "eyebrow": "Hot food, tracked to your door",
+ "headline": "Dinner,",
+ "accent": "on its way.",
+ "lead": "Order from local kitchens and watch your courier arrive. Your order moves from preparing to on its way to delivered, with the courier's position on the map.",
+ "cta": "Order now",
+ "cta2": "How tracking works",
+ "stats": [
+  [
+   "18+",
+   "Dishes"
+  ],
+  [
+   "25 min",
+   "Typical delivery"
+  ],
+  [
+   "Live",
+   "Courier tracking"
+  ]
+ ],
+ "panel": {
+  "title": "Order on its way",
+  "icon": "fa-motorcycle",
+  "big": "12 min",
+  "rows": [
+   [
+    "Courier",
+    "Maya",
+    ""
+   ],
+   [
+    "Status",
+    "Out for delivery",
+    ""
+   ],
+   [
+    "Total",
+    "$24.89",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "Local kitchens",
+ "offerTitle": "Whatever you're craving",
+ "offerText": "Pizza, curry, burgers, sushi and more.",
+ "offers": [
+  [
+   "fa-cutlery",
+   "Italian",
+   "Pizza, pasta and dessert.",
+   "From $5.90"
+  ],
+  [
+   "fa-fire",
+   "Indian",
+   "Curries and fresh naan.",
+   "From $3.20"
+  ],
+  [
+   "fa-star",
+   "Burgers",
+   "Smashed, stacked and loaded.",
+   "From $5.50"
+  ],
+  [
+   "fa-heart",
+   "Sushi",
+   "Nigiri and maki.",
+   "From $9.90"
+  ],
+  [
+   "fa-sun-o",
+   "Mexican",
+   "Burritos and quesadillas.",
+   "From $8.90"
+  ],
+  [
+   "fa-leaf",
+   "Healthy",
+   "Bowls and salads.",
+   "From $10.80"
+  ]
+ ],
+ "featKicker": "Simple delivery",
+ "featTitle": "How DigiDelivery works",
+ "features": [
+  [
+   "fa-th-list",
+   "Build your order",
+   "Pick dishes from one or more kitchens."
+  ],
+  [
+   "fa-map-marker",
+   "Say where",
+   "Type an address or share your location."
+  ],
+  [
+   "fa-user",
+   "Meet your courier",
+   "A courier is assigned straight away."
+  ],
+  [
+   "fa-clock-o",
+   "Watch the clock",
+   "The estimate counts down as they get close."
+  ],
+  [
+   "fa-credit-card",
+   "Pay securely",
+   "Payments are checked by our payment partner."
+  ],
+  [
+   "fa-undo",
+   "Change of mind",
+   "Cancel before the kitchen starts."
+  ]
+ ],
+ "tableKicker": "Charges",
+ "tableTitle": "Delivery charges",
+ "tableHead": [
+  "Order",
+  "Delivery",
+  "Note"
+ ],
+ "rows": [
+  [
+   "Under $40",
+   "$2.99",
+   "Plus any tip"
+  ],
+  [
+   "$40 and over",
+   "Free",
+   "Plus any tip"
+  ],
+  [
+   "Minimum order",
+   "$8.00",
+   "Per order"
+  ],
+  [
+   "Tip",
+   "Optional",
+   "100% to the courier"
+  ]
+ ],
+ "ctaTitle": "Hungry?",
+ "ctaText": "Log in to order.",
+ "ctaButton": "Log in to order",
+ "footer": [
+  [
+   "Order",
+   [
+    "Menu",
+    "Kitchens",
+    "Tracking"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Delivery",
+    "Refunds",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "A demonstration delivery site. No real food is delivered.",
+ "cta2To": "pricing"
+}

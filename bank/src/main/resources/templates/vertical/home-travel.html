@@ -14,10 +14,10 @@
 					<h1 th:text="${role != null} ? ${role.tagline} : ${v.tagline}">Plan your next trip</h1>
 					<p th:text="${role != null} ? ${role.intro} : ${v.intro}"></p>
 					<div class="vt-tr-tabs">
-						<a id="tab-stays" th:href="@{/v/{k}/offer(k=${v.key})}"><i class="fa fa-bed"></i> Stays and packages</a>
+						<a id="tab-stays" th:if="${tabStays}" th:href="@{/v/{k}/offer(k=${v.key})}"><i class="fa fa-bed"></i> Stays and packages</a>
 						<a id="tab-flights" th:href="@{/v/travel/trip/flight}"><i class="fa fa-plane"></i> Flights</a>
 						<a id="tab-trains" th:href="@{/v/travel/trip/train}"><i class="fa fa-train"></i> Trains</a>
-						<a id="tab-trips" th:href="@{/v/{k}/booking(k=${v.key})}"><i class="fa fa-suitcase"></i> My trips</a>
+						<a id="tab-trips" th:if="${tabTrips}" th:href="@{/v/{k}/booking(k=${v.key})}"><i class="fa fa-suitcase"></i> My trips</a>
 					</div>
 					<form class="vt-tr-search" th:if="${featuredEntity != null}" method="get" th:action="@{/v/{k}/{en}(k=${v.key}, en=${featuredEntity.key})}">
 						<input type="search" name="q" id="home-search" placeholder="Where would you like to go?"><button id="home-search-btn">Search</button>

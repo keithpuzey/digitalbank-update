@@ -12,6 +12,9 @@ import io.digisic.bank.platform.*;
 @Component
 public class RetailVertical implements VerticalModule {
 
+    @org.springframework.beans.factory.annotation.Autowired private ExternalServices ext;
+    @org.springframework.beans.factory.annotation.Autowired private DemoFlags flags;
+
     private final VerticalDef def = build();
 
     @Override
@@ -56,8 +59,8 @@ public class RetailVertical implements VerticalModule {
                 .money("shipping", "Shipping").sys()
                 .money("total", "Total").sys()
                 .text("coupon_code", "Coupon").len(30)
-                .text("ship_name", "Ship to").req()
-                .text("ship_address", "Address").req().len(250)
+                .text("ship_name", "Ship to").req().profile("fullName")
+                .text("ship_address", "Address").req().len(250).profile("address")
                 .select("payment_method", "Payment method", "Card", "PayPal", "Bank transfer", "Gift card").req()
                 .list("id", "created_at", "total", "payment_method", "status")
                 .revenue("total").systemOnly()
@@ -94,6 +97,7 @@ public class RetailVertical implements VerticalModule {
 
     @Override
     public void priceBasket(Ctx c, VerticalDef.Basket b, Map<String, Object> order, List<BasketLine> lines) {
+        flags.failIf(c.username, "retail", "out-of-stock", "Sorry, one of the items in your basket has just sold out.");
         BigDecimal sub = BigDecimal.ZERO;
         for (BasketLine l : lines) sub = sub.add(l.lineTotal());
         BigDecimal discount = BigDecimal.ZERO;
@@ -119,6 +123,13 @@ public class RetailVertical implements VerticalModule {
             c.jdbc.update("UPDATE retail_product SET rating = (SELECT AVG(CAST(rating AS DECIMAL(5,2))) FROM retail_review WHERE product_id = ?) WHERE id = ?",
                     values.get("product_id"), values.get("product_id"));
         }
+    }
+
+    /** Paying an order goes through the external payment service, which can decline or be unavailable. */
+    @Override
+    public void beforeAction(Ctx c, EntityDef e, Map<String, Object> rec, EntityDef.Action a, Map<String, Object> sets) {
+        if ("order".equals(e.key) && "pay".equals(a.key))
+            ext.authorizePayment("retail", "SHOP-" + rec.get("id"), HookUtil.bd(rec.get("total")), String.valueOf(rec.get("username")));
     }
 
     @Override

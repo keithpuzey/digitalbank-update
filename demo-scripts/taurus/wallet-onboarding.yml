@@ -1,0 +1,56 @@
+# BlazeMeter / Taurus: DigiWallet onboarding with all three identity outcomes, then a top-up and a payment.
+# The names decide the outcome with the built-in identity service: FAIL is rejected, REVIEW goes to manual review.
+settings:
+  env:
+    BASE: https://localhost:8443/bank
+    USER: jsmith@demo.io
+    PASS: Demo123!
+execution:
+  - scenario: onboarding
+    concurrency: 10
+    ramp-up: 10s
+    hold-for: 1m
+scenarios:
+  onboarding:
+    store-cache: false
+    requests:
+      - url: ${BASE}/api/v1/auth
+        method: POST
+        headers: { Content-Type: application/json }
+        body: '{"username":"${USER}","password":"${PASS}"}'
+        extract-jsonpath: { token: '$.authToken' }
+      - label: apply-verified
+        url: ${BASE}/api/v1/verticals/wallet/application
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"full_name":"Alex Sample","date_of_birth":"1990-01-01","email":"alex@example.com","document_ref":"P1234567"}'
+        assert: [{ contains: ['VERIFIED'], subject: body }]
+      - label: apply-rejected
+        url: ${BASE}/api/v1/verticals/wallet/application
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"full_name":"Fail Person","date_of_birth":"1990-01-01","email":"f@example.com","document_ref":"P1234567"}'
+        assert: [{ contains: ['REJECTED'], subject: body }]
+      - label: apply-review
+        url: ${BASE}/api/v1/verticals/wallet/application
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"full_name":"Review Person","date_of_birth":"1990-01-01","email":"r@example.com","document_ref":"P1234567"}'
+        assert: [{ contains: ['MANUAL_REVIEW'], subject: body }]
+      - label: find-wallet
+        url: ${BASE}/api/v1/verticals/wallet/account
+        headers: { Authorization: "Bearer ${token}" }
+        extract-jsonpath: { walletId: '$.items[0].id' }
+      - label: top-up
+        url: ${BASE}/api/v1/verticals/wallet/topup
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"account_id":${walletId},"amount":200,"source":"Card"}'
+      - label: pay
+        url: ${BASE}/api/v1/verticals/wallet/payment
+        method: POST
+        headers: { Authorization: "Bearer ${token}", Content-Type: application/json }
+        body: '{"account_id":${walletId},"payee":"Corner Cafe","amount":12.50}'
+reporting:
+  - module: final-stats
+  - module: console

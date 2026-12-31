@@ -30,19 +30,11 @@ public class BillPayScheduler {
 	}
 
 	@Scheduled(cron = "${io.digisic.bank.billpay.cron:0 0 * * * *}")
-	public void runDuePayments() {
-		LocalDate today = LocalDate.now();
-		int processed = 0;
-		for (Long id : billPayService.findDuePaymentIds(today)) {
-			try {
-				billPayService.processDuePayment(id, today);
-				processed++;
-			} catch (RuntimeException e) {
-				LOG.warn("Bill pay schedule {} could not be processed: {}", id, e.getMessage());
-			}
-		}
+	public int runDuePayments() {
+		int processed = billPayService.runDuePayments(LocalDate.now());
 		if (processed > 0) {
 			LOG.info("Bill pay: processed {} due payment(s)", processed);
 		}
+		return processed;
 	}
 }

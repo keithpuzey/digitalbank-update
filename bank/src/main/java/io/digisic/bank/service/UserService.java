@@ -263,6 +263,8 @@ public class UserService {
 public void deleteUserData(Users user) {
     userDataCleanups.orderedStream()
         .forEach(c -> c.deleteUserData(user));
+    // Feature rows first (cards, payees, goals ...), then the accounts themselves.
+    accountService.deleteAllAccounts(user);
 }
 
 /*

@@ -77,6 +77,8 @@
                     </section>
 
                     <input type="hidden" name="demo" th:if="${demoKey != null}" th:value="${demoKey}">
+                    <input type="hidden" name="perforceInternal" th:if="${perforceInternal}" value="true">
+                    <input type="hidden" name="perforceEmail" th:if="${perforceInternal}" th:value="${perforceEmail}">
                     <input type="hidden" id="title" name="title" th:field="${userProfile.title}">
                     <input type="hidden" id="firstName" name="firstName" th:field="${userProfile.firstName}">
                     <input type="hidden" id="lastName" name="lastName" th:field="${userProfile.lastName}">

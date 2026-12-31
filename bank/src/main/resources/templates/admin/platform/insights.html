@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/sections :: header-css}"/>
+<body>
+	<aside th:replace="~{admin/platform/fragments :: left('insights')}"></aside>
+	<div id="right-panel" class="right-panel">
+		<header th:replace="~{admin/platform/fragments :: header}"/>
+		<div th:replace="~{admin/platform/fragments :: crumbs (pageTitle=${pageTitle})}"/>
+		<div class="content mt-3">
+			<div class="animated fadeIn">
+				<link rel="stylesheet" th:href="@{/css/admin.css}">
+				<link rel="stylesheet" th:href="@{/css/vertical.css}">
+				<div th:replace="~{admin/platform/fragments :: range(@{/admin/platform/insights})}"></div>
+				<form class="pc-toolbar" method="get" th:action="@{/admin/platform/insights}">
+					<input type="hidden" name="range" th:value="${range}"><input type="hidden" name="from" th:value="${from}"><input type="hidden" name="to" th:value="${to}">
+					<select name="vertical" class="form-control" id="ins-vertical" onchange="this.form.submit()">
+						<option value="">All demos</option>
+						<option th:each="x : ${allVerticals}" th:value="${x.key}" th:text="${x.name}" th:selected="${x.key == vertical}"></option>
+					</select>
+				</form>
+				<div class="pc-two">
+					<div class="card"><div class="card-header"><strong>Visits by location over time</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-locations" data-endpoint="/admin/platform/data/locations" data-metric="visits" th:data-vertical="${vertical}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="line"></canvas></div></div></div>
+					<div class="card"><div class="card-header"><strong>Busiest hours of the day</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-hours" data-endpoint="/admin/platform/data/hours" data-metric="hours" th:data-vertical="${vertical}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="bar"></canvas></div></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Requests by demo over time</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-verticals" data-metric="requests" data-split="true" th:data-vertical="${vertical}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="line"></canvas></div></div></div>
+					<div class="card"><div class="card-header"><strong>Errors by demo over time</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-errors" data-metric="errors" data-split="true" th:data-vertical="${vertical}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="bar"></canvas></div></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Active users per day</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-users" data-metric="active_users" data-split="false" th:data-vertical="${vertical}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="line"></canvas></div></div></div>
+					<div class="card"><div class="card-header"><strong>Business events by demo over time</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-events" data-metric="events" data-split="true" th:data-vertical="${vertical}" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="bar"></canvas></div></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Recurring payments (Digital Bank Bill Pay)</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-recurring" data-endpoint="/admin/platform/data/recurring" data-metric="recurring" th:data-range="${range}" th:data-from="${from}" th:data-to="${to}" data-type="bar"></canvas></div>
+						<table class="table table-sm mt-2 mb-0" id="schedule-states"><thead><tr><th>Schedule status</th><th>Frequency</th><th class="pc-num">Count</th></tr></thead>
+							<tbody><tr th:each="s : ${schedules}"><td th:text="${s.status}"></td><td th:text="${s.frequency}"></td><td class="pc-num" th:text="${s.count}"></td></tr>
+							<tr th:if="${schedules.isEmpty()}"><td colspan="3" class="text-muted">No Bill Pay schedules yet.</td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Response status mix</strong></div><div class="card-body"><div class="pc-chart"><canvas id="chart-status" th:data-labels="${#strings.listJoin(statusMix.![class], ',')}" th:data-values="${#strings.listJoin(statusMix.![count], ',')}"></canvas></div></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Where people use the demos from</strong></div><div class="card-body p-0"><table class="table table-sm mb-0" id="location-table">
+						<thead><tr><th>Location</th><th class="pc-num">Visits</th><th class="pc-num">People</th><th class="pc-num">Demos</th></tr></thead>
+						<tbody><tr th:each="l : ${locations}"><td th:text="${l.location ?: 'Unknown'}"></td><td class="pc-num" th:text="${l.visits}"></td><td class="pc-num" th:text="${l.users}"></td><td class="pc-num" th:text="${l.verticals}"></td></tr>
+						<tr th:if="${locations.isEmpty()}"><td colspan="4" class="text-muted p-3">No visits recorded yet. Use the demos, or generate usage history under Settings and demo data.</td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Most active people</strong></div><div class="card-body p-0"><table class="table table-sm mb-0" id="user-table">
+						<thead><tr><th>User</th><th>Usual location</th><th class="pc-num">Requests</th><th class="pc-num">Errors</th><th class="pc-num">Demos</th></tr></thead>
+						<tbody><tr th:each="u : ${users}"><td th:text="${u.user}"></td><td th:text="${u.location}"></td><td class="pc-num" th:text="${u.requests}"></td><td class="pc-num" th:text="${u.errors}"></td><td class="pc-num" th:text="${u.verticals}"></td></tr></tbody></table></div></div>
+				</div>
+				<div class="pc-two mt-3">
+					<div class="card"><div class="card-header"><strong>Slowest and busiest endpoints</strong></div><div class="card-body p-0"><table class="table table-sm mb-0">
+						<thead><tr><th>Demo</th><th>Endpoint</th><th class="pc-num">Requests</th><th class="pc-num">Avg ms</th><th class="pc-num">Max ms</th><th class="pc-num">Errors</th></tr></thead>
+						<tbody><tr th:each="e : ${endpoints}"><td th:text="${e.vertical}"></td><td><code th:text="${e.method} + ' ' + ${e.endpoint}"></code></td><td class="pc-num" th:text="${e.requests}"></td><td class="pc-num" th:text="${e.avgMs}"></td><td class="pc-num" th:text="${e.maxMs}"></td><td class="pc-num" th:text="${e.errors}"></td></tr></tbody></table></div></div>
+					<div class="card"><div class="card-header"><strong>Outside service calls (most recent 200)</strong></div><div class="card-body p-0"><table class="table table-sm mb-0" id="service-calls">
+						<thead><tr><th>Service / result</th><th class="pc-num">Calls</th><th class="pc-num">Avg ms</th></tr></thead>
+						<tbody><tr th:each="c : ${serviceCalls}"><td th:text="${c.what}"></td><td class="pc-num" th:text="${c.count}"></td><td class="pc-num" th:text="${c.avgMs}"></td></tr>
+						<tr th:if="${serviceCalls.isEmpty()}"><td colspan="3" class="text-muted p-3">No calls since the server started.</td></tr></tbody></table></div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div th:replace="~{common/sections :: footer-scripts}"></div>
+	<script th:src="@{/js/platform-admin.js}"></script>
+</body>
+</html>

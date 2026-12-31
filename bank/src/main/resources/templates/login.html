@@ -123,6 +123,7 @@
                     <a id="oauth2-login" class="btn-sso" th:href="@{/login-options/oauth2/start}"><i class="fa fa-shield"></i> Sign in with OAuth 2</a>
                     <div class="register-link mt-2 text-center"><a id="login-options-link" th:href="@{/login-options}">More sign-in options</a></div>
                     <div class="secure-note"><i class="fa fa-lock"></i> Protected by 256-bit TLS encryption</div>
+                    <div class="secure-note" style="margin-top:6px"><a id="login-contact" th:href="@{/contact}">Contact us</a> &middot; <span id="app-version" th:text="|Version ${platformVersion}|">Version</span></div>
                 </form>
             </div>
         </main>

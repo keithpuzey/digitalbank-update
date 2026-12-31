@@ -36,6 +36,8 @@ public class EntityDef {
         public String refWhere;
         public String help;
         public String def;
+        /** Profile value that starts this field on a create form (see ProfileDefaults), for example "fullName" or "address". */
+        public String profile;
         public int maxLen;
         public Integer min;
         public Integer max;
@@ -52,6 +54,7 @@ public class EntityDef {
         public Field hide() { this.hideList = true; return this; }
         public Field help(String h) { this.help = h; return this; }
         public Field def(String d) { this.def = d; return this; }
+        public Field profile(String key) { this.profile = key; return this; }
         public Field len(int n) { this.maxLen = n; return this; }
         public Field range(int lo, int hi) { this.min = lo; this.max = hi; return this; }
         public Field where(String sql) { this.refWhere = sql; return this; }
@@ -211,6 +214,8 @@ public class EntityDef {
     public EntityDef hide() { last.hide(); return this; }
     public EntityDef help(String h) { last.help(h); return this; }
     public EntityDef def(String d) { last.def(d); return this; }
+    /** Starts this field with a value from the signed-in user's profile on create forms (see ProfileDefaults). */
+    public EntityDef profile(String key) { last.profile(key); return this; }
     public EntityDef len(int n) { last.len(n); return this; }
     public EntityDef range(int lo, int hi) { last.range(lo, hi); return this; }
     public EntityDef where(String sql) { last.where(sql); return this; }

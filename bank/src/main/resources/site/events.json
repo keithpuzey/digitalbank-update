@@ -1,0 +1,187 @@
+{
+ "nav": [
+  [
+   "offerings",
+   "What's on"
+  ],
+  [
+   "features",
+   "How it works"
+  ],
+  [
+   "pricing",
+   "Rules"
+  ]
+ ],
+ "eyebrow": "On sale now",
+ "headline": "Live events,",
+ "accent": "in your hands.",
+ "lead": "Concerts, comedy, theatre and sport. Pick your show, choose your tickets and pay in seconds. Popular shows sell out, so be quick.",
+ "cta": "Find a show",
+ "cta2": "How it works",
+ "stats": [
+  [
+   "10+",
+   "Shows on sale"
+  ],
+  [
+   "6",
+   "Tickets per order"
+  ],
+  [
+   "Instant",
+   "Confirmation"
+  ]
+ ],
+ "panel": {
+  "title": "Midnight Echoes",
+  "icon": "fa-ticket",
+  "big": "$95.00",
+  "rows": [
+   [
+    "2 tickets",
+    "$190.00",
+    ""
+   ],
+   [
+    "Block B",
+    "Seats 20-21",
+    ""
+   ],
+   [
+    "Flash sale",
+    "40 left",
+    ""
+   ]
+  ]
+ },
+ "offerKicker": "What's on",
+ "offerTitle": "Something for everyone",
+ "offerText": "From arena nights to small comedy cellars.",
+ "offers": [
+  [
+   "fa-music",
+   "Concerts",
+   "Arena shows and intimate sessions.",
+   "From $38"
+  ],
+  [
+   "fa-smile-o",
+   "Comedy",
+   "Stand-up from rising names.",
+   "From $18"
+  ],
+  [
+   "fa-star",
+   "Theatre",
+   "New plays and seasonal favourites.",
+   "From $65"
+  ],
+  [
+   "fa-futbol-o",
+   "Sport",
+   "League matches and derby days.",
+   "From $41"
+  ],
+  [
+   "fa-sun-o",
+   "Festivals",
+   "Day passes with several stages.",
+   "From $112"
+  ],
+  [
+   "fa-fire",
+   "Flash sales",
+   "Limited tickets, released for a day.",
+   "Limited"
+  ]
+ ],
+ "featKicker": "Simple ticketing",
+ "featTitle": "How DigiEvents works",
+ "features": [
+  [
+   "fa-search",
+   "Find a show",
+   "Search by name, venue or city."
+  ],
+  [
+   "fa-ticket",
+   "Choose tickets",
+   "Up to the per-order limit for each show."
+  ],
+  [
+   "fa-credit-card",
+   "Pay securely",
+   "Payments are checked by our payment partner."
+  ],
+  [
+   "fa-qrcode",
+   "Get in",
+   "Show your order and check in at the door."
+  ],
+  [
+   "fa-undo",
+   "Cancel and refund",
+   "Cancel before the show and get your money back."
+  ],
+  [
+   "fa-bolt",
+   "Flash sales",
+   "Very few tickets, released for a day."
+  ]
+ ],
+ "tableKicker": "Good to know",
+ "tableTitle": "Ticket rules",
+ "tableHead": [
+  "Rule",
+  "Detail",
+  "Limit"
+ ],
+ "rows": [
+  [
+   "Tickets per order",
+   "Set for each show",
+   "1 to 10"
+  ],
+  [
+   "Cancellation",
+   "Before the show",
+   "Full refund"
+  ],
+  [
+   "Flash sale",
+   "Limited tickets",
+   "4 per order"
+  ],
+  [
+   "Payment",
+   "Card",
+   "Checked live"
+  ]
+ ],
+ "ctaTitle": "Don't miss out",
+ "ctaText": "Log in to buy tickets.",
+ "ctaButton": "Log in to buy",
+ "footer": [
+  [
+   "Events",
+   [
+    "Concerts",
+    "Comedy",
+    "Theatre",
+    "Sport"
+   ]
+  ],
+  [
+   "Help",
+   [
+    "Tickets",
+    "Refunds",
+    "Venues",
+    "Contact us"
+   ]
+  ]
+ ],
+ "about": "A demonstration ticketing site. No real tickets are sold.",
+ "cta2To": "pricing"
+}

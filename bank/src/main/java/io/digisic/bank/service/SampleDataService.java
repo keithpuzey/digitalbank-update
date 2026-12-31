@@ -549,6 +549,14 @@ private AccountRepository accountRepository;
         saveSchedule(user, electric, checking, "124.50", ScheduledPayment.Frequency.MONTHLY, nextDayOfMonth(today, 15), 3, null);
         saveSchedule(user, internet, checking, "79.99", ScheduledPayment.Frequency.MONTHLY, nextDayOfMonth(today, 22), 0, null);
         saveSchedule(user, insurance, checking, "310.00", ScheduledPayment.Frequency.ONCE, today.plusDays(10), 0, "Semi-annual auto premium");
+
+        // Examples that show every recurrence type, and one that fails when the scheduler runs it.
+        Payee gym = savePayee(user, "FitLife Gym", "FL-20931");
+        Payee car = savePayee(user, "Northway Auto Finance", "NAF-7712-04");
+        Payee school = savePayee(user, "Westbrook University", "WU-55-10394");
+        saveSchedule(user, gym, checking, "12.99", ScheduledPayment.Frequency.WEEKLY, today.plusDays(3), 0, "Weekly class pass");
+        saveSchedule(user, car, checking, "389.00", ScheduledPayment.Frequency.BIWEEKLY, today.plusDays(5), 0, "Car loan instalment");
+        saveSchedule(user, school, checking, "18500.00", ScheduledPayment.Frequency.MONTHLY, today, 0, "Tuition instalment (fails: insufficient funds)");
         return true;
     }
 

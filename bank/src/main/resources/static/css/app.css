@@ -378,3 +378,25 @@ label, .form-control-label { font-weight: 600; color: var(--db-text); font-size:
     .right-panel table { max-width: 100%; }
     .btn, .form-control { min-height: 40px; }
 }
+
+/* ---------- Avatar menu (common/menus.html): grouped, with toggle switches ---------- */
+.user-area .user-menu.db-user-menu { min-width: 270px; max-width: none; width: auto; padding: 8px 0; border: 1px solid var(--db-border);
+    border-radius: 12px; box-shadow: var(--db-shadow-lg); top: 48px !important; right: 0; left: auto !important; transform: none !important; font-family: 'Inter', 'Open Sans', sans-serif; }
+.db-user-menu .db-um-head { padding: 6px 18px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--db-muted); }
+.db-user-menu .db-um-sep { border-top: 1px solid var(--db-border); margin: 6px 0; }
+.user-area .user-menu.db-user-menu .nav-link { display: flex; align-items: center; gap: 12px; padding: 8px 18px; font-size: 13.5px; line-height: 20px;
+    color: var(--db-text); white-space: nowrap; font-weight: 500 !important; }
+.db-user-menu .nav-link > i.fa:first-child { width: 18px; text-align: center; color: var(--db-muted); font-size: 15px; }
+.db-user-menu .nav-link > span { flex: 1 1 auto; }
+.db-user-menu .nav-link:hover, .db-user-menu .nav-link:focus { background: var(--db-primary-soft); color: var(--db-primary); text-decoration: none; }
+.db-user-menu .nav-link:hover > i.fa:first-child { color: var(--db-primary); }
+.db-user-menu .nav-link.db-um-danger:hover { background: var(--db-danger-soft); color: var(--db-danger); }
+.db-user-menu .nav-link.db-um-danger:hover > i.fa:first-child { color: var(--db-danger); }
+/* The feature check boxes become switches. features.js still flips fa-check-square-o / fa-square-o, so no script change is needed. */
+.db-user-menu .db-um-switch { position: relative; flex: 0 0 auto; width: 34px; height: 20px; border-radius: 99px; background: #cbd5e1; transition: background .15s; margin-left: 8px;
+    font-size: 0; color: transparent; }
+.db-user-menu .db-um-switch::before { content: none !important; }
+.db-user-menu .db-um-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .3); transition: transform .15s; }
+.db-user-menu .db-um-switch.fa-check-square-o { background: var(--db-primary); }
+.db-user-menu .db-um-switch.fa-check-square-o::after { transform: translateX(14px); }

@@ -29,11 +29,11 @@
 				</div>
 				<div class="vt-crm-cols mt-3">
 					<div class="card" th:with="m=${mineBy['lead']}"><div class="card-header"><strong>Leads</strong> <a class="float-right" th:href="@{/v/{k}/lead(k=${v.key})}">View all</a></div>
-						<div class="card-body p-0"><a class="vt-listrow" th:if="${m != null}" th:each="r : ${m.rows}" th:href="@{/v/{k}/lead/{id}(k=${v.key}, id=${r['id']})}"><span><b th:text="${r['name']}"></b> <small class="text-muted" th:text="${r['company']}"></small></span>
+						<div class="card-body p-0"><a class="vt-listrow" th:if="${m != null}" th:each="r : ${m != null ? m.rows : {}}" th:href="@{/v/{k}/lead/{id}(k=${v.key}, id=${r['id']})}"><span><b th:text="${r['name']}"></b> <small class="text-muted" th:text="${r['company']}"></small></span>
 							<span class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></a>
 							<div class="p-3 text-muted" th:if="${m == null}">No leads.</div></div></div>
 					<div class="card" th:with="m=${mineBy['activity']}"><div class="card-header"><strong>Activities</strong> <a class="float-right" th:href="@{/v/{k}/activity(k=${v.key})}">View all</a></div>
-						<div class="card-body p-0"><a class="vt-listrow" th:if="${m != null}" th:each="r : ${m.rows}" th:href="@{/v/{k}/activity/{id}(k=${v.key}, id=${r['id']})}"><span><b th:text="${r['subject']}"></b> <small class="text-muted" th:text="${@vfmt.datetime(r['due_at'])}"></small></span>
+						<div class="card-body p-0"><a class="vt-listrow" th:if="${m != null}" th:each="r : ${m != null ? m.rows : {}}" th:href="@{/v/{k}/activity/{id}(k=${v.key}, id=${r['id']})}"><span><b th:text="${r['subject']}"></b> <small class="text-muted" th:text="${@vfmt.datetime(r['due_at'])}"></small></span>
 							<span class="badge" th:classappend="'badge-' + ${@vfmt.statusClass(r['status'])}" th:text="${@vfmt.pretty(r['status'])}"></span></a>
 							<div class="p-3 text-muted" th:if="${m == null}">Nothing planned.</div></div></div>
 				</div>

@@ -14,7 +14,7 @@
 
   function draw(el) {
     var type = el.getAttribute('data-type') || 'line';
-    fetch(base + '/admin/platform/data/timeseries?' + qs(el), { credentials: 'same-origin' })
+    fetch(base + (el.getAttribute('data-endpoint') || '/admin/platform/data/timeseries') + '?' + qs(el), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var sets = d.series.map(function (s) {
@@ -44,7 +44,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') return;
-    document.querySelectorAll('canvas[data-metric]').forEach(draw);
+    document.querySelectorAll('canvas[data-metric], canvas[data-endpoint]').forEach(draw);
     var s = document.getElementById('chart-status'); if (s) drawStatus(s);
   });
 })();

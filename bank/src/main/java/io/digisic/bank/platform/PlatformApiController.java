@@ -23,6 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Verticals", description = "Retail, travel, grocery, health, insurance, telecom, logistics, public sector, utilities, manufacturing, streaming and real estate demo APIs")
 public class PlatformApiController {
 
+    @org.springframework.beans.factory.annotation.Autowired private DemoFlags demoFlags;
     private final VerticalRegistry registry;
     private final VerticalSettings settings;
     private final EntityStore store;
@@ -89,7 +90,7 @@ public class PlatformApiController {
 
     @Operation(summary = "Describe a vertical: item types, fields, workflow actions and basket settings (used by the desktop demo client)")
     @GetMapping("/{vk}/meta")
-    public Map<String, Object> meta(@PathVariable String vk, Authentication auth) {
+    public Map<String, Object> meta(@PathVariable String vk, Authentication auth, @RequestParam(required = false) String role) {
         VerticalDef v = vertical(vk);
         boolean admin = PlatformSecurity.isAdmin(auth);
         Map<String, Object> m = new LinkedHashMap<>();
@@ -97,7 +98,17 @@ public class PlatformApiController {
         m.put("color", v.color); m.put("color2", v.color2); m.put("tagline", v.tagline); m.put("intro", v.intro);
         m.put("highlights", v.highlights); m.put("admin", admin);
         m.put("nav", v.nav); m.put("skin", v.skin); m.put("homeKind", v.homeKind);
-        String rk = v.defaultRole;
+        String er = role != null && v.roles.containsKey(role) ? role : null;   // entity scope only when a role is asked for
+        String rk = er != null ? er : v.defaultRole;
+        List<Map<String, Object>> rl = new ArrayList<>();
+        for (VerticalDef.Role r : v.roles.values()) { Map<String, Object> y = new LinkedHashMap<>(); y.put("key", r.key); y.put("label", r.label); y.put("icon", r.icon); y.put("tagline", r.tagline); rl.add(y); }
+        m.put("roles", rl); m.put("role", rk);
+        List<String> sf = new ArrayList<>();
+        for (String f : demoFlags.active(auth.getName())) if (f.startsWith(vk + "/")) sf.add(f.substring(vk.length() + 1));
+        m.put("scenarioFlags", sf);
+        List<String> uf = new ArrayList<>();
+        for (String f : demoFlags.active(auth.getName())) if (f.startsWith(DemoFlags.UI_KEY + "/")) uf.add(f.substring(DemoFlags.UI_KEY.length() + 1));
+        m.put("uiFlags", uf);   // look-and-accessibility flags (high-contrast, large-text, dark-mode, ...) so the native apps can follow them   // scenario flags this user has on for this demo, so an app can show a banner
         List<Map<String, Object>> ks = new ArrayList<>();
         for (VerticalDef.Kpi k : v.kpis) {
             if (k.role != null && !k.role.equals(rk)) continue;
@@ -116,13 +127,13 @@ public class PlatformApiController {
             m.put("basket", b);
         } else m.put("basket", null);
         List<Map<String, Object>> es = new ArrayList<>();
-        for (EntityDef e : v.menuEntities()) {
+        for (EntityDef e : er == null ? v.menuEntities() : v.menuEntities(er)) {
             Map<String, Object> x = new LinkedHashMap<>();
             x.put("key", e.key); x.put("label", e.label); x.put("plural", e.plural); x.put("icon", e.icon);
             x.put("kind", e.kind.name()); x.put("intro", e.intro); x.put("view", e.view); x.put("grid", e.grid);
             x.put("titleField", e.titleField); x.put("subtitleField", e.subtitleField); x.put("badgeField", e.badgeField); x.put("priceField", e.priceField);
             x.put("statuses", e.statuses); x.put("createLabel", e.createLabel);
-            x.put("canCreate", e.canCreate(admin, null));
+            x.put("canCreate", e.canCreate(admin, er));
             List<Map<String, Object>> cols = new ArrayList<>();
             for (EntityDef.Field f : e.listFieldsFor(admin)) cols.add(fieldMeta(f));
             x.put("listColumns", cols);
@@ -138,7 +149,7 @@ public class PlatformApiController {
             }
             x.put("actions", as);
             List<Map<String, Object>> cs = new ArrayList<>();
-            for (EntityDef.Cta c : e.ctasFor(null)) {
+            for (EntityDef.Cta c : e.ctasFor(er)) {
                 Map<String, Object> y = new LinkedHashMap<>();
                 y.put("label", c.label); y.put("targetEntity", c.targetEntity); y.put("refColumn", c.refColumn);
                 cs.add(y);
@@ -153,7 +164,7 @@ public class PlatformApiController {
     private Map<String, Object> fieldMeta(EntityDef.Field f) {
         Map<String, Object> y = new LinkedHashMap<>();
         y.put("column", f.column); y.put("label", f.label); y.put("type", f.type.name()); y.put("required", f.required); y.put("system", f.system);
-        y.put("help", f.help); y.put("default", f.def); y.put("maxLen", f.maxLen); y.put("min", f.min); y.put("max", f.max);
+        y.put("help", f.help); y.put("default", f.def); y.put("profile", f.profile); y.put("maxLen", f.maxLen); y.put("min", f.min); y.put("max", f.max);
         y.put("options", f.options); y.put("refEntity", f.refEntity);
         return y;
     }
@@ -186,12 +197,13 @@ public class PlatformApiController {
         return lower(rec);
     }
 
-    @Operation(summary = "Create an item (JSON object of field values)")
+    @Operation(summary = "Create an item (JSON object of field values). Add ?role=patient where a demo has scenarios (health: patient, doctor, pharmacist).")
     @PostMapping("/{vk}/{ek}")
-    public ResponseEntity<Map<String, Object>> create(@PathVariable String vk, @PathVariable String ek, @RequestBody Map<String, Object> body, Authentication auth) {
+    public ResponseEntity<Map<String, Object>> create(@PathVariable String vk, @PathVariable String ek, @RequestBody Map<String, Object> body, Authentication auth,
+                                                      @RequestParam(required = false) String role) {
         VerticalDef v = vertical(vk);
         EntityDef e = entity(v, ek, auth);
-        long id = service.create(vk, ek, body, auth.getName(), PlatformSecurity.isAdmin(auth));
+        long id = service.create(vk, ek, body, auth.getName(), PlatformSecurity.isAdmin(auth), role);
         Map<String, Object> rec = store.find(e, id);
         store.decorate(v, e, rec);
         return ResponseEntity.status(HttpStatus.CREATED).body(lower(rec));
@@ -199,10 +211,11 @@ public class PlatformApiController {
 
     @Operation(summary = "Run a workflow action such as cancel, pay or approve")
     @PostMapping("/{vk}/{ek}/{id}/actions/{action}")
-    public Map<String, Object> action(@PathVariable String vk, @PathVariable String ek, @PathVariable long id, @PathVariable String action, Authentication auth) {
+    public Map<String, Object> action(@PathVariable String vk, @PathVariable String ek, @PathVariable long id, @PathVariable String action, Authentication auth,
+                                      @RequestParam(required = false) String role) {
         VerticalDef v = vertical(vk);
         EntityDef e = entity(v, ek, auth);
-        service.action(vk, ek, id, action, auth.getName(), PlatformSecurity.isAdmin(auth));
+        service.action(vk, ek, id, action, auth.getName(), PlatformSecurity.isAdmin(auth), role);
         Map<String, Object> rec = store.find(e, id);
         store.decorate(v, e, rec);
         return lower(rec);

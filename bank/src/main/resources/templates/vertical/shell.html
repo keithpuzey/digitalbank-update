@@ -48,6 +48,11 @@
                 </li>
 
                 <h3 class="menu-title">Demo</h3>
+                <li><a id="vt-menu-profile" th:href="@{/v/{k}/profile(k=${v.key})}"><i class="menu-icon fa fa-user-o"></i>My profile</a></li>
+                <li th:if="${myDemoLink}"><a id="vt-menu-mydemo" th:href="@{/my-demo}"><i class="menu-icon fa fa-user-circle-o"></i>My demo</a></li>
+                <li th:if="${isAdmin}"><a id="vt-menu-messages" th:href="@{/admin/messages}"><i class="menu-icon fa fa-envelope-o"></i>User messages<span class="vt-basket-badge" th:if="${adminMessages > 0}" th:text="${adminMessages}" style="margin-left:6px">0</span></a></li>
+                <li th:if="${isAdmin}"><a id="vt-menu-demo-access" th:href="@{/admin/demo-access}"><i class="menu-icon fa fa-user-plus"></i>My demo access</a></li>
+                <li th:if="${isAdmin}"><a id="vt-menu-controls" th:href="@{/admin/demo-controls}"><i class="menu-icon fa fa-sliders"></i>Demo controls</a></li>
                 <li><a id="vt-menu-about" th:href="@{/demo/{k}(k=${v.key})}"><i class="menu-icon fa fa-info-circle"></i>About this demo</a></li>
                 <li><a id="vt-menu-logout" th:href="@{/logout(vertical=${v.key})}"><i class="menu-icon fa fa-power-off"></i>Sign out</a></li>
             </ul>
@@ -73,25 +78,40 @@
                 <a href="#" class="dropdown-toggle vt-user" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" id="vt-user-menu">
                     <span class="vt-avatar"><i class="fa fa-user"></i></span><span class="vt-uname" th:text="${firstName}">User</span><span class="vt-ccy-chip" id="vt-ccy-chip" th:if="${@money.converted}" th:text="${@money.code()}"></span>
                 </a>
-                <div class="user-menu dropdown-menu">
+                <div class="user-menu dropdown-menu dropdown-menu-right db-user-menu">
+                    <div class="db-um-user">
+                        <span class="vt-avatar"><i class="fa fa-user"></i></span>
+                        <span class="db-um-who"><b th:text="${firstName}">User</b><small th:text="${role != null} ? ${role.label} : ${v.industry}">Role</small></span>
+                    </div>
+                    <a class="nav-link" id="vt-user-profile" th:href="@{/v/{k}/profile(k=${v.key})}"><i class="fa fa-user-o"></i><span>My profile</span></a>
                     <th:block th:if="${v.hasRoles()}">
-                        <div class="vt-menu-label">Switch role</div>
-                        <a class="nav-link" th:each="r : ${v.roleList}" th:id="|vt-role-${r.key}|" th:href="@{/v/{k}/role/{r}(k=${v.key}, r=${r.key})}"><i class="fa" th:classappend="${r.icon}"></i>&nbsp;<span th:text="${r.label}"></span><i class="fa fa-check vt-role-on" th:if="${r.key == roleKey}"></i></a>
-                        <div class="vt-menu-sep"></div>
+                        <div class="db-um-sep"></div>
+                        <div class="db-um-head vt-menu-label">Switch role</div>
+                        <a class="nav-link" th:classappend="${r.key == roleKey} ? 'db-um-on'" th:each="r : ${v.roleList}" th:id="|vt-role-${r.key}|" th:href="@{/v/{k}/role/{r}(k=${v.key}, r=${r.key})}"><i class="fa" th:classappend="${r.icon}"></i><span th:text="${r.label}"></span><i class="fa fa-check vt-role-on" th:if="${r.key == roleKey}"></i></a>
                     </th:block>
-                    <div class="vt-menu-label">Currency</div>
-                    <form th:action="@{/user/currency}" method="post" class="vt-menu-form vt-ccy-form">
+                    <div class="db-um-sep"></div>
+                    <div class="db-um-head vt-menu-label">Currency</div>
+                    <form th:action="@{/user/currency}" method="post" class="vt-menu-form vt-ccy-form db-um-select">
                         <select name="code" id="vt-currency" class="form-control form-control-sm" onchange="this.form.submit()" th:title="${@money.converted} ? ${@money.rateLabel()} : 'Prices are held in US dollars'">
                             <option th:each="c : ${@money.options}" th:value="${c.code}" th:selected="${c.code == @money.code()}" th:text="${c.code + ' - ' + c.label}"></option>
                         </select>
                     </form>
-                    <div class="vt-menu-note">Shown at demo exchange rates.</div>
-                    <div class="vt-menu-sep"></div>
-                    <form th:action="@{/v/{k}/sample-data(k=${v.key})}" method="post" class="vt-menu-form"><button type="submit" id="vt-load-sample" class="nav-link"><i class="fa fa-magic"></i>&nbsp;Load sample data</button></form>
-                    <form th:action="@{/v/{k}/clear-data(k=${v.key})}" method="post" class="vt-menu-form" onsubmit="return confirm('Remove all of your data in this demo?')"><button type="submit" id="vt-clear-data" class="nav-link"><i class="fa fa-trash"></i>&nbsp;Clear my data</button></form>
-                    <div class="vt-menu-sep"></div>
-                    <a class="nav-link" th:href="@{/demo/{k}(k=${v.key})}"><i class="fa fa-info-circle"></i>&nbsp;About this demo</a>
-                    <a class="nav-link" th:href="@{/logout(vertical=${v.key})}"><i class="fa fa-power-off"></i>&nbsp;Sign out</a>
+                    <div class="vt-menu-note db-um-note">Shown at demo exchange rates.</div>
+                    <div class="db-um-sep"></div>
+                    <div class="db-um-head vt-menu-label">My data</div>
+                    <form th:action="@{/v/{k}/sample-data(k=${v.key})}" method="post" class="vt-menu-form"><button type="submit" id="vt-load-sample" class="nav-link"><i class="fa fa-magic"></i><span>Load sample data</span></button></form>
+                    <form th:action="@{/v/{k}/clear-data(k=${v.key})}" method="post" class="vt-menu-form" onsubmit="return confirm('Remove all of your data in this demo?')"><button type="submit" id="vt-clear-data" class="nav-link db-um-danger"><i class="fa fa-trash-o"></i><span>Clear my data</span></button></form>
+                    <div class="db-um-sep"></div>
+                    <div class="db-um-head vt-menu-label">Demo</div>
+                    <a class="nav-link" th:if="${myDemoLink}" th:href="@{/my-demo}"><i class="fa fa-sliders"></i><span>My demo</span></a>
+                    <a class="nav-link" id="vt-user-notify" th:href="@{/notify-admin}"><i class="fa fa-bullhorn"></i><span>Notify admins</span></a>
+                    <div class="db-um-version" id="vt-version" style="padding:6px 16px;font-size:11px;color:#94a3b8" th:title="|Built ${platformBuilt}|" th:text="|Version ${platformVersion}|">Version</div>
+                    <a class="nav-link" th:if="${isAdmin}" id="vt-user-messages" th:href="@{/admin/messages}"><i class="fa fa-envelope-o"></i><span>User messages</span></a>
+                    <a class="nav-link" th:if="${isAdmin}" id="vt-user-demo-access" th:href="@{/admin/demo-access}"><i class="fa fa-user-plus"></i><span>My demo access</span></a>
+                    <a class="nav-link" th:if="${isAdmin}" th:href="@{/admin/demo-controls}"><i class="fa fa-cogs"></i><span>Demo controls</span></a>
+                    <a class="nav-link" th:href="@{/demo/{k}(k=${v.key})}"><i class="fa fa-info-circle"></i><span>About this demo</span></a>
+                    <div class="db-um-sep"></div>
+                    <a class="nav-link" th:href="@{/logout(vertical=${v.key})}"><i class="fa fa-sign-out"></i><span>Sign out</span></a>
                 </div>
             </div>
 
